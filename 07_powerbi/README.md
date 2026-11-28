@@ -6,7 +6,7 @@ Ce dossier contient le projet Power BI complet de MenuScan TN, au format PBIP : 
 
 | Élément | Rôle |
 |---|---|
-| `MenuScan.SemanticModel/` | Modèle partagé : 23 tables en Import (17 du schéma `marts`, 6 du schéma `ml`), 5 tables calculées (axes et recette), 35 relations, 184 mesures, 1 rôle de sécurité |
+| `MenuScan.SemanticModel/` | Modèle partagé : 24 tables en Import (18 du schéma `marts`, dont la table cachée des comptes des gérants, 6 du schéma `ml`), 5 tables calculées (axes et recette), 35 relations, 185 mesures, 1 rôle de sécurité dynamique |
 | `MenuScan_Startup.pbip` | Rapport Startup, pour la direction de MenuScan : TB-1 Croissance, TB-2 Rétention, TB-3 Acquisition, TB-4 Pilotage, page Recette T6.4 |
 | `MenuScan_Etablissement.pbip` | Rapport Établissement, pour les gérants : TB-5 Activité, TB-6 Menu, TB-7 Temps, TB-8 Prix |
 | `outils/generer_pbip.py` | Génère tout le projet |
@@ -21,7 +21,7 @@ Ce dossier contient le projet Power BI complet de MenuScan TN, au format PBIP : 
 - **Mesures** : toutes dans la table `_Mesures`, rangées par dossier (0. Bases à 10. Recette). Ce sont les KPI K01 à K23 du référentiel, sauf K06 (cohortes).
 - **Paramètres** : `Serveur` (localhost:5440) et `Base` (menuscan_dwh), modifiables dans Power Query.
 - **Date/heure automatique désactivée** : la table `dim_date` est marquée comme table de dates.
-- **Sécurité par ligne (RLS)** : le rôle `Gérant démo` ne voit que le Café Ennour (ETB0003). Il filtre les établissements, les articles et les tables, et masque le marketing et les prospects. Le rattachement à de vrais comptes de gérants (fonction `USERPRINCIPALNAME`) viendra en phase 9, avec les comptes de l'application.
+- **Sécurité par ligne dynamique (RLS, phase 9, action A-20)** : le rôle `Gérant` ne montre à chaque gérant que son établissement. La fonction `USERPRINCIPALNAME()` donne l'adresse de connexion, et la table cachée `dim_compte_gerant` (mart dbt) la relie à l'établissement : `gerant.etbXXXX@menuscan.tn`, au format des comptes de l'application. Le rôle filtre les établissements, les articles et les tables, et masque le marketing et les prospects. Il remplace le rôle statique `Gérant démo` de la phase 6. Le rattachement à de vrais comptes Microsoft se ferait à la publication dans le service Power BI (licence Pro), hors du périmètre du projet.
 
 ## 2. Ouvrir le projet
 
@@ -34,7 +34,7 @@ Ce dossier contient le projet Power BI complet de MenuScan TN, au format PBIP : 
 
 **Le rapport Établissement** utilise le même modèle. Ferme d'abord le rapport Startup, puis ouvre `MenuScan_Etablissement.pbip`. Deux rapports ouverts en même temps modifieraient le même modèle.
 
-**Tester la sécurité** : dans le rapport Établissement, **Modélisation > Afficher en tant que**, coche `Gérant démo`. Seul le Café Ennour doit rester dans le filtre Établissement.
+**Tester la sécurité** : dans le rapport Établissement, **Modélisation > Afficher en tant que**, coche **Autre utilisateur** et saisis `gerant.etb0003@menuscan.tn`, puis coche le rôle `Gérant`. Seul « Café Ennour · Ariana » doit rester dans le filtre Établissement. Avec `gerant.etb0005@menuscan.tn`, seul le Café Les Arcades reste.
 
 ## 3. Régénérer le projet
 
@@ -125,7 +125,7 @@ Le cahier des charges a été chiffré en phase 0 sur les données de référenc
 
 - **K01 et K02** donnent la valeur du **dernier mois** de la période filtrée, pas une somme.
 - **K12** suppose une période continue (pas de dates isolées). Le dénominateur ne suit pas le filtre de formule.
-- **K22 Classe du plat** se lit plat par plat, à l'intérieur d'un établissement. Corrigé le 28/11/2026 : la colonne restait vide hors rôle Gérant démo, car `dim_article` n'est pas reliée à `dim_etablissement` (la mesure passe désormais par `TREATAS`).
+- **K22 Classe du plat** se lit plat par plat, à l'intérieur d'un établissement. Corrigé le 28/11/2026 : la colonne restait vide hors rôle de gérant, car `dim_article` n'est pas reliée à `dim_etablissement` (la mesure passe désormais par `TREATAS`).
 - **Textes du Ramadan et de l'été (TB-7)** : si l'établissement n'a aucune commande sur l'une des périodes (ouvert après le Ramadan, par exemple), ils affichent « aucune commande » ou « comparaison impossible » au lieu d'une heure de pointe fausse ou de -100 % (corrigé le 28/11/2026). Les nombres de plats par classe peuvent prendre quelques secondes à calculer.
 - **K21 et K22** reposent sur des taux de coût estimés (seed `taux_cout_categorie`), pas sur des coûts réels.
 - **Établissement = nom · ville** : 403 établissements portent seulement 214 noms (cinq « Café Ennour »). La colonne calculée `dim_etablissement[etablissement]` sert dans les filtres et les tableaux ; avant la phase 7, un filtre sur le nom regroupait les homonymes.

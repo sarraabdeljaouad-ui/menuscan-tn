@@ -150,7 +150,7 @@ STARTUP.append(RECETTE_PAGE)
 ETAB = ("Établissement", "C:dim_etablissement.etablissement")
 ETABLISSEMENT = [
     ("TB-5 · Activité", segments(ETAB, ANNEE) + [
-        note("Rôle « Gérant démo » : un seul établissement visible"),
+        note("Rôle « Gérant » : chaque gérant ne voit que son établissement"),
         *tuiles(("Commandes servies", "M:Texte commandes servies", "M:Texte commandes servies détail"),
                 ("Chiffre d'affaires servi", "M:Texte CA servi", "M:Texte CA servi détail"),
                 ("Panier moyen (K14)", "M:Texte K14", "M:Texte K14 détail"),

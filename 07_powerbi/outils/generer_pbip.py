@@ -20,7 +20,8 @@ RACINE = DOSSIER.parent
 sys.path.insert(0, str(RACINE / "04_ingestion"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ingerer import lire_env, nom_base  # noqa: E402
-from modele_def import (COLONNES_CALCULEES, MESURES, RELATIONS, ROLE_FILTRES, ROLE_NOM, SERVEUR, TABLES,  # noqa: E402
+from modele_def import (COLONNES_CALCULEES, MESURES, RELATIONS, ROLE_FICHIER, ROLE_FILTRES, ROLE_NOM, SERVEUR,  # noqa: E402
+                        TABLES, TABLES_CACHEES,  # noqa: E402
                         TABLES_CALCULEES, TRI)
 from rapports_def import RAPPORTS  # noqa: E402
 
@@ -91,6 +92,8 @@ def format_colonne(t, c, ty, dt):
 
 def table_tmdl(t, cols, cles):
     L = [f"table {t}"]
+    if t in TABLES_CACHEES:
+        L.append("\tisHidden")
     if t == "dim_date":
         L.append("\tdataCategory: Time")
     L.append("")
@@ -205,7 +208,7 @@ def generer_modele(cols):
         ecrire(d / "definition" / "tables" / f"{nom}.tmdl", table_calculee_tmdl(nom, colonnes, tri, expr))
     ecrire(d / "definition" / "relationships.tmdl", "\n".join(
         f"relationship {f}_{c}\n\tfromColumn: {f}.{c}\n\ttoColumn: {dt}.{k}\n" for f, c, dt, k in RELATIONS))
-    ecrire(d / "definition" / "roles" / "Gerant_demo.tmdl", "\n".join(
+    ecrire(d / "definition" / "roles" / f"{ROLE_FICHIER}.tmdl", "\n".join(
         [f"role {nom_tmdl(ROLE_NOM)}", "\tmodelPermission: read", ""] +
         [f"\ttablePermission {t} = {f}" for t, f in ROLE_FILTRES]) + "\n")
 

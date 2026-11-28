@@ -60,6 +60,19 @@ models:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+  - name: dim_compte_gerant
+    description: "Comptes des gérants (un par établissement) pour la sécurité par ligne dynamique de Power BI (A-20) : adresse de connexion gerant.etbXXXX@menuscan.tn."
+    columns:
+      - name: etablissement_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: upn
+        data_tests: [unique, not_null]
   - name: dim_article
     description: "Dimension article à prix historisés (SCD2) : une ligne par article et par période de prix ; taux de coût de la catégorie (hypothèse, A-16)."
     columns:

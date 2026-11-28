@@ -73,7 +73,7 @@ menuscan-tn/
 ├── 07_powerbi/                   ← phases 6 et 7 : rapports au format .pbip (schémas marts et ml)
 │   ├── README.md                 (ouverture, lecture des pages, valeurs attendues)
 │   ├── outils/                   (generer_pbip.py, modele_def.py, rapports_def.py : génèrent tout le projet)
-│   ├── MenuScan.SemanticModel/   (modèle partagé en TMDL : tables, relations, mesures, rôle Gérant démo)
+│   ├── MenuScan.SemanticModel/   (modèle partagé en TMDL : tables, relations, mesures, rôle Gérant dynamique)
 │   ├── MenuScan_Startup.pbip
 │   └── MenuScan_Etablissement.pbip
 │

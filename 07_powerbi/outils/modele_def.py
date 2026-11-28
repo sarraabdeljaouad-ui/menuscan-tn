@@ -7,7 +7,9 @@ TABLES = ["dim_date", "dim_heure", "dim_etablissement", "dim_table", "dim_articl
           "fait_facturation", "fait_marketing", "fait_prospect", "fait_ticket_support", "fait_vue_article",
           # phase 7 : résultats publiés dans le schéma ml par 08_analyse_ml/03_machine_learning/04_publication_resultats
           "ml_score_resiliation", "ml_candidat_commande", "ml_recommandation_plat", "ml_elasticite_categorie",
-          "ml_regle_association", "ml_registre_modele"]
+          "ml_regle_association", "ml_registre_modele",
+          # phase 9 : comptes des gérants pour la sécurité par ligne dynamique (A-20)
+          "dim_compte_gerant"]
 
 # (table de faits, colonne) -> (dimension, colonne) ; plusieurs vers un, filtre dans un seul sens
 RELATIONS = [
@@ -96,15 +98,23 @@ DATATABLE (
 ]
 
 # Rôle de démonstration du rapport Établissement : le gérant ne voit que son établissement.
-ROLE_NOM = "Gérant démo"
-ROLE_ETAB = "ETB0003"   # Café Ennour (Ariana, formule Pro), l'établissement le plus actif
+# Sécurité par ligne dynamique (phase 9, action A-20) : un gérant ne voit que l'établissement de son compte.
+# USERPRINCIPALNAME() renvoie l'adresse de connexion ; dim_compte_gerant (mart dbt) la relie à l'établissement.
+# Test dans Power BI Desktop : Modélisation > Afficher en tant que > rôle « Gérant » + « Autre utilisateur »
+# gerant.etb0003@menuscan.tn (Café Ennour, Ariana, formule Pro).
+ROLE_NOM = "Gérant"
+ROLE_FICHIER = "Gerant"
+_SON_ETAB = ("CALCULATETABLE ( VALUES ( dim_compte_gerant[etablissement_id] ), "
+             "dim_compte_gerant[upn] = USERPRINCIPALNAME () )")
 ROLE_FILTRES = [
-    ("dim_etablissement", f'dim_etablissement[etablissement_id] = "{ROLE_ETAB}"'),
-    ("dim_article", f'dim_article[etablissement_id] = "{ROLE_ETAB}"'),
-    ("dim_table", f'dim_table[etablissement_id] = "{ROLE_ETAB}"'),
+    ("dim_compte_gerant", "dim_compte_gerant[upn] = USERPRINCIPALNAME ()"),
+    ("dim_etablissement", f"dim_etablissement[etablissement_id] IN {_SON_ETAB}"),
+    ("dim_article", f"dim_article[etablissement_id] IN {_SON_ETAB}"),
+    ("dim_table", f"dim_table[etablissement_id] IN {_SON_ETAB}"),
     ("fait_marketing", "FALSE ()"),
     ("fait_prospect", "FALSE ()"),
 ]
+TABLES_CACHEES = {"dim_compte_gerant"}   # table technique de la sécurité, invisible dans le volet Données
 
 # Mesures : (dossier, nom, format, expression DAX)
 MESURES = [
@@ -290,7 +300,7 @@ DIVIDE (
     ("8. Menu et marge", "K22 Marge unitaire estimée", "#,0.000",
      "DIVIDE ( [K21 Marge brute estimée TTC], [Quantités servies] )"),
     # dim_article n'est pas reliée à dim_etablissement : sans TREATAS, une ligne « Pancakes » regroupe les Pancakes
-    # de tous les établissements et la classe reste vide (sauf sous le rôle Gérant démo, qui filtre dim_article).
+    # de tous les établissements et la classe reste vide (sauf sous le rôle Gérant, qui filtre dim_article).
     ("8. Menu et marge", "K22 Classe du plat", None, """
 CALCULATE (
     [K22 Classe (calcul)],

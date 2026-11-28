@@ -47,7 +47,7 @@ python 05_dbt/lancer_dbt.py debug
 | `docs generate` puis `docs serve` | Construit puis ouvre dans le navigateur la documentation du projet, avec le graphe de lignage. `Ctrl+C` pour arrêter |
 | `test --select "path:tests/dq"` | Lance seulement les 27 tests des règles DQ-01 à DQ-27 |
 
-Un `build` complet prend environ 30 secondes sur l'environnement de test (plus sur un portable). La dernière ligne doit être `Done. PASS=285 WARN=0 ERROR=0`.
+Un `build` complet prend environ 30 secondes sur l'environnement de test (plus sur un portable). La dernière ligne doit être `Done. PASS=302 WARN=0 ERROR=0`.
 
 **Si un test échoue**, dbt affiche `FAIL` et le nom du test. Pour voir la requête et les lignes fautives : `python 05_dbt/lancer_dbt.py test --select <nom_du_modèle> --store-failures`. Les lignes en erreur sont alors enregistrées dans le schéma `dbt_test__audit`.
 
@@ -155,6 +155,7 @@ Le modèle en étoile reprend celui du dossier de modélisation (phase 0). Les c
 | `dim_etablissement` | 403 | Ville, canal et formules dénormalisés ; état au 31/12/2026 |
 | `dim_article` | 14 107 | Prix historisés (SCD2) : une ligne par article et par période de prix ; chaque ligne de commande pointe vers le prix en vigueur le jour de la commande |
 | `dim_categorie`, `dim_table`, `dim_ville`, `dim_canal`, `dim_formule` | | Reprises du staging |
+| `dim_compte_gerant` | 403 | Comptes des gérants (`gerant.etbXXXX@menuscan.tn`) pour la sécurité par ligne dynamique de Power BI (phase 9, A-20) |
 
 **Écarts avec le modèle de la phase 0 (décision D-34) :**
 - Trois faits ont été ajoutés : `fait_commande` (46 commandes n'ont plus de ligne valide mais comptent dans les taux), `fait_prospect` et `fait_ticket_support` (KPI K07, K08 et K18, qui n'avaient pas de fait).

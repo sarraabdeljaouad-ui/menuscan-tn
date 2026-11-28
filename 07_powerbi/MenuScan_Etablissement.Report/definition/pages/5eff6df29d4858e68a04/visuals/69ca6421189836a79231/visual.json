@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Rôle « Gérant démo » : un seul établissement visible",
+                    "value": "Rôle « Gérant » : chaque gérant ne voit que son établissement",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

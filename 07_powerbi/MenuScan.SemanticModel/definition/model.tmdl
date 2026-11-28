@@ -28,6 +28,7 @@ ref table ml_recommandation_plat
 ref table ml_elasticite_categorie
 ref table ml_regle_association
 ref table ml_registre_modele
+ref table dim_compte_gerant
 ref table 'Pont MRR'
 ref table 'Mois écoulés'
 ref table 'Étapes commerciales'
@@ -35,4 +36,4 @@ ref table 'Étapes de session'
 ref table Recette
 ref table '_Mesures'
 
-ref role 'Gérant démo'
+ref role 'Gérant'

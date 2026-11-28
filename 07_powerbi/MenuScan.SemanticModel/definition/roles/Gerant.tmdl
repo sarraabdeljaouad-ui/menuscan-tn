@@ -1,0 +1,9 @@
+role 'Gérant'
+	modelPermission: read
+
+	tablePermission dim_compte_gerant = dim_compte_gerant[upn] = USERPRINCIPALNAME ()
+	tablePermission dim_etablissement = dim_etablissement[etablissement_id] IN CALCULATETABLE ( VALUES ( dim_compte_gerant[etablissement_id] ), dim_compte_gerant[upn] = USERPRINCIPALNAME () )
+	tablePermission dim_article = dim_article[etablissement_id] IN CALCULATETABLE ( VALUES ( dim_compte_gerant[etablissement_id] ), dim_compte_gerant[upn] = USERPRINCIPALNAME () )
+	tablePermission dim_table = dim_table[etablissement_id] IN CALCULATETABLE ( VALUES ( dim_compte_gerant[etablissement_id] ), dim_compte_gerant[upn] = USERPRINCIPALNAME () )
+	tablePermission fait_marketing = FALSE ()
+	tablePermission fait_prospect = FALSE ()

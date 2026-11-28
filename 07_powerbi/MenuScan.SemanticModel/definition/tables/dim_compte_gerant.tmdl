@@ -1,0 +1,21 @@
+table dim_compte_gerant
+	isHidden
+
+	column etablissement_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: etablissement_id
+
+	column upn
+		dataType: string
+		summarizeBy: none
+		sourceColumn: upn
+
+	partition dim_compte_gerant = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Serveur, Base),
+					Donnees = Source{[Schema = "marts", Item = "dim_compte_gerant"]}[Data]
+				in
+					Donnees
