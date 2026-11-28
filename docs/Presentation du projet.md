@@ -126,7 +126,7 @@ Cette phase montre d'où viennent les données.
 
 **But :** rendre le jeu de données utilisable par tous.
 
-- Relancer le générateur hors du dépôt public et prouver qu'il redonne exactement le même jeu (empreintes SHA-256). Son code sera publié en phase 9 : il contient les réponses que le dossier `solutions/` garde cachées (décisions D-16 et D-30).
+- Relancer le générateur hors du dépôt public et prouver qu'il redonne exactement le même jeu (empreintes SHA-256). Son code a été publié en phase 9 (28/11/2026) : il contient les réponses que le dossier `solutions/` garde cachées (décisions D-16 et D-30).
 - Publier une version du jeu sans `solutions/` ni `generateur/`, avec les empreintes de chaque fichier.
 - Créer un jeu de démonstration (20 établissements sur 6 mois, format Parquet) pour tester le projet sans télécharger la Release.
 

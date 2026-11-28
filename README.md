@@ -57,9 +57,9 @@ flowchart LR
 
 ## Données
 
-- **Dans ce dépôt (phase 2) :** le jeu de démonstration (20 établissements sur 6 mois, au format Parquet) dans `03_generateur/demo_data/`, et le script qui l'extrait. Le code du générateur sera publié en phase 9 (décision D-30).
+- **Dans ce dépôt :** le jeu de démonstration (20 établissements sur 6 mois, au format Parquet) dans `03_generateur/demo_data/`, et le code du générateur dans `03_generateur/generateur/`, publié à la clôture (décision D-30).
 - **Jeu complet :** 403 établissements, 296 166 sessions, 1,6 million d'événements, 106 682 commandes, de 2024 à 2026. Il est disponible en téléchargement dans la page Releases du dépôt (fichier ZIP).
-- Le générateur recrée le jeu complet à l'identique (relance vérifiée le 25/11/2026, note MS-DATA-NV2-001) ; son code sera publié en phase 9.
+- Le générateur recrée le jeu complet à l'identique (relances vérifiées le 25/11/2026, note MS-DATA-NV2-001, et le 28/11/2026 dans le dépôt).
 
 ## Démarrage rapide
 

@@ -38,4 +38,5 @@ Thumbs.db
 07_powerbi/**/diagramLayout.json
 07_powerbi/**/definition/cultures/
 
-.vscode/
+# Sortie du générateur (phase 9) : jeu régénéré, dont la vérité terrain
+03_generateur/sortie/
