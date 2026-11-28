@@ -52,7 +52,7 @@ flowchart LR
 | 5. Orchestration | DAG Airflow | Terminée (validée le 26/11/2026 : chaîne quotidienne à minuit, 36 mois rejoués, bases identiques) |
 | 6. Tableaux de bord | Modèle Power BI partagé, rapports Startup et Établissement (9 pages), sécurité par ligne | Terminée (validée le 27/11/2026 : recette 41 contrôles sur 41, rôle Gérant démo testé) |
 | 7. Analyse et ML | Résiliation, sensibilité au prix, recommandations | Terminée (jalon J8 validé avec réserve le 28/11/2026 : AUC 2026 = 0,794, recette 49 contrôles sur 49) |
-| 8. Retour dans l'application | Scores et recommandations affichés | À venir |
+| 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
 | 9. Recette et mise en valeur | PV final, démonstration en ligne | À venir |
 
 ## Données
