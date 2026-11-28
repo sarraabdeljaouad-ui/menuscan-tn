@@ -1,6 +1,6 @@
 # MenuScan TN · Analyses et machine learning (phase 7)
 
-Autrice : Sarra Abdeljaouad · version 0.4 (27/11/2026)
+Autrice : Sarra Abdeljaouad · version 0.5 (28/11/2026)
 
 MenuScan TN est une start-up **fictive** ; toutes les données sont **synthétiques**.
 Cette phase transforme l'entrepôt (`menuscan_dwh`, schéma `marts`, construit par dbt) en décisions mesurées :
@@ -26,7 +26,8 @@ Notebooks Python (EDA ▸ data mining ▸ machine learning)
 | T7.1 | EDA globale : résiliations, signaux d'usage, paniers, prix | Terminée |
 | T7.2 | Risque de résiliation, K19 (EF-10) : AUC 2026 = 0,794 [0,738 ; 0,850] | Terminée |
 | T7.3 | Règles d'association (EF-12), sensibilité au prix (EF-11) | Terminée |
-| T7.4 | Schéma `ml`, publication contrôlée (8 contrôles), pages TB-4 et TB-8 alimentées, dossier J8 | Terminée ; décision J8 du sponsor attendue |
+| T7.4 | Schéma `ml`, publication contrôlée (8 contrôles), pages TB-4 et TB-8 alimentées, dossier J8 | Terminée ; J8 validé avec réserve (D-42) |
+| T8.2 | Scoring mensuel dans la chaîne Airflow (`03_machine_learning/scorer_resiliation.py`, modèle exporté en JSON) | Terminée |
 
 ## Résultat clé (test sur 2026, jamais vu à l'apprentissage)
 
@@ -34,7 +35,7 @@ Notebooks Python (EDA ▸ data mining ▸ machine learning)
 |---|---|---|---|---|
 | Résiliation le mois suivant | Régression logistique, C = 0,03, classes pondérées | **0,794** | 0,738 à 0,850 | 0,668 (part de factures en retard) |
 
-- Jalon J8 (AUC ≥ 0,75) atteint en valeur centrale ; la borne basse de l'intervalle est sous 0,75. Recommandation du dossier J8 : validation avec réserve (revue après 6 mois de 2027).
+- Jalon J8 (AUC ≥ 0,75) atteint en valeur centrale ; la borne basse de l'intervalle est sous 0,75. Décision du sponsor (D-42) : validation avec réserve, revue de l'AUC après 6 mois de 2027 (action A-21).
 - Alerte (10 % les plus à risque chaque mois) : 14,7 % de vraies résiliations parmi les alertes, 48,7 % des résiliations repérées.
 - Au 31/12/2026 : 265 établissements actifs scorés, 27 en alerte, 9,9 résiliations attendues en janvier 2027.
 

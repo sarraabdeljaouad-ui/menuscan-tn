@@ -99,7 +99,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -928,3 +928,18 @@ def recommandations(etablissement_id):
         JOIN carte q ON q.nom_article = r.plat_recommande
         WHERE r.etablissement_id = :e
         ORDER BY r.plat, r.rang""", e=etablissement_id, j=j)
+
+
+def registre_modeles():
+    """Registre des modèles de la phase 7 (migration 011) : une ligne par mesure."""
+    return lire("SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le "
+                "FROM ml_registre_modele ORDER BY modele, mesure")
+
+
+def historique_copies(limite=30):
+    """Dernières copies des résultats de l'entrepôt vers l'application : une ligne par copie, lignes par table."""
+    return lire("""SELECT copie_le, publie_le,
+                          max(lignes) FILTER (WHERE nom_table = 'ml_score_resiliation') AS scores,
+                          max(lignes) FILTER (WHERE nom_table = 'ml_candidat_commande') AS candidats,
+                          max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations
+                   FROM ml_copie GROUP BY copie_le, publie_le ORDER BY copie_le DESC LIMIT :n""", n=limite)

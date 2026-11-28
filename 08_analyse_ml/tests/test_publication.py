@@ -9,7 +9,7 @@ def test_toutes_les_tables_publiees_existent_dans_le_script():
     assert set(publication.ORDRE) | {"journal_publication"} == tables
 
 
-def test_controle_journal_compte_toutes_les_tables():
-    """P8 attend autant de lignes de journal que de tables publiées."""
+def test_controle_journal_couvre_toutes_les_tables():
+    """P8 cherche, pour chaque table publiable, au moins une ligne de journal."""
     p8 = dict((c, sql) for c, _, sql in publication.CONTROLES)["P8"]
-    assert p8.startswith(f"select {len(publication.ORDRE)} - count(*)")
+    assert all(f"'{t}'" in p8 for t in publication.ORDRE)

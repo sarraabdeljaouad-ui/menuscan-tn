@@ -55,3 +55,17 @@ def test_preparer_echeance_annuelle():
     assert list(d["echeance_annuelle"]) == [1, 0, 0]
     assert list(d["sans_commande_table"]) == [1, 0, 0] and d["taux_commande_3m"].iloc[0] == 0
     assert d["satisfaction_6m"].iloc[0] == 3.9 and list(d["tickets_2_ou_plus"]) == [0, 1, 0]
+
+
+def test_export_json_identique_a_scikit_learn(tmp_path):
+    """Le modèle relu depuis le JSON donne les mêmes probabilités et les mêmes contributions que scikit-learn."""
+    df, y = _jeu()
+    m = _pipeline(df, y)
+    params = modeles.exporter_json(m, df, 0.5, 3.9, "test", tmp_path / "m.json")
+    relu = modeles.lire_json(tmp_path / "m.json")
+    p = m.predict_proba(df)[:, 1]
+    attendu = p / (1 - p) * 0.5 / (1 + p / (1 - p) * 0.5)
+    assert np.allclose(modeles.probabilites_json(relu, df), attendu)
+    assert np.allclose(modeles.contributions_json(relu, df).values,
+                       modeles.contributions_logistique(m, df, df).values)
+    assert params["version"] == "test"

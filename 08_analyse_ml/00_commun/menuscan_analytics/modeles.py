@@ -9,7 +9,6 @@ from datetime import date
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score
 
 from . import config
 
@@ -96,6 +95,7 @@ def trois_facteurs(contrib: pd.DataFrame) -> pd.DataFrame:
 
 def auc_bootstrap(y, score, groupes, n: int = 1000, graine: int = 42):
     """AUC et intervalle à 95 % par bootstrap par établissement (les mois d'un même établissement restent ensemble)."""
+    from sklearn.metrics import roc_auc_score
     y, score, groupes = np.asarray(y), np.asarray(score), np.asarray(groupes)
     uniques = np.unique(groupes)
     index = {g: np.flatnonzero(groupes == g) for g in uniques}
@@ -115,3 +115,89 @@ def enregistrer_fiche(nom: str, fiche: dict) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
     fiche = {"modele": nom, "date": date.today().isoformat(), "autrice": "Sarra Abdeljaouad", **fiche}
     (dossier / f"{nom}.json").write_text(json.dumps(fiche, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Modèle exporté en JSON : la chaîne Airflow score sans scikit-learn ni fichier pickle
+# ---------------------------------------------------------------------------------------------------------------
+def exporter_json(pipeline, X_reference: pd.DataFrame, rapport_ponderation: float, note_par_defaut: float,
+                  version: str, chemin) -> dict:
+    """Écrit les paramètres d'une régression logistique (StandardScaler + OneHotEncoder + LogisticRegression) en JSON.
+
+    Tout ce qu'il faut pour scorer avec numpy seul : moyennes et écarts-types, modalités, coefficients, constante,
+    correction de la pondération, note par défaut, et le centre (établissement moyen) pour les facteurs.
+    """
+    pre, lr = pipeline[0], pipeline[-1]
+    sc, oh = pre.named_transformers_["n"], pre.named_transformers_["c"]
+    Z = pre.transform(X_reference)
+    Z = Z.toarray() if hasattr(Z, "toarray") else np.asarray(Z)
+    params = {
+        "version": version, "num": NUM, "cat": CAT,
+        "moyennes": sc.mean_.tolist(), "ecarts": sc.scale_.tolist(),
+        "modalites": [list(map(str, c)) for c in oh.categories_],
+        "coefficients": lr.coef_[0].tolist(), "constante": float(lr.intercept_[0]),
+        "rapport_ponderation": float(rapport_ponderation), "note_par_defaut": float(note_par_defaut),
+        "centre": Z.mean(axis=0).tolist(), "noms": pre.get_feature_names_out().tolist(),
+    }
+    from pathlib import Path
+    Path(chemin).write_text(json.dumps(params, ensure_ascii=False, indent=1), encoding="utf-8")
+    return params
+
+
+def lire_json(chemin) -> dict:
+    from pathlib import Path
+    return json.loads(Path(chemin).read_text(encoding="utf-8"))
+
+
+def _matrice_json(params: dict, X: pd.DataFrame) -> np.ndarray:
+    num = (X[params["num"]].to_numpy(float) - np.array(params["moyennes"])) / np.array(params["ecarts"])
+    blocs = [num]
+    for col, modalites in zip(params["cat"], params["modalites"]):
+        v = X[col].astype(str).to_numpy()
+        blocs.append(np.column_stack([(v == m).astype(float) for m in modalites]))  # modalité inconnue : que des 0
+    return np.hstack(blocs)
+
+
+def probabilites_json(params: dict, X: pd.DataFrame) -> np.ndarray:
+    """Probabilité de résiliation, corrigée de la pondération des classes (identique au notebook 02)."""
+    logit = _matrice_json(params, X) @ np.array(params["coefficients"]) + params["constante"]
+    cote = np.exp(logit) * params["rapport_ponderation"]
+    return cote / (1 + cote)
+
+
+def contributions_json(params: dict, X: pd.DataFrame) -> pd.DataFrame:
+    """Contributions des facteurs (même calcul que contributions_logistique, sans scikit-learn)."""
+    contrib = (_matrice_json(params, X) - np.array(params["centre"])) * np.array(params["coefficients"])
+    par_colonne = pd.DataFrame(contrib, columns=params["noms"], index=X.index)
+    sortie = {}
+    for facteur, variables in FACTEURS.items():
+        cols = [n for n in params["noms"] if any(n == f"n__{v}" or n.startswith(f"c__{v}_") for v in variables)]
+        sortie[facteur] = par_colonne[cols].sum(axis=1)
+    return pd.DataFrame(sortie)
+
+
+def scorer(params: dict, a_scorer: pd.DataFrame, part_alerte: float = 0.10) -> pd.DataFrame:
+    """Scores d'un mois : probabilité, rang, alerte (les part_alerte les plus à risque) et 3 facteurs.
+
+    a_scorer : lignes du jeu mensuel (features.panel) déjà passées par preparer().
+    """
+    X = a_scorer[params["num"] + params["cat"]]
+    s = a_scorer[["etablissement_id", "mois", "formule", "anciennete_mois"]].copy()
+    s["probabilite"] = probabilites_json(params, X)
+    s["rang"] = s["probabilite"].rank(ascending=False, method="first").astype(int)
+    s["alerte"] = s["rang"] <= int(np.ceil(part_alerte * len(s)))
+    s = s.join(trois_facteurs(contributions_json(params, X)))
+    return s.sort_values("rang")
+
+
+def candidats_commande(mois_a_scorer: pd.DataFrame, scores: pd.DataFrame) -> tuple[pd.DataFrame, float, int]:
+    """Candidats Essentiel -> Commande (EF-13) : formule Essentiel, usage sur 3 mois au moins égal à la médiane des
+    établissements en formule Commande, hors alerte K19. Renvoie (candidats, seuil, nombre exclus pour alerte)."""
+    seuil = float(mois_a_scorer.loc[mois_a_scorer.formule == "Commande", "sessions_table_jour_3m"].median())
+    c = (mois_a_scorer[(mois_a_scorer.formule == "Essentiel") & (mois_a_scorer.sessions_table_jour_3m >= seuil)]
+         [["etablissement_id", "sessions_table_jour_3m"]]
+         .merge(scores[["etablissement_id", "probabilite", "alerte"]], on="etablissement_id", how="left"))
+    exclus = int(c["alerte"].sum())
+    c = c[~c["alerte"]].drop(columns="alerte").rename(columns={"probabilite": "probabilite_resiliation"})
+    c["seuil_usage"] = seuil
+    return c.sort_values("sessions_table_jour_3m", ascending=False).reset_index(drop=True), seuil, exclus

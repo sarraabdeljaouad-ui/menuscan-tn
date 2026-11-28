@@ -1,5 +1,14 @@
 # Historique des versions · 08_analyse_ml
 
+## 0.5 (28/11/2026)
+
+- T8.2 : `03_machine_learning/scorer_resiliation.py`, scoring mensuel pour la chaîne Airflow : applique le modèle validé, recalcule les candidats, publie deux tables et lance les contrôles. Scores identiques à ceux des notebooks (vérifié par empreinte).
+- Modèle K19 exporté en JSON (`06_exports/modeles/resiliation_v1.json`) par `02_prediction_resiliation`, avec contrôle d'égalité avec scikit-learn : la chaîne n'a besoin ni de scikit-learn ni de fichier pickle.
+- `modeles.py` : `exporter_json`, `scorer`, `candidats_commande` (règle partagée par le notebook 03 et le script) ; imports de matplotlib et de scikit-learn déplacés dans les fonctions qui en ont besoin.
+- Contrôle P8 : « tables jamais publiées », valable pour une publication partielle.
+- Registre : décision J8 du sponsor (D-42).
+- 15 tests (1 nouveau : export JSON identique à scikit-learn).
+
 ## 0.4 (27/11/2026)
 
 - T7.4 : schéma `ml` (script `00_commun/sql/01_schema_ml.sql`, idempotent) et module `publication.py` (une transaction, journal, 8 contrôles).

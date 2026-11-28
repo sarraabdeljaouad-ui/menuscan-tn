@@ -1,6 +1,6 @@
 ﻿modele;version;algorithme;mesure;valeur;bas_95;haut_95;decision
 resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;AUC validation 2025;0.8616;;;
-resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;AUC test 2026;0.794;0.7384;0.8501;"J8 atteint en valeur centrale ; borne basse sous 0,75"
+resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;AUC test 2026;0.794;0.7384;0.8501;J8 validé avec réserve par le sponsor (D-42, 28/11/2026) : revue de l'AUC glissante en juillet 2027 (A-21)
 resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;AUC règle simple 2026;0.6681;;;
 resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;Précision de l'alerte 2026;0.1474;;;
 resiliation;v1 (27/11/2026);logistique, C = 0.03, classes pondérées;Rappel de l'alerte 2026;0.4868;;;

@@ -1,4 +1,4 @@
-# MenuScan TN · Phase 7 : ordre d'exécution (version 0.4)
+# MenuScan TN · Phase 7 : ordre d'exécution (version 0.5)
 
 Autrice : Sarra Abdeljaouad · Suis les numéros dans l'ordre. Chaque étape a besoin de la précédente.
 
@@ -26,8 +26,10 @@ Autrice : Sarra Abdeljaouad · Suis les numéros dans l'ordre. Chaque étape a b
 
 | N° | Où | Action | Résultat attendu |
 |---|---|---|---|
-| 11 | Terminal, `08_analyse_ml` | `python -m pytest -q tests` | tous les tests passent (14) |
+| 11 | Terminal, `08_analyse_ml` | `python -m pytest -q tests` | tous les tests passent (15) |
 | 12 | Power BI Desktop | ouvrir `07_powerbi/MenuScan_Startup.pbip`, **Actualiser** | page Recette : 49 contrôles conformes ; TB-4 alimentée |
 | 13 | Power BI Desktop | ouvrir `07_powerbi/MenuScan_Etablissement.pbip`, **Actualiser** | TB-8 : tuile élasticité et plats recommandés |
+
+**Chaîne automatique (phase 8)** : une fois ces étapes faites, le DAG Airflow `menuscan_chaine_complete` lance chaque nuit `03_machine_learning/scorer_resiliation.py` (scores K19 et candidats avec le modèle exporté `06_exports/modeles/resiliation_v1.json`), puis `02_oltp/copier_resultats_ml.py`. Rejouer les notebooks n'est utile que pour une nouvelle analyse ou un nouveau modèle.
 
 **Attention** : les fichiers de `05_data/features` et `06_exports/predictions` ne sont pas dans Git. Après un nouveau clonage ou une suppression du dossier, il faut repartir de l'étape 4.

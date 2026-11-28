@@ -1,7 +1,11 @@
-"""MenuScan TN - phase 5 : chaîne complète, de la couche brute à l'entrepôt validé.
+"""MenuScan TN - chaîne complète, de la couche brute à l'application (phase 5, complétée en phase 8 : T8.2).
 
 Ordre des tâches (chacune attend la réussite de la précédente) :
     verifier_sources -> ingerer -> controler_volumes -> dbt_build -> controler_entrepot
+        -> scorer_resiliation -> copier_application
+
+Les deux dernières tâches (phase 8) appliquent le modèle de résiliation validé au jalon J8 (sans le réentraîner),
+publient les scores dans le schéma ml de l'entrepôt, puis les copient dans la base de l'application.
 
 Chaque tâche lance le même script que celui qu'on lance à la main depuis la racine du dépôt :
 le DAG n'ajoute aucune logique de traitement, il enchaîne, journalise et s'arrête à la première erreur.
@@ -26,13 +30,13 @@ def commande(script, *arguments):
 
 with DAG(
     dag_id="menuscan_chaine_complete",
-    description="Ingestion, contrôle des volumes, dbt build, contrôle de l'entrepôt",
+    description="Ingestion, contrôle des volumes, dbt build, contrôle de l'entrepôt, scores K19, copie dans l'application",
     schedule="0 0 * * *",
     start_date=pendulum.datetime(2026, 11, 1, tz="Africa/Tunis"),
     catchup=False,                     # pas de rattrapage des jours passés
     max_active_runs=1,                 # jamais deux chaînes en même temps sur la même base
     default_args={"retries": 1, "retry_delay": timedelta(minutes=2)},
-    tags=["menuscan", "phase5"],
+    tags=["menuscan", "phase5", "phase8"],
     doc_md=__doc__,
 ) as dag:
     verifier_sources = BashOperator(
@@ -67,4 +71,18 @@ with DAG(
         doc_md="Compare l'entrepôt à la référence et écrit 05_dbt/rapport_validation.md.",
     )
 
-    verifier_sources >> ingerer >> controler_volumes >> dbt_build >> controler_entrepot
+    scorer_resiliation = BashOperator(
+        task_id="scorer_resiliation",
+        bash_command=commande("08_analyse_ml/03_machine_learning/scorer_resiliation.py"),
+        retries=0,                     # un contrôle de publication en écart ne se corrige pas en relançant
+        doc_md="Applique le modèle K19 validé (resiliation_v1.json) au dernier mois, recalcule les candidats à la formule "
+               "Commande, publie les deux tables dans le schéma ml et lance les 8 contrôles. Ne réentraîne rien.",
+    )
+    copier_application = BashOperator(
+        task_id="copier_application",
+        bash_command=commande("02_oltp/copier_resultats_ml.py"),
+        doc_md="Copie les résultats du schéma ml dans la base de l'application (migrations 010 et 011), en une transaction.",
+    )
+
+    (verifier_sources >> ingerer >> controler_volumes >> dbt_build >> controler_entrepot
+     >> scorer_resiliation >> copier_application)

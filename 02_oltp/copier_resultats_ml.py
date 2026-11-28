@@ -6,6 +6,7 @@ La copie se fait en une seule transaction côté application : en cas d'erreur, 
 
 Usage, depuis la racine du dépôt, environnement Python activé, après 08_analyse_ml/03_machine_learning/04_publication_resultats :
     python 02_oltp/copier_resultats_ml.py
+Dans la chaîne Airflow (tâche copier_application), après le scoring mensuel.
 
 Contrôles en fin de copie : nombre de lignes identique à la source, aucun établissement inconnu.
 """
@@ -34,6 +35,9 @@ TABLES = {
     "ml_recommandation_plat": (
         "SELECT etablissement_id, plat, rang, plat_recommande, motif, publie_le FROM ml.recommandation_plat",
         "etablissement_id, plat, rang, plat_recommande, motif, publie_le"),
+    "ml_registre_modele": (  # migration 011 (page Pilotage ML)
+        "SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le FROM ml.registre_modele",
+        "modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le"),
 }
 
 
@@ -58,9 +62,9 @@ def main():
                 donnees[table] = cur.fetchall()
         with app.cursor() as cur:
             cur.execute("SET search_path TO menuscan")
-            cur.execute("SELECT 1 FROM migrations WHERE migration_id = '010_resultats_ml'")
-            if cur.fetchone() is None:
-                sys.exit("Migration 010 manquante : lancer python 02_oltp/charger_base_app.py --migrer")
+            cur.execute("SELECT count(*) FROM migrations WHERE migration_id IN ('010_resultats_ml', '011_registre_ml')")
+            if cur.fetchone()[0] < 2:
+                sys.exit("Migration 010 ou 011 manquante : lancer python 02_oltp/charger_base_app.py --migrer")
             copie_le = datetime.now().replace(microsecond=0)
             for table, (_, colonnes) in TABLES.items():
                 cur.execute(f"DELETE FROM {table}")

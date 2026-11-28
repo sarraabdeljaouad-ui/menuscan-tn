@@ -45,6 +45,8 @@ def lire_env():
             if "=" in ligne and not ligne.strip().startswith("#"):
                 k, v = ligne.split("=", 1)
                 env[k.strip()] = v.strip()
+    # Variables d'environnement POSTGRES_* prioritaires : dans les conteneurs Airflow, le serveur s'appelle postgres (port 5432)
+    env.update({k: v for k, v in os.environ.items() if k.startswith("POSTGRES_")})
     return env
 
 

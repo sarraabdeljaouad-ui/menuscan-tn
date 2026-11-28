@@ -10,7 +10,7 @@ Deux applications Streamlit (phase 1, tâche T1.3), qui suivent les maquettes va
 Conteneur PostgreSQL démarré, base chargée et migrée, environnement Python activé. Deux terminaux :
 
 ```bash
-python 02_oltp/charger_base_app.py --migrer   # une fois, sur une base chargée avant les migrations 001 à 010
+python 02_oltp/charger_base_app.py --migrer   # une fois, sur une base chargée avant les migrations 001 à 011
 python 02_oltp/copier_resultats_ml.py         # après chaque publication du schéma ml (phase 7) : scores et plats recommandés
 
 cd 01_application/client
@@ -36,12 +36,15 @@ Chaque application lit sa configuration (thème, port) dans son dossier `.stream
 | `equipe/vues/qr_codes.py` | Tables et QR codes (gérant) : un QR par table, PNG et planche PDF à imprimer |
 | `equipe/vues/recommandations.py` | Plats recommandés (gérant, formule Pro) : plats à mettre en avant, « souvent pris avec » chaque plat de la carte |
 | `equipe/vues/risques.py` | Espace MenuScan (rôle `menuscan`) : établissements à risque de résiliation avec leurs facteurs, candidats à la formule Commande |
+| `equipe/vues/pilotage_ml.py` | Espace MenuScan : registre des modèles, décision du jalon J8, dernière publication et historique des copies |
 | `commun/qr.py` | Génération des QR codes, des cartes de table et de la planche PDF (A4, 6 cartes par page) |
 | `qr/generer_qr.py` | Même génération en ligne de commande, écrite dans `qr/sortie/` (exclu de Git) |
 
 Les dossiers ne s'appellent pas `pages/` : ce nom déclencherait l'ancienne navigation automatique de Streamlit.
 
 ## Comptes et rôles (migrations 002 et 010)
+
+Le compte `succes.client` (rôle `menuscan`, équipe Succès client de MenuScan) n'a que deux pages : « Établissements à risque » et « Pilotage ML ».
 
 Deux comptes de démonstration par établissement : `gerant.etbXXXX` et `serveur.etbXXXX` (par exemple `gerant.etb0005` pour le Café Les Arcades). Mot de passe de démonstration commun : `Demo2026!`. Les mots de passe sont hachés avec bcrypt (extension `pgcrypto`) et comparés par PostgreSQL ; ils ne sont jamais stockés en clair.
 
@@ -122,7 +125,7 @@ Les commandes du jeu de données n'ont que `servie` ou `annulee`, sans heure d'a
 
 Après un parcours complet (commande, quatre étapes par le gérant et le serveur, annulation, fermeture des commandes), les 23 contrôles de `02_oltp/controles_qualite.sql` restent à 0.
 
-## Évolutions du modèle de données (migrations 001 à 010, décisions D-24 à D-28)
+## Évolutions du modèle de données (migrations 001 à 011, décisions D-24 à D-28)
 
 `02_oltp/migrations/001_parcours_commande.sql`, appliquée automatiquement après un chargement complet, ou seule avec `--migrer` :
 
@@ -143,7 +146,8 @@ Après un parcours complet (commande, quatre étapes par le gérant et le serveu
 - table `avis` (migration 008) : un avis au plus par commande servie (note de 1 à 5, commentaire), visible dans « Activité des tables » (colonne « Note clients » par table, étoiles dans l'historique, onglet « Avis » avec la note moyenne et les commentaires) ;
 - `articles.cout_revient` et `articles.date_maj_cout` (migration 009) : coût saisi par le gérant dans « Menu », bouton « Modifier ». Aucun coût n'est inventé : la colonne reste vide tant qu'il n'est pas saisi, et la marge ne s'affiche que pour les articles renseignés.
 
-- tables `ml_score_resiliation`, `ml_candidat_commande`, `ml_recommandation_plat` et `ml_copie` (migration 010) : copies des résultats de la phase 7, remplies par `02_oltp/copier_resultats_ml.py` ; rôle `menuscan` et compte `succes.client`, rattaché à aucun établissement.
+- tables `ml_score_resiliation`, `ml_candidat_commande`, `ml_recommandation_plat` et `ml_copie` (migration 010) : copies des résultats de la phase 7, remplies par `02_oltp/copier_resultats_ml.py` ; rôle `menuscan` et compte `succes.client`, rattaché à aucun établissement ;
+- table `ml_registre_modele` (migration 011) : copie du registre des modèles, pour la page « Pilotage ML ».
 
 Le menu client choisit les articles par leurs dates d'ajout et de retrait, et non par `statut_article`, qui est une photo à la date d'arrêté du jeu.
 
@@ -154,6 +158,7 @@ Le menu client choisit les articles par leurs dates d'ajout et de retrait, et no
 - **Espace gérant**, formule Pro : page « Plats recommandés ». Les recommandations sont limitées à la carte du jour : un plat retiré depuis la publication disparaît des deux côtés. Un gérant d'une autre formule voit un message.
 - **Le client ne voit pas les recommandations** : elles n'ont pas été testées auprès de vrais clients (test A/B à prévoir).
 - **Fraîcheur :** les scores portent sur les données jusqu'à fin décembre 2026 ; la page affiche la date de publication et la date de copie.
+- **Chaîne automatique (T8.2) :** le DAG Airflow `menuscan_chaine_complete` rescore chaque nuit avec le modèle validé (tâche `scorer_resiliation`), puis copie les résultats (tâche `copier_application`). La page « Pilotage ML » en garde l'historique.
 
 ## Gestion des tables (migration 006)
 

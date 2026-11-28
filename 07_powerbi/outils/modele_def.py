@@ -719,7 +719,10 @@ RETURN IF ( ISBLANK ( e ) || ISBLANK ( n ), "comparaison impossible", FORMAT ( D
     ("9. Saisonnalité", "Texte été détail", None, """
 VAR e = CALCULATE ( [Commandes servies par jour], dim_date[periode_activite] = "ete" )
 VAR n = CALCULATE ( [Commandes servies par jour], dim_date[periode_activite] = "normale" )
-RETURN "commandes par jour : " & FORMAT ( e, "#,0.0" ) & " en été, " & FORMAT ( n, "#,0.0" ) & " en période normale\""""),
+RETURN
+    "commandes par jour : "
+        & IF ( ISBLANK ( e ), "aucune", FORMAT ( e, "#,0.0" ) ) & " en été, "
+        & IF ( ISBLANK ( n ), "aucune", FORMAT ( n, "#,0.0" ) ) & " en période normale\""""),
     # ---- établissement : prix
     ("8. Menu et marge", "Prix moyen pratiqué", "#,0.000", """
 DIVIDE ( SUM ( fait_ligne_commande[montant_ligne_ttc] ), SUM ( fait_ligne_commande[quantite] ) )"""),

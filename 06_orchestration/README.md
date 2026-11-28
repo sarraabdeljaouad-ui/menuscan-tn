@@ -8,6 +8,7 @@ Jusqu'à la phase 4, la chaîne se lançait à la main, en 4 commandes et dans c
 
 ```
 verifier_sources  →  ingerer  →  controler_volumes  →  dbt_build  →  controler_entrepot
+                  →  scorer_resiliation  →  copier_application        (ajoutées en phase 8, T8.2)
 ```
 
 | Tâche | Commande lancée (depuis la racine du dépôt) | Échoue si |
@@ -17,6 +18,10 @@ verifier_sources  →  ingerer  →  controler_volumes  →  dbt_build  →  con
 | `controler_volumes` | `python 04_ingestion/controler.py` | un volume ne correspond pas |
 | `dbt_build` | `python 05_dbt/lancer_dbt.py build` | un modèle ou un test dbt échoue |
 | `controler_entrepot` | `python 05_dbt/controler_entrepot.py` | le script plante |
+| `scorer_resiliation` | `python 08_analyse_ml/03_machine_learning/scorer_resiliation.py` | le modèle exporté manque, ou un des 8 contrôles du schéma `ml` est en écart |
+| `copier_application` | `python 02_oltp/copier_resultats_ml.py` | une migration manque, ou un nombre de lignes copiées diffère de la source |
+
+**Phase 8 :** `scorer_resiliation` ne réentraîne pas le modèle. Il applique le modèle validé au jalon J8, exporté en JSON (`08_analyse_ml/06_exports/modeles/resiliation_v1.json`), au dernier mois de données, et recalcule les candidats à la formule Commande. Il publie ces deux tables dans le schéma `ml` ; les règles d'association et les élasticités, issues d'une analyse, ne changent pas. Le modèle exporté en JSON se lit avec numpy seul : l'environnement Python d'Airflow n'a pas besoin de scikit-learn, et l'image n'est pas à reconstruire. Prérequis : avoir exécuté une fois les notebooks de la phase 7 (`08_analyse_ml/00_ordre_execution.md`), qui créent le schéma `ml` et le fichier du modèle.
 
 Le DAG (le fichier qui décrit la chaîne) est `dags/menuscan_chaine_complete.py`. Il n'ajoute aucun traitement : il appelle les mêmes scripts que toi. Il tourne **tous les jours à minuit, heure de Tunis**, et peut aussi être lancé à la main. Minuit laisse environ 25 minutes de marge après la chaîne TuniShop (22 h, 1 h 34 au plus sur l'historique de SQL Server Agent).
 

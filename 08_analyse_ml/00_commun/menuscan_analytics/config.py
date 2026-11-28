@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 # 1. Dossiers
@@ -45,7 +44,9 @@ def experience_mlflow(nom: str) -> None:
 
 
 def style():
-    """Style commun des graphiques et des tableaux."""
+    """Style commun des graphiques et des tableaux. matplotlib est importé ici seulement : les scripts de la chaîne
+    Airflow (scorer_resiliation.py) n'en ont pas besoin et l'environnement d'Airflow ne l'a pas."""
+    import matplotlib.pyplot as plt
     pd.set_option("display.float_format", lambda v: f"{v:,.3f}".replace(",", " "))
     plt.rcParams.update({"figure.figsize": (9, 3.6), "axes.spines.top": False, "axes.spines.right": False})
 

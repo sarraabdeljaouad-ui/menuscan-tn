@@ -142,10 +142,10 @@ ETB0046;Petit-déjeuner continental;2;Jus de fraise;règle catégorie
 ETB0046;Petit-déjeuner continental;3;Jus d'orange;règle catégorie
 ETB0058;Infusion verveine;1;Makroudh;règle catégorie
 ETB0058;Infusion verveine;2;Baklawa;règle catégorie
-ETB0058;Infusion verveine;3;Mille-feuille;règle catégorie
+ETB0058;Infusion verveine;3;Kaak warka;règle catégorie
 ETB0058;Thé vert;1;Makroudh;règle catégorie
 ETB0058;Thé vert;2;Baklawa;règle catégorie
-ETB0058;Thé vert;3;Mille-feuille;règle catégorie
+ETB0058;Thé vert;3;Kaak warka;règle catégorie
 ETB0058;Cheesecake;1;Infusion verveine;règle catégorie
 ETB0058;Cheesecake;2;Thé vert;règle catégorie
 ETB0058;Kaak warka;1;Infusion verveine;règle catégorie
@@ -305,7 +305,7 @@ ETB0117;Ojja merguez;2;Jus de citron;règle catégorie
 ETB0117;Ojja merguez;3;Jus de fraise;règle catégorie
 ETB0117;Omelette;1;Jus de citron;règle catégorie
 ETB0117;Omelette;2;Jus de fraise;règle catégorie
-ETB0117;Omelette;3;Jus d'orange;règle catégorie
+ETB0117;Omelette;3;Smoothie;règle catégorie
 ETB0117;Petit-déjeuner continental;1;Ojja merguez;règle plat
 ETB0117;Petit-déjeuner continental;2;Jus de citron;règle catégorie
 ETB0117;Petit-déjeuner continental;3;Jus de fraise;règle catégorie

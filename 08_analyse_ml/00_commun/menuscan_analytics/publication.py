@@ -1,6 +1,7 @@
 """publication.py : écriture des résultats dans le schéma ml de l'entrepôt, puis contrôles.
 
-Toutes les tables sont remplacées dans UNE transaction : en cas d'erreur, rien n'est modifié et Power BI garde
+Les tables données sont remplacées dans UNE transaction (toutes par le notebook 04, seulement les scores et les
+candidats par la chaîne Airflow) : en cas d'erreur, rien n'est modifié et Power BI garde
 la publication précédente. Chaque publication laisse une ligne par table dans ml.journal_publication.
 """
 from __future__ import annotations
@@ -69,8 +70,9 @@ CONTROLES = [
      "where f.nom_formule <> 'Essentiel'"),
     ("P7", "Élasticités : intervalle qui ne contient pas l'estimation",
      "select count(*) from ml.elasticite_categorie where elasticite not between bas_95 and haut_95"),
-    ("P8", "Journal : tables publiées lors de la dernière publication",
-     "select 6 - count(*) from ml.journal_publication where publie_le = (select max(publie_le) from ml.journal_publication)"),
+    ("P8", "Journal : tables jamais publiées",
+     "select count(*) from unnest(array[" + ", ".join(f"'{t}'" for t in ORDRE) + "]) t(nom) "
+     "where not exists (select 1 from ml.journal_publication j where j.nom_table = t.nom)"),
 ]
 
 
