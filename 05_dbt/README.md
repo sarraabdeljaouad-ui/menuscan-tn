@@ -72,7 +72,7 @@ raw (phase 3)  →  preparation.prep_*  →  staging.stg_*  →  intermediate.in
 | `models/staging/preparation/` | `preparation` | Un modèle `prep_<table>` par source : **toutes** les lignes brutes, typées et nettoyées, avec trois colonnes de contrôle : `_corrections`, `_regle_rejet`, `_motif_rejet` |
 | `models/staging/` | `staging` | Un modèle `stg_<table>` par source : les lignes de la préparation que rien n'a rejetées. Noms des modèles repris du dossier de modélisation (phase 0) |
 | `models/intermediate/` | `intermediate` | Modèles `int_*` : règles qui croisent plusieurs lignes ou plusieurs tables (§ 4) |
-| `models/marts/` | `marts` | Modèle en étoile : 8 faits, 9 dimensions (§ 5) |
+| `models/marts/` | `marts` | Modèle en étoile : 9 faits, 10 dimensions (§ 5) |
 | `snapshots/` | `snapshots` | Snapshot SCD2 des établissements (§ 5) |
 | `models/qualite/` | `qualite` | `quarantaine`, `corrections` et `bilan_qualite` |
 | `seeds/` | `referentiels` | Table de correspondance des libellés (anglais, synonymes, casse) |
@@ -147,6 +147,7 @@ Le modèle en étoile reprend celui du dossier de modélisation (phase 0). Les c
 | `fait_marketing` | Une campagne × un jour | 2 868 | K09 CAC, K11 coût par clic |
 | `fait_prospect` | Un prospect | 2 246 | K07 conversion, K08 délai de signature |
 | `fait_ticket_support` | Un ticket | 952 | K18 délai de résolution et satisfaction |
+| `fait_vue_article` | Un article × un établissement × un jour et une heure | 540 438 | Vues de fiche article (TB-6), ajouté en phase 6 (D-40) |
 
 | Dimension | Lignes | Remarque |
 |---|---:|---|
@@ -183,7 +184,7 @@ Le script écrit `05_dbt/rapport_validation.md` :
 1. **Anomalies retrouvées (jalon J5)**, si le corrigé `solutions/anomalies_injectees.csv` est sur le poste (il n'est pas publié, décision D-16). Une anomalie est retrouvée si sa valeur est dans `qualite.corrections` ou sa ligne dans `qualite.quarantaine`.
 2. **Comparaison avec la référence** : chaque table de `donnees_reference/` est comparée, valeur par valeur, au modèle final qui lui correspond.
 
-**Documentation dbt :** `python 05_dbt/lancer_dbt.py docs generate`, puis `python 05_dbt/lancer_dbt.py docs serve`. Le site montre chaque modèle, ses colonnes, ses tests et le graphe de lignage de `raw` jusqu'aux marts. Il n'est pas versionné : le fichier généré contient le chemin complet du dossier du projet sur le poste. Sa publication est prévue en phase 9.
+**Documentation dbt :** `python 05_dbt/lancer_dbt.py docs generate`, puis `python 05_dbt/lancer_dbt.py docs serve`. Le site montre chaque modèle, ses colonnes, ses tests et le graphe de lignage de `raw` jusqu'aux marts. Elle est publiée en ligne depuis la phase 9 (section « Documentation en ligne » ci-dessous).
 
 ## 7. Résultats vérifiés (25/11/2026, environnement de test)
 

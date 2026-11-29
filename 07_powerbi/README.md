@@ -18,7 +18,7 @@ Ce dossier contient le projet Power BI complet de MenuScan TN, au format PBIP : 
 - **Mode Import** : les données sont copiées dans Power BI. On clique sur **Actualiser** pour charger les données de la nuit.
 - **Modèle en étoile** : 9 tables de faits (dont `fait_vue_article`, ajoutée pour la page TB-6), 8 dimensions. Chaque relation va d'un fait vers une dimension (plusieurs vers un, filtre dans un seul sens). Aucune relation entre dimensions.
 - **Tables `ml_…` (phase 7)** : scores de résiliation K19, candidats à la formule Commande, plats recommandés, élasticités, règles d'association et registre des modèles. Elles sont écrites par `08_analyse_ml/03_machine_learning/04_publication_resultats`. Les trois premières sont reliées à `dim_etablissement` : le rôle de sécurité les filtre aussi.
-- **Mesures** : toutes dans la table `_Mesures`, rangées par dossier (0. Bases à 10. Recette). Ce sont les KPI K01 à K23 du référentiel, sauf K06 (cohortes).
+- **Mesures** : toutes dans la table `_Mesures`, rangées par dossier (0. Bases à 10. Recette). Ce sont les KPI K01 à K23 du référentiel.
 - **Paramètres** : `Serveur` (localhost:5440) et `Base` (menuscan_dwh), modifiables dans Power Query.
 - **Date/heure automatique désactivée** : la table `dim_date` est marquée comme table de dates.
 - **Sécurité par ligne dynamique (RLS, phase 9, action A-20)** : le rôle `Gérant` ne montre à chaque gérant que son établissement. La fonction `USERPRINCIPALNAME()` donne l'adresse de connexion, et la table cachée `dim_compte_gerant` (mart dbt) la relie à l'établissement : `gerant.etbXXXX@menuscan.tn`, au format des comptes de l'application. Le rôle filtre les établissements, les articles et les tables, et masque le marketing et les prospects. Il remplace le rôle statique `Gérant démo` de la phase 6. Le rattachement à de vrais comptes Microsoft se ferait à la publication dans le service Power BI (licence Pro), hors du périmètre du projet.
@@ -131,4 +131,3 @@ Le cahier des charges a été chiffré en phase 0 sur les données de référenc
 - **Établissement = nom · ville** : 403 établissements portent seulement 214 noms (cinq « Café Ennour »). La colonne calculée `dim_etablissement[etablissement]` sert dans les filtres et les tableaux ; avant la phase 7, un filtre sur le nom regroupait les homonymes.
 - **K19 et les résultats `ml`** sont une photo au 31/12/2026 : ils ne suivent pas le filtre de dates. Ils changent quand on republie le schéma `ml`, pas quand on actualise seulement les marts.
 - **Élasticité (TB-8)** : la tuile affiche la catégorie choisie dans le filtre Catégorie, sinon la valeur toutes catégories. « non concluant » signifie trop peu de changements de prix pour conclure.
-- **Pas encore dans les rapports** : K06 (matrice de cohortes, page TB-2).
