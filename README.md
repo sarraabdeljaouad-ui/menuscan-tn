@@ -1,8 +1,10 @@
-# MenuScan TN – Projet data et BI de bout en bout
+# MenuScan TN : projet data et BI de bout en bout
 
 Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data complète, de la donnée brute aux tableaux de bord et au machine learning, pour une startup tunisienne fictive qui vend un **menu numérique à QR code** avec **commande depuis la table** aux cafés et restaurants.
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.
+
+**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/MenuScan_Synthese.pdf)
 
 ## Le problème métier
 
@@ -37,8 +39,21 @@ flowchart LR
 | Données | Générateur Python (pandas, NumPy) |
 | Transformations et qualité | dbt Core (modèles, tests, snapshots, documentation) |
 | Orchestration | Airflow, Docker Compose |
-| Tableaux de bord | Power BI Desktop (sécurité par ligne) |
+| Tableaux de bord | Power BI Desktop, format PBIP (sécurité par ligne dynamique) |
 | Analyse et ML | Python, scikit-learn, statsmodels, mlxtend, MLflow |
+
+## Résultats clés
+
+| Sujet | Résultat |
+|---|---|
+| Entrepôt | 302 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
+| Orchestration | Chaîne Airflow de 7 tâches, des sources jusqu'à l'application, en 10 min 54 |
+| Tableaux de bord | 2 rapports, 9 pages, 185 mesures ; recette de 49 contrôles sur 49 ; chaque gérant ne voit que son établissement |
+| Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
+| Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
+| Plats associés | 749 recommandations pour 45 des 55 établissements en formule Pro |
+
+Ces chiffres valent pour des données simulées : ils montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. Le détail et les réserves sont dans les notes de validation (`09_recette/`).
 
 ## Avancement
 
@@ -53,7 +68,7 @@ flowchart LR
 | 6. Tableaux de bord | Modèle Power BI partagé, rapports Startup et Établissement (9 pages), sécurité par ligne | Terminée (validée le 27/11/2026 : recette 41 contrôles sur 41, rôle Gérant démo testé) |
 | 7. Analyse et ML | Résiliation, sensibilité au prix, recommandations | Terminée (jalon J8 validé avec réserve le 28/11/2026 : AUC 2026 = 0,794, recette 49 contrôles sur 49) |
 | 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
-| 9. Recette et mise en valeur | PV final, démonstration en ligne | À venir |
+| 9. Recette et mise en valeur | Sécurité par ligne dynamique, générateur publié, site de démonstration et documentation dbt, synthèse, PV final | En cours (28 et 29/11/2026 : sécurité dynamique testée, générateur et site publiés) |
 
 ## Données
 
@@ -84,11 +99,11 @@ Voir [docs/Arborescence du depot.md](docs/Arborescence%20du%20depot.md). Convent
 
 ## Autres projets
 
-- **TuniShop** : projet data et BI e-commerce de bout en bout (SQL Server, SSIS, SSAS, Power BI, Tableau, Python) – [dépôt GitHub](https://github.com/sarraabdeljaouad-ui/tunishop-projet-data-bi)
+- **TuniShop** : projet data et BI e-commerce de bout en bout (SQL Server, SSIS, SSAS, Power BI, Tableau, Python) : [dépôt GitHub](https://github.com/sarraabdeljaouad-ui/tunishop-projet-data-bi)
 
 ## Auteure
 
-Sarra Abdeljaouad – [LinkedIn](https://www.linkedin.com/in/sarra-abdeljaouad-927282451/)
+Sarra Abdeljaouad : [LinkedIn](https://www.linkedin.com/in/sarra-abdeljaouad-927282451/)
 
 ## Licence
 
