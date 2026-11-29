@@ -80,19 +80,19 @@ footer a{color:var(--blanc)}
       <a href="#architecture">Architecture</a>
       <a href="#captures">Captures</a>
       <a href="#resultats">Résultats</a>
-      <a href="dbt/index.html">Documentation dbt</a>
-      <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">GitHub</a>
+      <a href="dbt/index.html" target="_blank" rel="noopener">Documentation dbt</a>
+      <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <div class="accroche">
       <h1>Une chaîne data complète, de la donnée brute au tableau de bord et au machine learning</h1>
       <p class="sous">MenuScan TN est une startup tunisienne fictive qui vend un menu numérique à QR code, avec commande depuis la table, aux cafés et restaurants. Le projet construit son système de pilotage : suivre le revenu, repérer les établissements sur le point de partir et orienter les dépenses marketing.</p>
       <div class="boutons">
-        <a class="btn plein" href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">Voir le code sur GitHub</a>
-        <a class="btn vide" href="dbt/index.html">Explorer la documentation dbt</a>
+        <a class="btn plein" href="https://github.com/sarraabdeljaouad-ui/menuscan-tn" target="_blank" rel="noopener">Voir le code sur GitHub</a>
+        <a class="btn vide" href="dbt/index.html" target="_blank" rel="noopener">Explorer la documentation dbt</a>
         <a class="btn vide" href="#captures">Voir les captures</a>
-        <a class="btn vide" href="MenuScan_Synthese.pdf">Synthèse en une page (PDF)</a>
-        <a class="btn vide" href="MenuScan_Resume.pdf">Résumé des 10 phases (PDF)</a>
-        <a class="btn vide" href="MenuScan_Rapport_Projet.pdf">Rapport de projet (PDF)</a>
+        <a class="btn vide" href="MenuScan_Synthese.pdf" target="_blank" rel="noopener">Synthèse en une page (PDF)</a>
+        <a class="btn vide" href="MenuScan_Resume.pdf" target="_blank" rel="noopener">Résumé des 10 phases (PDF)</a>
+        <a class="btn vide" href="MenuScan_Rapport_Projet.pdf" target="_blank" rel="noopener">Rapport de projet (PDF)</a>
       </div>
       <div class="auteur">Projet de portfolio réalisé par <b>Sarra Abdeljaouad</b> · novembre 2026 · données entièrement simulées</div>
     </div>
@@ -221,7 +221,7 @@ footer a{color:var(--blanc)}
       <tr><td><code>00_cadrage</code></td><td>Cadrage, pilotage (registre des décisions, risques, actions), gouvernance des données</td></tr>
       <tr><td><code>01_application</code>, <code>02_oltp</code></td><td>Application Streamlit (clients, équipe, gérants) et base applicative avec ses migrations</td></tr>
       <tr><td><code>03_generateur</code></td><td>Générateur des données et jeu de démonstration au format Parquet</td></tr>
-      <tr><td><code>04_ingestion</code>, <code>05_dbt</code></td><td>Chargement des fichiers bruts et entrepôt dbt (<a href="dbt/index.html">documentation en ligne</a>)</td></tr>
+      <tr><td><code>04_ingestion</code>, <code>05_dbt</code></td><td>Chargement des fichiers bruts et entrepôt dbt (<a href="dbt/index.html" target="_blank" rel="noopener">documentation en ligne</a>)</td></tr>
       <tr><td><code>06_orchestration</code></td><td>DAG Airflow et Docker Compose</td></tr>
       <tr><td><code>07_powerbi</code></td><td>Modèle et rapports Power BI au format PBIP, générés et validés par script</td></tr>
       <tr><td><code>08_analyse_ml</code></td><td>Notebooks d'exploration, data mining et machine learning, package Python commun</td></tr>
@@ -233,9 +233,52 @@ footer a{color:var(--blanc)}
 <footer>
   <div class="enveloppe">
     MenuScan TN · projet de portfolio de <b>Sarra Abdeljaouad</b> · données fictives générées par script ·
-    <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">code source sur GitHub</a>
+    <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn" target="_blank" rel="noopener">code source sur GitHub</a>
   </div>
 </footer>
 
+
+<div id="visionneuse" role="dialog" aria-modal="true" aria-label="Capture agrandie" hidden>
+  <button type="button" class="v-btn v-fermer" aria-label="Fermer">&times;</button>
+  <button type="button" class="v-btn v-prec" aria-label="Capture précédente">&#8249;</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button type="button" class="v-btn v-suiv" aria-label="Capture suivante">&#8250;</button>
+</div>
+<style>
+#visionneuse{position:fixed;inset:0;z-index:1000;background:rgba(10,20,45,.92);display:flex;align-items:center;justify-content:center;padding:56px 72px}
+#visionneuse[hidden]{display:none}
+#visionneuse figure{margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;overflow:visible}
+#visionneuse img{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 150px);border-radius:6px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#visionneuse figcaption{color:#DCE6FF;background:none;padding:0;margin-top:12px;text-align:center;font-size:15px;max-width:900px}
+#visionneuse figcaption span{color:#DCE6FF}
+#visionneuse figcaption b{color:#fff;display:block;margin-bottom:2px}
+.v-btn{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border-radius:50%;width:46px;height:46px;font-size:30px;line-height:46px;text-align:center;padding:0}
+.v-btn:hover,.v-btn:focus-visible{background:rgba(255,255,255,.3);outline:none}
+.v-fermer{top:14px;right:18px}
+.v-prec{left:14px;top:50%;transform:translateY(-50%)}
+.v-suiv{right:14px;top:50%;transform:translateY(-50%)}
+body.v-ouverte{overflow:hidden}
+</style>
+<script>
+(function(){
+  var liens=[].slice.call(document.querySelectorAll('a[href^="assets/captures/"]'));
+  var v=document.getElementById('visionneuse'); if(!v||!liens.length) return;
+  var img=v.querySelector('img'), leg=v.querySelector('figcaption'), i=0, dernier=null;
+  function montrer(k){
+    i=(k+liens.length)%liens.length; var a=liens[i], fig=a.closest('figure'), c=fig&&fig.querySelector('figcaption');
+    img.src=a.getAttribute('href'); img.alt=(a.querySelector('img')||{}).alt||'';
+    leg.innerHTML=c?c.innerHTML:'';
+  }
+  function ouvrir(k){ dernier=document.activeElement; montrer(k); v.hidden=false; document.body.classList.add('v-ouverte'); v.querySelector('.v-fermer').focus(); }
+  function fermer(){ v.hidden=true; img.removeAttribute('src'); document.body.classList.remove('v-ouverte'); if(dernier) dernier.focus(); }
+  liens.forEach(function(a,k){ a.addEventListener('click',function(e){ e.preventDefault(); ouvrir(k); }); });
+  v.querySelector('.v-fermer').addEventListener('click',fermer);
+  v.querySelector('.v-prec').addEventListener('click',function(){ montrer(i-1); });
+  v.querySelector('.v-suiv').addEventListener('click',function(){ montrer(i+1); });
+  v.addEventListener('click',function(e){ if(e.target===v) fermer(); });
+  document.addEventListener('keydown',function(e){ if(v.hidden) return;
+    if(e.key==='Escape') fermer(); else if(e.key==='ArrowLeft') montrer(i-1); else if(e.key==='ArrowRight') montrer(i+1); });
+})();
+</script>
 </body>
 </html>
