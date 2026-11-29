@@ -9,10 +9,10 @@ Un dossier par note de validation. Chaque dossier contient la note (avec son PV 
 | `3-Donnees` | 2 | Note de validation des données ; cahier de recette des données |
 | `4-Ingestion` | 3 | Note de validation de l'ingestion ; journal de chargement |
 | `5-Entrepot` | 4 | Note de validation de l'entrepôt ; contrôles de validation |
-| `6-Orchestration` | 5 | Note de validation de l'orchestration ; contrôles (dont la mesure du 29/11/2026) ; guide d'automatisation ; capture P5 |
+| `6-Orchestration` | 5 | Note de validation de l'orchestration ; contrôles (dont la mesure du 29/11/2026) ; guide d'automatisation ; recueil des preuves (PDF) ; captures P5 |
 | `7-Tableaux de bord` | 6 | Note de validation ; cahier de recette (49 contrôles) ; dictionnaire des indicateurs ; documentation technique Power BI ; guide utilisateur ; captures P6 |
-| `8-Analyse et ML` | 7 | Note de validation des modèles ; contrôles de la phase. Les rapports d'analyse sont dans `08_analyse_ml/04_livrables` |
-| `9-Retour dans l'application` | 8 | Note de validation ; cahier de recette ; note de conception des écrans ML |
+| `8-Analyse et ML` | 7 | Note de validation des modèles ; contrôles de la phase ; recueil des preuves de la phase Analyse et du retour dans l'application (PDF) ; captures P7. Les rapports d'analyse sont dans `08_analyse_ml/04_livrables` |
+| `9-Retour dans l'application` | 8 | Note de validation ; cahier de recette ; note de conception des écrans ML ; captures P8 |
 | `10-Cloture` | 9 | Note de validation finale et PV de clôture (Word et PDF) |
 
 Les numéros de dossier sont ceux des notes, pas ceux des phases : la note 2 valide les extensions de la phase 1, la note 3 la phase 2, et ainsi de suite.

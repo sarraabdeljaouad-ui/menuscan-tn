@@ -1,5 +1,10 @@
 # Historique des versions · 08_analyse_ml
 
+## 0.6 (29/11/2026)
+
+- Documentation (D-48, D-49) : rapports EDA, data mining et modélisation ; fiches modèles résiliation, sensibilité au prix et plats recommandés ; note sur les données personnelles et l'équité ; rapport de qualité des données analytiques. Aucun notebook ni résultat modifié.
+- Écart de 46 commandes (version 0.2) expliqué : toutes leurs lignes sont en quarantaine dans l'entrepôt (18 commandes DQ-02, article inconnu ; 28 commandes DQ-05, quantité nulle ou négative). Traitement prévu, pas une erreur de dbt.
+
 ## 0.5 (28/11/2026)
 
 - T8.2 : `03_machine_learning/scorer_resiliation.py`, scoring mensuel pour la chaîne Airflow : applique le modèle validé, recalcule les candidats, publie deux tables et lance les contrôles. Scores identiques à ceux des notebooks (vérifié par empreinte).
