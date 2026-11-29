@@ -98,6 +98,7 @@ menuscan-tn/
     ├── Installation du poste de travail.md
     ├── Conventions de nommage et de codage.md
     ├── Arborescence du depot.md
+    ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
     ├── assets/captures/          (captures recadrées des rapports, de l'application, d'Airflow et de MLflow)
     └── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
 ```

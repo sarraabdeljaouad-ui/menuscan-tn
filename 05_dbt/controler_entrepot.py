@@ -139,7 +139,11 @@ def ecrire(mesure, comparaison, chemin):
         ancien = chemin.read_text(encoding="utf-8") if chemin.exists() else ""
         debut, fin = ancien.find("## 1."), ancien.find("## 2.")
         if debut >= 0 and fin > debut and "Corrigé `solutions" not in ancien[debut:fin]:
-            r = r[:-2] + [ancien[debut:fin].rstrip(), "",
+            note = "*Corrigé absent de ce poste (non publié, décision D-16) : la mesure ci-dessus est celle du dernier poste qui l'avait.*"
+            section = "\n".join(l for l in ancien[debut:fin].split("\n") if l.strip() != note).rstrip()
+            while "\n\n\n" in section:
+                section = section.replace("\n\n\n", "\n\n")
+            r = r[:-2] + [section, "",
                           "*Corrigé absent de ce poste (non publié, décision D-16) : la mesure ci-dessus est celle du dernier poste qui l'avait.*"]
         else:
             r.append("Corrigé `solutions/anomalies_injectees.csv` absent de ce poste (non publié, décision D-16) : mesure non faite.")
