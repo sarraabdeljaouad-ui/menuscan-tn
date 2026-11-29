@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuScan TN · Projet data et BI de bout en bout · Sarra Abdeljaouad</title>
+<meta name="description" content="Chaîne data complète pour une startup tunisienne fictive de menu QR : ingestion, entrepôt dbt, Airflow, Power BI, machine learning et retour dans l'application.">
+<style>
+:root{--marine:#1E3C8C;--marine-f:#142a66;--bleu:#2F6FED;--orange:#D9531E;--fond:#F3F6FB;--texte:#1B2333;--gris:#5B6475;--ligne:#DCE3EF;--blanc:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--texte);background:var(--fond);line-height:1.55}
+a{color:var(--bleu)}
+.enveloppe{max-width:1120px;margin:0 auto;padding:0 24px}
+header.haut{background:var(--marine);color:var(--blanc)}
+header.haut nav{display:flex;gap:22px;align-items:center;padding:16px 0;flex-wrap:wrap}
+header.haut nav .logo{font-weight:700;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px}
+header.haut nav .logo span{background:var(--blanc);color:var(--marine);border-radius:6px;padding:2px 8px;font-weight:800}
+header.haut nav a{color:#DCE6FF;text-decoration:none;font-size:15px}
+header.haut nav a:hover{color:var(--blanc)}
+.accroche{padding:56px 0 64px}
+.accroche h1{font-size:clamp(30px,4.4vw,48px);line-height:1.12;margin:0 0 16px;max-width:820px}
+.accroche p.sous{font-size:19px;color:#DCE6FF;max-width:760px;margin:0 0 28px}
+.boutons{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.plein{background:var(--blanc);color:var(--marine)}
+.btn.vide{border:1px solid #9FB4EA;color:var(--blanc)}
+.auteur{margin-top:26px;font-size:14px;color:#B9C8F0}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:-34px;position:relative}
+.chiffre{background:var(--blanc);border:1px solid var(--ligne);border-radius:12px;padding:16px 18px;box-shadow:0 6px 18px rgba(20,42,102,.07)}
+.chiffre b{display:block;font-size:26px;color:var(--marine);line-height:1.1}
+.chiffre small{color:var(--gris);font-size:13px}
+section{padding:56px 0 8px}
+h2{font-size:28px;margin:0 0 8px;color:var(--marine-f)}
+p.intro{color:var(--gris);max-width:780px;margin:0 0 24px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.carte{background:var(--blanc);border:1px solid var(--ligne);border-radius:12px;padding:20px 22px}
+.carte h3{margin:0 0 8px;font-size:18px}
+.carte ul{margin:0;padding-left:20px}
+.carte li{margin:4px 0}
+.flux{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.etape{flex:1 1 0;min-width:118px;background:var(--blanc);border:1px solid var(--ligne);border-top:4px solid var(--bleu);border-radius:10px;padding:14px}
+.etape b{display:block;font-size:15px}
+.etape small{color:var(--gris);font-size:13px;display:block;margin-top:4px}
+.etape.retour{border-top-color:var(--orange)}
+.fleche{align-self:center;color:var(--gris);font-size:20px}
+.orchestre{margin-top:12px;font-size:14px;color:var(--gris);border:1px dashed #A9B6CF;border-radius:10px;padding:10px 14px;background:#FAFBFE}
+table{border-collapse:collapse;width:100%;background:var(--blanc);border:1px solid var(--ligne);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--ligne);vertical-align:top}
+th{background:#E9EEF8;color:var(--marine-f);font-size:14px}
+tr:last-child td{border-bottom:0}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+figure{margin:0;background:var(--blanc);border:1px solid var(--ligne);border-radius:12px;overflow:hidden}
+figure a{display:block;aspect-ratio:16/9;overflow:hidden;background:#E9EEF8}
+figure img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;transition:transform .25s}
+figure a:hover img{transform:scale(1.02)}
+figcaption{padding:12px 14px;font-size:14px}
+figcaption b{display:block;font-size:15px;margin-bottom:2px}
+figcaption span{color:var(--gris)}
+.onglets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.onglets a{font-size:14px;text-decoration:none;padding:6px 12px;border:1px solid var(--ligne);border-radius:20px;background:var(--blanc);color:var(--marine)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.res .carte p{margin:6px 0;font-size:15px}
+.res .carte .gros{font-size:26px;font-weight:700;color:var(--marine)}
+.limite{border-left:4px solid var(--orange);background:#FFF7F2;padding:14px 18px;border-radius:0 10px 10px 0;margin-top:18px;font-size:15px}
+.pile{display:flex;flex-wrap:wrap;gap:8px}
+.pile span{background:var(--blanc);border:1px solid var(--ligne);border-radius:20px;padding:6px 12px;font-size:14px}
+footer{margin-top:64px;background:var(--marine-f);color:#C9D5F5;padding:28px 0;font-size:14px}
+footer a{color:var(--blanc)}
+@media (max-width:760px){.deux{grid-template-columns:1fr}.fleche{display:none}}
+</style>
+</head>
+<body>
+
+<header class="haut">
+  <div class="enveloppe">
+    <nav>
+      <div class="logo"><span>M</span> MenuScan TN</div>
+      <a href="#probleme">Problème</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#captures">Captures</a>
+      <a href="#resultats">Résultats</a>
+      <a href="dbt/index.html">Documentation dbt</a>
+      <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">GitHub</a>
+    </nav>
+    <div class="accroche">
+      <h1>Une chaîne data complète, de la donnée brute au tableau de bord et au machine learning</h1>
+      <p class="sous">MenuScan TN est une startup tunisienne fictive qui vend un menu numérique à QR code, avec commande depuis la table, aux cafés et restaurants. Le projet construit son système de pilotage : suivre le revenu, repérer les établissements sur le point de partir et orienter les dépenses marketing.</p>
+      <div class="boutons">
+        <a class="btn plein" href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">Voir le code sur GitHub</a>
+        <a class="btn vide" href="dbt/index.html">Explorer la documentation dbt</a>
+        <a class="btn vide" href="#captures">Voir les captures</a>
+      </div>
+      <div class="auteur">Projet de portfolio réalisé par <b>Sarra Abdeljaouad</b> · novembre 2026 · données entièrement simulées</div>
+    </div>
+  </div>
+</header>
+
+<div class="enveloppe">
+  <div class="chiffres">
+    <div class="chiffre"><b>403</b><small>établissements simulés, 2024 à 2026</small></div>
+    <div class="chiffre"><b>1,6 M</b><small>événements de navigation, 296 166 sessions</small></div>
+    <div class="chiffre"><b>124</b><small>fichiers bruts, plus de 30 000 anomalies</small></div>
+    <div class="chiffre"><b>302</b><small>étapes dbt au vert : modèles, tests, snapshot</small></div>
+    <div class="chiffre"><b>49 / 49</b><small>contrôles de recette Power BI</small></div>
+  </div>
+
+  <section id="probleme">
+    <h2>Le problème métier</h2>
+    <p class="intro">MenuScan TN vend un abonnement de 15, 35 ou 60 DT HT par mois. Fin 2026, son revenu récurrent mensuel atteint 8 510 DT HT. Trois difficultés freinent sa croissance.</p>
+    <div class="deux">
+      <div class="carte">
+        <h3>Ce qui ne va pas</h3>
+        <ul>
+          <li><b>3,1 %</b> des établissements résilient chaque mois, souvent quand le QR code est peu utilisé.</li>
+          <li>Le coût d'acquisition d'un client va de <b>17 DT</b> (parrainage) à <b>110 DT</b> (salons professionnels).</li>
+          <li>Usage, facturation et marketing sont dispersés dans 124 fichiers bruts.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Ce que le projet livre</h3>
+        <ul>
+          <li>Un entrepôt fiable, testé, rechargé chaque nuit.</li>
+          <li>Deux rapports Power BI : un pour la startup, un pour chaque gérant, avec sécurité par ligne.</li>
+          <li>Un score de risque de résiliation, une sensibilité au prix et des plats recommandés.</li>
+          <li>Le retour de ces résultats dans l'application utilisée par l'équipe et les gérants.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p class="intro">Deux bases PostgreSQL dans Docker : une pour l'application, une pour l'entrepôt. Les résultats du machine learning reviennent dans l'application.</p>
+    <div class="flux">
+      <div class="etape"><b>Sources brutes</b><small>CSV, JSON, journaux de tracking compressés</small></div>
+      <div class="fleche">→</div>
+      <div class="etape"><b>Ingestion Python</b><small>schéma raw, contrôle des volumes</small></div>
+      <div class="fleche">→</div>
+      <div class="etape"><b>dbt</b><small>staging, intermediate, marts ; tests de qualité DQ-01 à DQ-27</small></div>
+      <div class="fleche">→</div>
+      <div class="etape"><b>Power BI</b><small>modèle partagé, 2 rapports, 9 pages</small></div>
+      <div class="fleche">→</div>
+      <div class="etape"><b>ML Python</b><small>scikit-learn, MLflow ; schéma ml</small></div>
+      <div class="fleche">→</div>
+      <div class="etape retour"><b>Application Streamlit</b><small>scores et recommandations affichés à l'équipe et aux gérants</small></div>
+    </div>
+    <div class="orchestre"><b>Airflow</b> orchestre toute la chaîne en un DAG de 7 tâches : vérifier les sources, ingérer, contrôler les volumes, construire dbt, contrôler l'entrepôt, scorer la résiliation, copier dans l'application. Dernière exécution complète : 10 min 54.</div>
+    <h3 style="margin:28px 0 10px">Pile technique</h3>
+    <div class="pile">
+      <span>PostgreSQL</span><span>Docker Compose</span><span>Python (pandas, NumPy)</span><span>dbt Core</span><span>Apache Airflow</span><span>Power BI Desktop (PBIP, TMDL)</span><span>scikit-learn</span><span>MLflow</span><span>Streamlit</span>
+    </div>
+  </section>
+
+  <section id="captures">
+    <h2>Captures</h2>
+    <p class="intro">Clique sur une capture pour l'ouvrir en grand.</p>
+    <div class="onglets"><a href="#startup">Rapport Startup</a><a href="#etablissement">Rapport Établissement</a><a href="#app">Application et orchestration</a></div>
+
+    <h3 id="startup">Rapport Startup</h3>
+    <div class="galerie">
+      <figure><a href="assets/captures/tb1_croissance.jpg"><img src="assets/captures/tb1_croissance.jpg" alt="Page Croissance : MRR, ARR, mouvements de MRR" loading="lazy"></a><figcaption><b>TB-1 · Croissance</b><span>MRR sur 36 mois, mouvements de MRR, établissements actifs par ville</span></figcaption></figure>
+      <figure><a href="assets/captures/tb2_retention.jpg"><img src="assets/captures/tb2_retention.jpg" alt="Page Rétention : taux de résiliation et cohortes" loading="lazy"></a><figcaption><b>TB-2 · Rétention</b><span>Taux de résiliation mensuel et rétention par cohorte</span></figcaption></figure>
+      <figure><a href="assets/captures/tb3_acquisition.jpg"><img src="assets/captures/tb3_acquisition.jpg" alt="Page Acquisition : entonnoir commercial et coût d'acquisition" loading="lazy"></a><figcaption><b>TB-3 · Acquisition</b><span>Entonnoir commercial, coût d'acquisition et valeur client par canal</span></figcaption></figure>
+      <figure><a href="assets/captures/tb4_pilotage_ml.jpg"><img src="assets/captures/tb4_pilotage_ml.jpg" alt="Page Pilotage ML : établissements à risque et candidats" loading="lazy"></a><figcaption><b>TB-4 · Pilotage ML</b><span>Établissements à risque de résiliation et candidats à la formule Commande</span></figcaption></figure>
+      <figure><a href="assets/captures/recette_49.jpg"><img src="assets/captures/recette_49.jpg" alt="Page de recette : 49 contrôles conformes" loading="lazy"></a><figcaption><b>Recette</b><span>49 valeurs attendues comparées aux mesures du modèle</span></figcaption></figure>
+    </div>
+
+    <h3 id="etablissement" style="margin-top:30px">Rapport Établissement</h3>
+    <div class="galerie">
+      <figure><a href="assets/captures/tb5_rls_gerant.jpg"><img src="assets/captures/tb5_rls_gerant.jpg" alt="Page Activité vue en tant que gérant" loading="lazy"></a><figcaption><b>TB-5 · Activité, vue d'un gérant</b><span>Sécurité par ligne dynamique : ce gérant ne voit que son établissement</span></figcaption></figure>
+      <figure><a href="assets/captures/tb6_menu.jpg"><img src="assets/captures/tb6_menu.jpg" alt="Page Menu : classement des plats" loading="lazy"></a><figcaption><b>TB-6 · Menu</b><span>Ingénierie de menu : vedettes, chevaux de labour, énigmes</span></figcaption></figure>
+      <figure><a href="assets/captures/tb7_temps.jpg"><img src="assets/captures/tb7_temps.jpg" alt="Page Temps : commandes par heure et par jour" loading="lazy"></a><figcaption><b>TB-7 · Temps</b><span>Heures de pointe, profil Ramadan, effet de l'été</span></figcaption></figure>
+      <figure><a href="assets/captures/tb8_prix.jpg"><img src="assets/captures/tb8_prix.jpg" alt="Page Prix : changements de prix et élasticité" loading="lazy"></a><figcaption><b>TB-8 · Prix</b><span>Changements de prix, élasticité estimée, plats recommandés</span></figcaption></figure>
+    </div>
+
+    <h3 id="app" style="margin-top:30px">Application, orchestration et suivi des modèles</h3>
+    <div class="galerie">
+      <figure><a href="assets/captures/app_risques.jpg"><img src="assets/captures/app_risques.jpg" alt="Application : établissements à risque" loading="lazy"></a><figcaption><b>Succès client · Établissements à risque</b><span>Score, revenu menacé et 3 facteurs par établissement</span></figcaption></figure>
+      <figure><a href="assets/captures/app_recommandations.jpg"><img src="assets/captures/app_recommandations.jpg" alt="Application : plats recommandés pour un gérant" loading="lazy"></a><figcaption><b>Espace gérant · Plats recommandés</b><span>Plats souvent commandés ensemble, pour la carte et le service</span></figcaption></figure>
+      <figure><a href="assets/captures/airflow_chaine.jpg"><img src="assets/captures/airflow_chaine.jpg" alt="Airflow : exécution du DAG en 7 tâches" loading="lazy"></a><figcaption><b>Airflow · Chaîne complète</b><span>7 tâches, de la vérification des sources à la copie dans l'application</span></figcaption></figure>
+      <figure><a href="assets/captures/mlflow_runs.png"><img src="assets/captures/mlflow_runs.png" alt="MLflow : comparaison des essais" loading="lazy"></a><figcaption><b>MLflow · Comparaison des essais</b><span>Choix du modèle de résiliation sur la période de validation</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="resultats">
+    <h2>Résultats</h2>
+    <p class="intro">Le modèle de résiliation est évalué sur l'année 2026, jamais vue pendant l'entraînement, et comparé à une règle simple. Chaque estimation est donnée avec son intervalle d'incertitude.</p>
+    <div class="res">
+      <div class="carte">
+        <h3>Risque de résiliation</h3>
+        <p class="gros">AUC 0,794</p>
+        <p>Intervalle à 95 % : 0,738 à 0,850, contre 0,668 pour une règle simple.</p>
+        <p>En alertant les 10 % les plus à risque : 14,7 % de précision et 48,7 % des résiliations repérées.</p>
+        <p>En décembre 2026 : 27 alertes sur 265 établissements, 850 DT HT de revenu mensuel menacé.</p>
+      </div>
+      <div class="carte">
+        <h3>Sensibilité au prix</h3>
+        <p class="gros">Élasticité −0,70</p>
+        <p>Intervalle : −0,89 à −0,48. Une hausse de prix de 10 % fait baisser les quantités d'environ 7 %.</p>
+        <p>Test placebo à 0,00 : la méthode ne trouve pas d'effet là où il n'y en a pas.</p>
+        <p>6 catégories ont une estimation exploitable, 14 restent non concluantes.</p>
+      </div>
+      <div class="carte">
+        <h3>Plats souvent commandés ensemble</h3>
+        <p class="gros">749 recommandations</p>
+        <p>3 règles entre catégories et 10 entre plats, retenues après correction des tests multiples.</p>
+        <p>Elles couvrent 45 des 55 établissements en formule Pro.</p>
+      </div>
+    </div>
+    <div class="limite"><b>Limites, dites franchement.</b> Les données sont simulées : les chiffres montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. La précision des alertes reste modeste : le score sert à prioriser les appels du succès client, pas à prédire chaque départ. La sécurité par ligne est testée dans Power BI Desktop ; la rattacher à de vrais comptes demanderait le service Power BI.</div>
+  </section>
+
+  <section id="depot">
+    <h2>Parcourir le projet</h2>
+    <table>
+      <tr><th>Dossier</th><th>Contenu</th></tr>
+      <tr><td><code>00_cadrage</code></td><td>Cadrage, pilotage (registre des décisions, risques, actions), gouvernance des données</td></tr>
+      <tr><td><code>01_application</code>, <code>02_oltp</code></td><td>Application Streamlit (clients, équipe, gérants) et base applicative avec ses migrations</td></tr>
+      <tr><td><code>03_generateur</code></td><td>Générateur des données et jeu de démonstration au format Parquet</td></tr>
+      <tr><td><code>04_ingestion</code>, <code>05_dbt</code></td><td>Chargement des fichiers bruts et entrepôt dbt (<a href="dbt/index.html">documentation en ligne</a>)</td></tr>
+      <tr><td><code>06_orchestration</code></td><td>DAG Airflow et Docker Compose</td></tr>
+      <tr><td><code>07_powerbi</code></td><td>Modèle et rapports Power BI au format PBIP, générés et validés par script</td></tr>
+      <tr><td><code>08_analyse_ml</code></td><td>Notebooks d'exploration, data mining et machine learning, package Python commun</td></tr>
+      <tr><td><code>09_recette</code></td><td>Notes de validation de chaque phase</td></tr>
+    </table>
+  </section>
+</div>
+
+<footer>
+  <div class="enveloppe">
+    MenuScan TN · projet de portfolio de <b>Sarra Abdeljaouad</b> · données fictives générées par script ·
+    <a href="https://github.com/sarraabdeljaouad-ui/menuscan-tn">code source sur GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

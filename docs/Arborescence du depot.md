@@ -90,12 +90,15 @@ menuscan-tn/
 │
 ├── 09_recette/                   ← notes de validation et PV des phases 1 à 9
 │
-└── docs/                         ← documents transverses
+└── docs/                         ← documents transverses et site GitHub Pages (phase 9)
+    ├── index.html                (page d'accueil du site de démonstration)
+    ├── .nojekyll                 (sert les fichiers tels quels sur GitHub Pages)
+    ├── dbt/index.html            (documentation dbt autonome)
     ├── Presentation du projet.md
     ├── Installation du poste de travail.md
     ├── Conventions de nommage et de codage.md
     ├── Arborescence du depot.md
-    ├── captures/                 (captures des rapports et de l'application)
+    ├── assets/captures/          (captures recadrées des rapports, de l'application, d'Airflow et de MLflow)
     └── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
 ```
 

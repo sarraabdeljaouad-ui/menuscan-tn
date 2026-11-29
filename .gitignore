@@ -40,3 +40,6 @@ Thumbs.db
 
 # Sortie du générateur (phase 9) : jeu régénéré, dont la vérité terrain
 03_generateur/sortie/
+
+# Réglages locaux de VS Code
+.vscode/

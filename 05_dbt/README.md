@@ -218,3 +218,16 @@ SELECT * FROM qualite.bilan_qualite WHERE nb_lignes > 0;
 | `profiles.yml` | Connexion à `menuscan_dwh` ; le mot de passe vient de `.env` |
 | `lancer_dbt.py` | Lance dbt avec les variables de `.env` |
 | `.gitignore` | Exclut `target/` et `logs/` (fichiers générés par dbt) |
+
+## Documentation en ligne (phase 9)
+
+La documentation dbt est publiée sur le site du projet (GitHub Pages), dans `docs/dbt/index.html`. C'est un fichier autonome : il contient le manifeste et le catalogue, sans connexion à la base. La page d'accueil vient de `models/overview.md`.
+
+Pour la régénérer, depuis la racine du dépôt, base démarrée :
+
+```powershell
+python 05_dbt/lancer_dbt.py docs generate --static
+Copy-Item 05_dbt/target/static_index.html docs/dbt/index.html
+```
+
+Le fichier contient le chemin local du projet (`root_path`). La version publiée le remplace par `menuscan-tn/05_dbt`.
