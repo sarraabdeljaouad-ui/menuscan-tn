@@ -103,7 +103,7 @@ DATATABLE (
 # Test dans Power BI Desktop : Modélisation > Afficher en tant que > rôle « Gérant » + « Autre utilisateur »
 # gerant.etb0003@menuscan.tn (Café Ennour, Ariana, formule Pro).
 ROLE_NOM = "Gérant"
-ROLE_FICHIER = "Gerant"
+ROLE_FICHIER = "Gérant"   # nom exact du rôle : sinon Power BI Desktop crée un second fichier à l enregistrement
 _SON_ETAB = ("CALCULATETABLE ( VALUES ( dim_compte_gerant[etablissement_id] ), "
              "dim_compte_gerant[upn] = USERPRINCIPALNAME () )")
 ROLE_FILTRES = [
