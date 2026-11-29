@@ -47,7 +47,7 @@ flowchart LR
 | Sujet | Résultat |
 |---|---|
 | Entrepôt | 302 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
-| Orchestration | Chaîne Airflow de 7 tâches, des sources jusqu'à l'application, en 10 min 54 |
+| Orchestration | Chaîne Airflow de 7 tâches, des sources jusqu'à l'application, en 3 min 24 (exécution du 29/11/2026) |
 | Tableaux de bord | 2 rapports, 9 pages, 185 mesures ; recette de 49 contrôles sur 49 ; chaque gérant ne voit que son établissement |
 | Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
 | Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
