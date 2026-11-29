@@ -83,12 +83,22 @@ menuscan-tn/
 │   ├── 01_eda/                   (01_eda_global)
 │   ├── 02_data_mining/           (règles d'association, sensibilité au prix)
 │   ├── 03_machine_learning/      (préparation, résiliation, évaluation, publication)
-│   ├── 04_livrables/             (rapports, fiches modèles, exploitation)
+│   ├── 04_livrables/             (rapports EDA, data mining, modélisation ; fiche modèle ; équité ; guide)
 │   ├── 05_data/                  (variables hors Git, dictionnaire, lignage)
 │   ├── 06_exports/               (figures, tables, modèles, prédictions, journaux)
 │   └── tests/                    (tests sans base de données)
 │
-├── 09_recette/                   ← notes de validation et PV des phases 1 à 9
+├── 09_recette/                   ← un dossier par note de validation (README)
+│   ├── 1-Application/            (note et PV phase 1, cahier, conception, guide, captures)
+│   ├── 2-Extensions de l'application/
+│   ├── 3-Donnees/
+│   ├── 4-Ingestion/
+│   ├── 5-Entrepot/
+│   ├── 6-Orchestration/          (note, contrôles, guide d'automatisation, capture)
+│   ├── 7-Tableaux de bord/       (note, cahier, dictionnaire, documentation, guide, captures)
+│   ├── 8-Analyse et ML/
+│   ├── 9-Retour dans l'application/  (note, cahier, conception des écrans ML)
+│   └── 10-Cloture/               (note de validation finale et PV de clôture)
 │
 └── docs/                         ← documents transverses et site GitHub Pages (phase 9)
     ├── index.html                (page d'accueil du site de démonstration)
