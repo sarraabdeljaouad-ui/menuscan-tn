@@ -100,7 +100,8 @@ menuscan-tn/
     ├── Arborescence du depot.md
     ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
     ├── assets/captures/          (captures recadrées des rapports, de l'application, d'Airflow et de MLflow)
-    └── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
+    ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
+    └── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 17 pages, D-48)
 ```
 
 ## Ce qui n'est pas dans le dépôt
