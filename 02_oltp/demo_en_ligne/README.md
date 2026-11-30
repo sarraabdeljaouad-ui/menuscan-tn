@@ -75,3 +75,4 @@ Mot de passe commun : `Demo2026!`. Gérant formule Commande : `gerant.etb0005` ;
 - Les scores et recommandations viennent des modèles entraînés sur le jeu complet ; la démo n'en montre que les 13 établissements actifs (2 en alerte).
 - Neon et Streamlit Cloud mettent en veille ce qui ne sert pas : la première ouverture peut prendre quelques secondes, voire une minute pour réveiller une application.
 - Les comptes et leur mot de passe sont publics : la remise à zéro nocturne efface tout changement.
+- Streamlit Community Cloud ne transmet pas les cookies à l'application : en démonstration, la connexion de l'équipe est gardée dans l'adresse de la page (`?s=…`), qui ne doit donc pas être partagée. Sur le poste de travail, c'est le cookie qui sert, comme avant.

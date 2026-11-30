@@ -35,6 +35,16 @@ if etat.get("utilisateur") is None and not etat.get("deconnecte"):
     compte = db.compte_par_jeton(jeton)
     if compte:
         etat.utilisateur, etat.jeton, etat.cookie_a_poser = compte, jeton, jeton
+# Démonstration en ligne : Streamlit Community Cloud ne transmet pas les cookies de l'application au serveur
+# (le cookie est bien écrit dans le navigateur, mais st.context.cookies reste vide). Le jeton passe alors par
+# l'adresse de la page (?s=…), comme pour l'application client. Seulement en démo : comptes publics, base remise à zéro
+# chaque nuit. Sur le poste de travail, le cookie suffit et l'adresse reste propre.
+DEMO = db.demo_en_ligne()
+if DEMO and etat.get("utilisateur") is None and not etat.get("deconnecte"):
+    jeton = st.query_params.get("s")
+    compte = db.compte_par_jeton(jeton)
+    if compte:
+        etat.utilisateur, etat.jeton = compte, jeton
 if etat.get("cookie_a_poser"):  # connexion ou retour sur la page : la validité de 30 jours repart de maintenant
     poser_cookie(etat.pop("cookie_a_poser"), db.DUREE_CONNEXION_JOURS * 86400)
 if etat.pop("cookie_a_effacer", False):
@@ -86,4 +96,11 @@ else:
                            "devront se reconnecter. À utiliser si un appareil est perdu ou si un serveur part.")
                 st.button("Confirmer", type="primary", on_click=deconnecter, kwargs=dict(tous=True), width="stretch")
 
-st.navigation(pages).run()
+navigation = st.navigation(pages)
+if DEMO:  # après st.navigation : le paramètre reste sur la page affichée, même après un changement de page
+    if etat.get("utilisateur") and etat.get("jeton"):
+        if st.query_params.get("s") != etat.jeton:
+            st.query_params["s"] = etat.jeton
+    elif "s" in st.query_params:
+        del st.query_params["s"]
+navigation.run()
