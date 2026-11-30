@@ -4,6 +4,8 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.
 
+**Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client ; comptes de démonstration affichés sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)).
+
 **Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/MenuScan_Resume.pdf) · [rapport de projet (PDF, 17 pages)](docs/MenuScan_Rapport_Projet.pdf)
 
 ## Le problème métier
