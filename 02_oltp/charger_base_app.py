@@ -95,8 +95,11 @@ def controler(cur):
 
 def connecter():
     env = lire_env()
+    # POSTGRES_DB et POSTGRES_SSLMODE servent à la démonstration en ligne (base hébergée, connexion chiffrée obligatoire)
     return psycopg2.connect(host=env.get("POSTGRES_HOST", "127.0.0.1"), port=env.get("POSTGRES_PORT", "5440"),
-                            user=env.get("POSTGRES_USER"), password=env.get("POSTGRES_PASSWORD"), dbname="menuscan_app", connect_timeout=10)
+                            user=env.get("POSTGRES_USER"), password=env.get("POSTGRES_PASSWORD"),
+                            dbname=env.get("POSTGRES_DB", "menuscan_app"), sslmode=env.get("POSTGRES_SSLMODE", "prefer"),
+                            connect_timeout=10)
 
 
 def main():
@@ -106,6 +109,7 @@ def main():
     p.add_argument("--reinitialiser", action="store_true", help="supprime puis recrée le schéma menuscan")
     p.add_argument("--migrer", action="store_true", help="applique seulement les migrations")
     p.add_argument("--controles", action="store_true", help="relance seulement les contrôles qualité")
+    p.add_argument("--sans-rapport", action="store_true", help="n'écrit pas 02_oltp/rapport_chargement.md (démonstration en ligne)")
     a = p.parse_args()
     if a.migrer or a.controles:
         cnx = connecter()
@@ -180,6 +184,9 @@ def main():
     lignes += ["", "## Contrôles qualité", "", "| Règle | Objet | Violations |", "|---|---|---:|"]
     lignes += [f"| {r[0]} | {r[1]} | {r[2]} |" for r in ctl]
     lignes += ["", f"**Résultat : {'conforme' if ok else 'non conforme'}** ({len(res) - len(ecarts)} tables sur {len(res)} conformes, {len(ctl) - len(viol)} contrôles sur {len(ctl)} à 0)."]
+    if a.sans_rapport:
+        print(f"\nRésultat : {'CONFORME' if ok else 'NON CONFORME'} en {duree:.0f} s.")
+        sys.exit(0 if ok else 1)
     (ICI / "rapport_chargement.md").write_text("\n".join(lignes) + "\n", encoding="utf-8")
     print(f"\nRésultat : {'CONFORME' if ok else 'NON CONFORME'} en {duree:.0f} s. Rapport : 02_oltp/rapport_chargement.md")
     sys.exit(0 if ok else 1)

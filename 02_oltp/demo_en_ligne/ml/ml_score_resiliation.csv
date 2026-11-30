@@ -1,0 +1,14 @@
+etablissement_id,mois_observe,probabilite,rang,alerte,facteur_1,facteur_2,facteur_3,mrr_ht,version_modele,publie_le
+ETB0005,2026-12-01,0.02551,88,False,Ancienneté,Facturation mensuelle,Satisfaction support,35.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0019,2026-12-01,0.01685,134,False,Ancienneté,Facturation mensuelle,Canal d'acquisition,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0075,2026-12-01,0.01737,130,False,Ancienneté,Facturation mensuelle,Montant de l'abonnement,15.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0133,2026-12-01,0.05539,46,False,Retards de paiement,Facturation mensuelle,Ancienneté,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0184,2026-12-01,0.01590,139,False,Facturation mensuelle,Ancienneté,Satisfaction support,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0185,2026-12-01,0.08575,27,True,Retards de paiement,Facturation mensuelle,Ancienneté,35.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0205,2026-12-01,0.00128,255,False,Ancienneté,Satisfaction support,Région,35.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0206,2026-12-01,0.02084,113,False,Facturation mensuelle,Ancienneté,Montant de l'abonnement,15.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0208,2026-12-01,0.00411,216,False,Tickets de support,Taille (tables),Ancienneté,35.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0216,2026-12-01,0.00701,203,False,Facturation mensuelle,Taille (tables),Ancienneté,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0240,2026-12-01,0.03863,62,False,Retards de paiement,Facturation mensuelle,Usage du menu,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0260,2026-12-01,0.02766,83,False,Tickets de support,Facturation mensuelle,Ancienneté,60.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53
+ETB0279,2026-12-01,0.12916,15,True,Retards de paiement,Facturation mensuelle,Satisfaction support,15.000,resiliation v1 (27/11/2026),2026-11-28 16:21:53

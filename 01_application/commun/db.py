@@ -50,6 +50,11 @@ def _lire_env():
             if "=" in ligne and not ligne.strip().startswith("#"):
                 k, v = ligne.split("=", 1)
                 env[k.strip()] = v.strip()
+    # Démonstration en ligne (Streamlit Community Cloud) : pas de fichier .env, les réglages sont dans les secrets de l'application
+    try:
+        env.update({k: str(v) for k, v in st.secrets.items() if k.startswith("POSTGRES_") or k in ("CLIENT_URL", "EQUIPE_URL", "DEMO_EN_LIGNE")})
+    except Exception:  # aucun fichier de secrets : cas normal sur le poste de travail
+        pass
     return env
 
 
@@ -58,9 +63,11 @@ def moteur():
     env = _lire_env()
     # URL.create échappe les caractères spéciaux du mot de passe (@, :, /, #...)
     url = URL.create("postgresql+psycopg2", username=env.get("POSTGRES_USER"), password=env.get("POSTGRES_PASSWORD"),
-                     host=env.get("POSTGRES_HOST", "127.0.0.1"), port=int(env.get("POSTGRES_PORT", "5440")), database="menuscan_app")
+                     host=env.get("POSTGRES_HOST", "127.0.0.1"), port=int(env.get("POSTGRES_PORT", "5440")),
+                     database=env.get("POSTGRES_DB", "menuscan_app"))
     # 127.0.0.1 plutôt que localhost : Windows essaie d'abord ::1 (IPv6). Délai de 10 s : un message clair plutôt qu'une attente sans fin.
-    eng = create_engine(url, pool_pre_ping=True, connect_args={"options": "-c search_path=menuscan", "connect_timeout": 10})
+    eng = create_engine(url, pool_pre_ping=True, connect_args={"options": "-c search_path=menuscan", "connect_timeout": 10,
+                                                                 "sslmode": env.get("POSTGRES_SSLMODE", "prefer")})
     _preparer(eng)
     return eng
 
@@ -119,6 +126,32 @@ def _nouvel_id(c, seq):
 def url_client():
     """Adresse de l'application client (variable CLIENT_URL du fichier .env, par défaut http://localhost:8501)."""
     return _lire_env().get("CLIENT_URL", "http://localhost:8501").rstrip("/")
+
+
+def demo_en_ligne():
+    """Vrai pour la démonstration publique (secret DEMO_EN_LIGNE = "1") : page d'accueil du client et comptes affichés."""
+    return _lire_env().get("DEMO_EN_LIGNE", "0") == "1"
+
+
+def url_equipe():
+    """Adresse de l'application de l'équipe (variable EQUIPE_URL, par défaut http://localhost:8502)."""
+    return _lire_env().get("EQUIPE_URL", "http://localhost:8502").rstrip("/")
+
+
+def tables_demo():
+    """Première table en service de chaque établissement actif, avec sa formule du jour (page d'accueil de la démo)."""
+    return lire("""
+        SELECT DISTINCT ON (e.etablissement_id) e.etablissement_id, e.nom_etablissement, v.ville AS nom_ville,
+               f.nom_formule, f.inclut_commande, t.table_id, t.numero_table
+        FROM etablissements e
+        JOIN tables_salle t ON t.etablissement_id = e.etablissement_id
+             AND (t.date_retrait IS NULL OR t.date_retrait > CAST(:j AS DATE))
+        JOIN abonnements a ON a.etablissement_id = e.etablissement_id
+             AND CAST(:j AS DATE) BETWEEN a.date_debut AND COALESCE(a.date_fin, DATE '2099-12-31')
+        JOIN formules f ON f.formule_id = a.formule_id
+        LEFT JOIN ref_villes v ON v.ville_id = e.ville_id
+        WHERE e.statut_etablissement = 'actif'
+        ORDER BY e.etablissement_id, t.numero_table""", j=maintenant().date())
 
 
 def lire(sql, **params):

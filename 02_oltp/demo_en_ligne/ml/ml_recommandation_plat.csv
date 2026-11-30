@@ -1,0 +1,97 @@
+etablissement_id,plat,rang,plat_recommande,motif,publie_le
+ETB0019,Eau minérale 1 L,1,Thé glacé,règle plat,2026-11-28 16:21:17
+ETB0019,Thé glacé,1,Eau minérale 1 L,règle plat,2026-11-28 16:21:17
+ETB0019,Milk-shake,1,Petit-déjeuner continental,règle catégorie,2026-11-28 16:21:17
+ETB0019,Milk-shake,2,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0019,Milk-shake,3,Petit-déjeuner tunisien,règle catégorie,2026-11-28 16:21:17
+ETB0019,Jus de citron,1,Petit-déjeuner continental,règle catégorie,2026-11-28 16:21:17
+ETB0019,Jus de citron,2,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0019,Jus de citron,3,Petit-déjeuner tunisien,règle catégorie,2026-11-28 16:21:17
+ETB0019,Jus de fraise,1,Petit-déjeuner tunisien,règle plat,2026-11-28 16:21:17
+ETB0019,Jus de fraise,2,Petit-déjeuner continental,règle catégorie,2026-11-28 16:21:17
+ETB0019,Jus de fraise,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0019,Ojja merguez,1,Petit-déjeuner continental,règle plat,2026-11-28 16:21:17
+ETB0019,Ojja merguez,2,Milk-shake,règle catégorie,2026-11-28 16:21:17
+ETB0019,Ojja merguez,3,Jus de fraise,règle catégorie,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner tunisien,1,Jus de fraise,règle plat,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner tunisien,2,Milk-shake,règle catégorie,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner tunisien,3,Jus de citron,règle catégorie,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner continental,1,Ojja merguez,règle plat,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner continental,2,Milk-shake,règle catégorie,2026-11-28 16:21:17
+ETB0019,Petit-déjeuner continental,3,Jus de fraise,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus de fraise,1,Petit-déjeuner tunisien,règle plat,2026-11-28 16:21:17
+ETB0133,Jus de fraise,2,Omelette,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus de fraise,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0133,Smoothie,1,Petit-déjeuner tunisien,règle catégorie,2026-11-28 16:21:17
+ETB0133,Smoothie,2,Omelette,règle catégorie,2026-11-28 16:21:17
+ETB0133,Smoothie,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0133,Milk-shake,1,Petit-déjeuner tunisien,règle catégorie,2026-11-28 16:21:17
+ETB0133,Milk-shake,2,Omelette,règle catégorie,2026-11-28 16:21:17
+ETB0133,Milk-shake,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus d'orange,1,Petit-déjeuner tunisien,règle plat,2026-11-28 16:21:17
+ETB0133,Jus d'orange,2,Omelette,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus d'orange,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus de citron,1,Petit-déjeuner tunisien,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus de citron,2,Omelette,règle catégorie,2026-11-28 16:21:17
+ETB0133,Jus de citron,3,Ojja merguez,règle catégorie,2026-11-28 16:21:17
+ETB0133,Ojja merguez,1,Jus de fraise,règle catégorie,2026-11-28 16:21:17
+ETB0133,Ojja merguez,2,Jus d'orange,règle catégorie,2026-11-28 16:21:17
+ETB0133,Ojja merguez,3,Jus de citron,règle catégorie,2026-11-28 16:21:17
+ETB0133,Omelette,1,Jus de fraise,règle catégorie,2026-11-28 16:21:17
+ETB0133,Omelette,2,Jus d'orange,règle catégorie,2026-11-28 16:21:17
+ETB0133,Omelette,3,Jus de citron,règle catégorie,2026-11-28 16:21:17
+ETB0133,Petit-déjeuner tunisien,1,Jus d'orange,règle plat,2026-11-28 16:21:17
+ETB0133,Petit-déjeuner tunisien,2,Jus de fraise,règle plat,2026-11-28 16:21:17
+ETB0133,Petit-déjeuner tunisien,3,Jus de citron,règle catégorie,2026-11-28 16:21:17
+ETB0184,Infusion verveine,1,Mille-feuille,règle catégorie,2026-11-28 16:21:17
+ETB0184,Infusion verveine,2,Cheesecake,règle catégorie,2026-11-28 16:21:17
+ETB0184,Infusion verveine,3,Baklawa,règle catégorie,2026-11-28 16:21:17
+ETB0184,Thé rouge,1,Mille-feuille,règle catégorie,2026-11-28 16:21:17
+ETB0184,Thé rouge,2,Cheesecake,règle catégorie,2026-11-28 16:21:17
+ETB0184,Thé rouge,3,Baklawa,règle catégorie,2026-11-28 16:21:17
+ETB0184,Mille-feuille,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0184,Mille-feuille,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0184,Cheesecake,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0184,Cheesecake,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0184,Baklawa,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0184,Baklawa,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0184,Eau minérale 1 L,1,Thé glacé,règle plat,2026-11-28 16:21:17
+ETB0184,Thé glacé,1,Eau minérale 1 L,règle plat,2026-11-28 16:21:17
+ETB0216,Cheeseburger,1,Frites,règle plat,2026-11-28 16:21:17
+ETB0216,Cheeseburger,2,Frites fromage,règle catégorie,2026-11-28 16:21:17
+ETB0216,Cheeseburger,3,Salade verte,règle catégorie,2026-11-28 16:21:17
+ETB0216,Burger poulet,1,Salade verte,règle plat,2026-11-28 16:21:17
+ETB0216,Burger poulet,2,Frites fromage,règle plat,2026-11-28 16:21:17
+ETB0216,Burger poulet,3,Frites,règle catégorie,2026-11-28 16:21:17
+ETB0216,Burger classique,1,Salade verte,règle plat,2026-11-28 16:21:17
+ETB0216,Burger classique,2,Frites,règle plat,2026-11-28 16:21:17
+ETB0216,Burger classique,3,Frites fromage,règle catégorie,2026-11-28 16:21:17
+ETB0216,Frites,1,Cheeseburger,règle plat,2026-11-28 16:21:17
+ETB0216,Frites,2,Burger classique,règle plat,2026-11-28 16:21:17
+ETB0216,Frites,3,Salade verte,règle plat,2026-11-28 16:21:17
+ETB0216,Salade verte,1,Burger poulet,règle plat,2026-11-28 16:21:17
+ETB0216,Salade verte,2,Burger classique,règle plat,2026-11-28 16:21:17
+ETB0216,Salade verte,3,Frites,règle plat,2026-11-28 16:21:17
+ETB0216,Frites fromage,1,Burger poulet,règle plat,2026-11-28 16:21:17
+ETB0216,Frites fromage,2,Burger classique,règle catégorie,2026-11-28 16:21:17
+ETB0216,Frites fromage,3,Cheeseburger,règle catégorie,2026-11-28 16:21:17
+ETB0240,Eau minérale 1 L,1,Thé glacé,règle plat,2026-11-28 16:21:17
+ETB0240,Thé glacé,1,Eau minérale 1 L,règle plat,2026-11-28 16:21:17
+ETB0260,Infusion verveine,1,Mille-feuille,règle catégorie,2026-11-28 16:21:17
+ETB0260,Infusion verveine,2,Tarte au citron,règle catégorie,2026-11-28 16:21:17
+ETB0260,Infusion verveine,3,Cheesecake,règle catégorie,2026-11-28 16:21:17
+ETB0260,Thé rouge,1,Mille-feuille,règle catégorie,2026-11-28 16:21:17
+ETB0260,Thé rouge,2,Tarte au citron,règle catégorie,2026-11-28 16:21:17
+ETB0260,Thé rouge,3,Cheesecake,règle catégorie,2026-11-28 16:21:17
+ETB0260,Kaak warka,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0260,Kaak warka,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0260,Tarte au citron,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0260,Tarte au citron,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0260,Cheesecake,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0260,Cheesecake,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0260,Mille-feuille,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0260,Mille-feuille,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0260,Baklawa,1,Infusion verveine,règle catégorie,2026-11-28 16:21:17
+ETB0260,Baklawa,2,Thé rouge,règle catégorie,2026-11-28 16:21:17
+ETB0260,Eau minérale 1 L,1,Thé glacé,règle plat,2026-11-28 16:21:17
+ETB0260,Thé glacé,1,Eau minérale 1 L,règle plat,2026-11-28 16:21:17

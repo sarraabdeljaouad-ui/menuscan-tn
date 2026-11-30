@@ -1,0 +1,29 @@
+# Remise à zéro de la démonstration en ligne (base Neon) : chaque nuit, et à la demande depuis l'onglet Actions.
+# Recharge le jeu de démonstration et les résultats ML : les commandes et les changements faits par les visiteurs disparaissent.
+name: Remise à zéro de la démo
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 2 h UTC, soit 3 h à Tunis
+  workflow_dispatch:
+
+jobs:
+  reinitialiser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install psycopg2-binary pyarrow
+      - name: Rechargement de la base de démonstration
+        run: python 02_oltp/demo_en_ligne/charger_demo_en_ligne.py
+        env:
+          POSTGRES_HOST: ${{ secrets.DEMO_POSTGRES_HOST }}
+          POSTGRES_PORT: "5432"
+          POSTGRES_USER: ${{ secrets.DEMO_POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DEMO_POSTGRES_PASSWORD }}
+          POSTGRES_DB: menuscan_app
+          POSTGRES_SSLMODE: require

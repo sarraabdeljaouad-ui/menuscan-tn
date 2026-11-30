@@ -83,6 +83,22 @@ def appareil():
 
 
 table_id = st.query_params.get("table")
+if not table_id and db.demo_en_ligne():
+    # Démonstration publique : pas de QR code à scanner, on choisit un établissement et on ouvre sa première table
+    st.markdown('<div class="titre" style="font-size:28px">Démonstration MenuScan TN</div>'
+                f'<div style="color:{GRIS};margin-bottom:10px">Choisissez un établissement : son menu s\'ouvre comme après le scan du QR code '
+                'de la table. Les formules Commande et Pro permettent de commander ; Essentiel permet seulement de consulter. '
+                'Données fictives, remises à zéro chaque nuit.</div>', unsafe_allow_html=True)
+    for t in db.tables_demo():
+        c1, c2 = st.columns([3, 1.2], vertical_alignment="center")
+        c1.markdown(f"**{e(t['nom_etablissement'])}** · {e(t['nom_ville'] or '')}<br>"
+                    f"<span style='color:{GRIS}'>Formule {e(t['nom_formule'])} · table {t['numero_table']}</span>", unsafe_allow_html=True)
+        if c2.button("Ouvrir le menu", key=f"demo_{t['table_id']}", width="stretch",
+                     type="primary" if t["inclut_commande"] else "secondary"):
+            st.query_params["table"] = t["table_id"]  # même onglet, comme après le scan du QR code
+            st.rerun()
+    st.caption(f"Espace de l'équipe (serveur, gérant, succès client) : {db.url_equipe()}")
+    st.stop()
 if not table_id:
     st.warning("Scannez le QR code de votre table pour ouvrir le menu.")
     st.stop()

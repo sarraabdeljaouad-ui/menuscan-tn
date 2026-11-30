@@ -6,6 +6,7 @@ __pycache__/
 
 # Secrets
 .env
+**/.streamlit/secrets.toml
 
 # Données lourdes ou sensibles
 menuscan_dataset/

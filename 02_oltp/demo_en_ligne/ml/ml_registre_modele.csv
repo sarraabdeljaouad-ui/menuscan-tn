@@ -1,0 +1,12 @@
+modele,version,algorithme,mesure,valeur,bas_95,haut_95,decision,publie_le
+resiliation,v1 (27/11/2026),"logistique, C = 0.03, classes pondérées",AUC validation 2025,0.86160,,,,2026-11-28 16:21:17
+resiliation,v1 (27/11/2026),"logistique, C = 0.03, classes pondérées",AUC test 2026,0.79400,0.73840,0.85010,"J8 validé avec réserve par le sponsor (D-42, 28/11/2026) : revue de l'AUC glissante en juillet 2027 (A-21)",2026-11-28 16:21:17
+resiliation,v1 (27/11/2026),"logistique, C = 0.03, classes pondérées",AUC règle simple 2026,0.66810,,,,2026-11-28 16:21:17
+resiliation,v1 (27/11/2026),"logistique, C = 0.03, classes pondérées",Précision de l'alerte 2026,0.14740,,,,2026-11-28 16:21:17
+resiliation,v1 (27/11/2026),"logistique, C = 0.03, classes pondérées",Rappel de l'alerte 2026,0.48680,,,,2026-11-28 16:21:17
+associations,v1 (27/11/2026),"lift ajusté par établissement, test de Poisson (Bonferroni)",Paires de catégories retenues,3.00000,,,,2026-11-28 16:21:17
+associations,v1 (27/11/2026),"lift ajusté par établissement, test de Poisson (Bonferroni)",Paires de plats retenues,10.00000,,,,2026-11-28 16:21:17
+associations,v1 (27/11/2026),"lift ajusté par établissement, test de Poisson (Bonferroni)",Part des paires confirmées en 2026,1.00000,,,,2026-11-28 16:21:17
+elasticite,v1 (27/11/2026),"Poisson conditionnelle, effets fixes article et cellule",Élasticité toutes catégories,-0.69776,-0.88827,-0.47834,,2026-11-28 16:21:17
+elasticite,v1 (27/11/2026),"Poisson conditionnelle, effets fixes article et cellule",Catégories exploitables,6.00000,,,,2026-11-28 16:21:17
+elasticite,v1 (27/11/2026),"Poisson conditionnelle, effets fixes article et cellule",Catégories non concluantes,14.00000,,,,2026-11-28 16:21:17

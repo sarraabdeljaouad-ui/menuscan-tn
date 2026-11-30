@@ -27,11 +27,14 @@ st.markdown(f"""
 st.write("")
 n = db.un("""SELECT (SELECT COUNT(*) FROM etablissements WHERE statut_etablissement = 'actif') AS actifs,
                     (SELECT COUNT(*) FROM etablissements) AS signes, (SELECT COUNT(*) FROM ref_villes) AS villes,
-                    (SELECT COUNT(*) FROM commandes) AS commandes, (SELECT COUNT(*) FROM sessions) AS sessions""")
+                    (SELECT COUNT(*) FROM commandes) AS commandes, (SELECT COUNT(*) FROM sessions) AS sessions,
+                    (SELECT MIN(date_heure_commande) FROM commandes) AS premiere""")
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+depuis = f"depuis {MOIS[n['premiere'].month - 1]} {n['premiere'].year}" if n["premiere"] else ""  # jeu complet ou démonstration
 f = lambda x: f"{x:,}".replace(",", " ")
 kpis([("Établissements actifs", f(n["actifs"]), f"sur {f(n['signes'])} signés depuis 2024", None),
       ("Villes couvertes", str(n["villes"]), "de Tunis Centre à Sfax", None),
-      ("Commandes depuis la table", f(n["commandes"]), "depuis janvier 2024", None),
+      ("Commandes depuis la table", f(n["commandes"]), depuis, None),
       ("Scans de QR code", f(n["sessions"]), "sessions de consultation du menu", None)], 170)
 
 st.markdown("## De la table à la cuisine, en quatre temps")
