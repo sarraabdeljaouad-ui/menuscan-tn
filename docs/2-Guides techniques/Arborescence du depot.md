@@ -104,14 +104,18 @@ menuscan-tn/
     ├── index.html                (page d'accueil du site de démonstration)
     ├── .nojekyll                 (sert les fichiers tels quels sur GitHub Pages)
     ├── dbt/index.html            (documentation dbt autonome)
-    ├── Presentation du projet.md
-    ├── Installation du poste de travail.md
-    ├── Conventions de nommage et de codage.md
-    ├── Arborescence du depot.md
-    ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
-    ├── assets/captures/          (captures recadrées des rapports, de l'application, d'Airflow et de MLflow)
-    ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
-    └── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 17 pages, D-48)
+    ├── assets/                   (captures recadrées, icône du site)
+    ├── 1-Presentation du projet/
+    │   ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
+    │   ├── MenuScan_Resume.pdf       (résumé des 10 phases, une page)
+    │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 17 pages, D-48)
+    │   └── Presentation du projet.md
+    ├── 2-Guides techniques/
+    │   ├── Installation du poste de travail.md
+    │   ├── Arborescence du depot.md
+    │   └── Conventions de nommage et de codage.md
+    └── 3-Exploitation/
+        └── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
 ```
 
 ## Ce qui n'est pas dans le dépôt

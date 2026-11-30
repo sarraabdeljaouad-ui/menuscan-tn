@@ -4,7 +4,7 @@
 Usage, depuis la racine du dépôt, environnement Python activé :
     python outils/verifier_poste.py
 
-Reprend les contrôles de la section 8 de docs/Installation du poste de travail.md.
+Reprend les contrôles de la section 8 de docs/2-Guides techniques/Installation du poste de travail.md.
 Ne modifie rien : il lit, exécute des commandes de version et se connecte aux bases.
 """
 import importlib

@@ -6,7 +6,7 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 **Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client ; comptes de démonstration affichés sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)).
 
-**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/MenuScan_Resume.pdf) · [rapport de projet (PDF, 17 pages)](docs/MenuScan_Rapport_Projet.pdf)
+**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 17 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
 
 ## Le problème métier
 
@@ -89,15 +89,15 @@ pip install -r requirements.txt
 docker compose up -d            # démarre PostgreSQL
 ```
 
-Le détail est dans [docs/Installation du poste de travail.md](docs/Installation%20du%20poste%20de%20travail.md).
+Le détail est dans [docs/2-Guides techniques/Installation du poste de travail.md](docs/2-Guides%20techniques/Installation%20du%20poste%20de%20travail.md).
 
 ## Présentation détaillée
 
-L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/Presentation du projet.md](docs/Presentation%20du%20projet.md).
+L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/1-Presentation du projet/Presentation du projet.md](docs/1-Presentation%20du%20projet/Presentation%20du%20projet.md).
 
 ## Arborescence
 
-Voir [docs/Arborescence du depot.md](docs/Arborescence%20du%20depot.md). Conventions de nommage et de codage : [docs/Conventions de nommage et de codage.md](docs/Conventions%20de%20nommage%20et%20de%20codage.md).
+Voir [docs/2-Guides techniques/Arborescence du depot.md](docs/2-Guides%20techniques/Arborescence%20du%20depot.md). Conventions de nommage et de codage : [docs/2-Guides techniques/Conventions de nommage et de codage.md](docs/2-Guides%20techniques/Conventions%20de%20nommage%20et%20de%20codage.md).
 
 ## Autres projets
 
