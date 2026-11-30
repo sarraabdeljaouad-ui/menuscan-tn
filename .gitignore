@@ -44,3 +44,6 @@ Thumbs.db
 
 # Réglages locaux de VS Code
 .vscode/
+
+# Fichiers temporaires d'Office
+~$*
