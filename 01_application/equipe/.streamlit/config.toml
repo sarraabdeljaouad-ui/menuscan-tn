@@ -9,8 +9,6 @@ font = "sans serif"
 [browser]
 gatherUsageStats = false
 
-[server]
-port = 8502
 
 [client]
 toolbarMode = "minimal"

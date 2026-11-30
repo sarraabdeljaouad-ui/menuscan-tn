@@ -17,10 +17,10 @@ cd 01_application/client
 streamlit run app.py                          # application client : http://localhost:8501/?table=TBL00079
 
 cd 01_application/equipe
-streamlit run app.py                          # application équipe : http://localhost:8502
+streamlit run app.py --server.port 8502      # application équipe : http://localhost:8502
 ```
 
-Chaque application lit sa configuration (thème, port) dans son dossier `.streamlit/` : il faut la lancer depuis son dossier. L'adresse de l'application client, utilisée par les liens de démonstration et plus tard par les QR codes, se règle avec `CLIENT_URL` dans `.env` (par défaut `http://localhost:8501`).
+Chaque application lit sa configuration (thème ; port 8501 pour le client) dans son dossier `.streamlit/` : il faut la lancer depuis son dossier. L'adresse de l'application client, utilisée par les liens de démonstration et plus tard par les QR codes, se règle avec `CLIENT_URL` dans `.env` (par défaut `http://localhost:8501`).
 
 ## Fichiers
 

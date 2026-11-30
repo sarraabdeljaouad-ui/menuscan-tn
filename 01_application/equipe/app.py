@@ -3,7 +3,8 @@
 (gérant ou serveur d'un établissement ; menuscan pour l'équipe Succès client de MenuScan, migration 010).
 
 Lancement, depuis le dossier 01_application/equipe, environnement Python activé :
-    streamlit run app.py          (port 8502, défini dans .streamlit/config.toml)
+    streamlit run app.py --server.port 8502
+    (le port n'est pas dans .streamlit/config.toml : Streamlit Community Cloud impose 8501)
 """
 import sys
 from pathlib import Path
