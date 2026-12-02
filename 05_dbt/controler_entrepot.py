@@ -14,7 +14,6 @@ Usage, depuis la racine du dépôt, après python 05_dbt/lancer_dbt.py build :
 """
 import glob
 import os
-import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -60,7 +59,8 @@ def nb(n):
 
 
 def moteur():
-    for ligne in (RACINE / ".env").read_text(encoding="utf-8").splitlines():
+    fichier = RACINE / ".env"  # facultatif : les variables d'environnement suffisent (ex. poste sans .env)
+    for ligne in (fichier.read_text(encoding="utf-8").splitlines() if fichier.exists() else []):
         if "=" in ligne and not ligne.strip().startswith("#"):
             cle, valeur = ligne.split("=", 1)
             os.environ.setdefault(cle.strip(), valeur.strip())

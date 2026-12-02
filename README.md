@@ -4,9 +4,9 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.
 
-**Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client ; comptes de démonstration affichés sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)).
+**Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client : entrée en un clic par rôle sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)).
 
-**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 17 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
+**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 18 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
 
 ## Le problème métier
 
@@ -71,6 +71,7 @@ Ces chiffres valent pour des données simulées : ils montrent que la méthode f
 | 7. Analyse et ML | Résiliation, sensibilité au prix, recommandations | Terminée (jalon J8 validé avec réserve le 28/11/2026 : AUC 2026 = 0,794, recette 49 contrôles sur 49) |
 | 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
 | 9. Recette et mise en valeur | Sécurité par ligne dynamique, générateur publié, site de démonstration et documentation dbt, synthèse, procédure de contact, PV final | Terminée (projet clos le 29/11/2026 au COPIL n° 3 : 11 jalons atteints, de J0 à J10, chaîne nocturne en 3 min 24) |
+| Version 2 | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026 ; décisions D-51 à D-53) |
 
 ## Données
 

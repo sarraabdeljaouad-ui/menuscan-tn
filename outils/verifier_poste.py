@@ -8,7 +8,6 @@ Reprend les contrôles de la section 8 de docs/2-Guides techniques/Installation 
 Ne modifie rien : il lit, exécute des commandes de version et se connecte aux bases.
 """
 import importlib
-import os
 import shutil
 import subprocess
 import sys

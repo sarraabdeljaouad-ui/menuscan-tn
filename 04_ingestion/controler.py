@@ -18,16 +18,13 @@ Usage, depuis la racine du dépôt, environnement Python activé, Docker lancé 
     python 04_ingestion/controler.py
 """
 import argparse
-import csv
 import gzip
-import hashlib
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-import psycopg2
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ingerer import RACINE, SOURCES, connexion, empreinte, nom_base  # noqa: E402

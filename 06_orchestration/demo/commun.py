@@ -1,11 +1,10 @@
 """Outils communs aux scripts de la démonstration mensuelle (phase 5, T5.2)."""
-import os
 import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RACINE / "04_ingestion"))
-from ingerer import SOURCES, lire_env  # noqa: E402
+from ingerer import SOURCES, lire_env  # noqa: E402,F401  (SOURCES : repris par livrer_mois.py)
 
 BRUTES = RACINE / "menuscan_dataset" / "donnees_brutes"
 ARRIVEES = RACINE / "menuscan_dataset" / "demo_arrivees"     # fichiers « livrés » au fil des mois

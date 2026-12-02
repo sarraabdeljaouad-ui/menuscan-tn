@@ -11,7 +11,6 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from commun import db, theme  # noqa: E402
-from commun import theme  # noqa: E402
 from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_article  # noqa: E402
 
 

@@ -17,4 +17,4 @@ Un dossier par note de validation. Chaque dossier contient la note (avec son PV 
 
 Les numéros de dossier sont ceux des notes, pas ceux des phases : la note 2 valide les extensions de la phase 1, la note 3 la phase 2, et ainsi de suite.
 
-Documents de conception transverses : `00_cadrage/5-Conception technique`. Rapport de projet et synthèse : `docs/`.
+Documents de conception transverses : `00_cadrage/5-Conception technique`. Rapport de projet, synthèse et résumé : `docs/1-Presentation du projet`.
