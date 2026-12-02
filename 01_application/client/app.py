@@ -85,9 +85,20 @@ def appareil():
 table_id = st.query_params.get("table")
 if not table_id and db.demo_en_ligne():
     # Démonstration publique : pas de QR code à scanner, on choisit un établissement et on ouvre sa première table
+    etapes = "".join(
+        f'<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px"><span style="flex:0 0 26px;height:26px;border-radius:50%;'
+        f'background:{BLEU};color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">{n}</span>'
+        f'<span style="padding-top:2px">{t}</span></div>' for n, t in (
+            (1, "Ouvrez le menu du <b>Café Les Arcades</b> et passez une commande, comme un client à sa table."),
+            (2, f'Ouvrez l\'<a href="{db.url_equipe()}/connexion" target="_blank">espace équipe</a> et connectez-vous avec '
+                '<code>gerant.etb0005</code>, mot de passe <code>Demo2026!</code>.'),
+            (3, "Votre commande arrive en direct sur le tableau du gérant : acceptez-la, préparez-la, servez-la. "
+                "Le suivi du client se met à jour tout seul.")))
     st.markdown('<div class="titre" style="font-size:28px">Démonstration MenuScan TN</div>'
-                f'<div style="color:{GRIS};margin-bottom:10px">Choisissez un établissement : son menu s\'ouvre comme après le scan du QR code '
-                'de la table. Les formules Commande et Pro permettent de commander ; Essentiel permet seulement de consulter. '
+                f'<div style="background:#fff;border-radius:16px;padding:14px 16px;margin:8px 0 12px">'
+                f'<div style="font-weight:700;margin-bottom:8px">Essayez en trois minutes</div>{etapes}</div>'
+                f'<div style="color:{GRIS};margin-bottom:10px;font-size:14px">Chaque établissement s\'ouvre comme après le scan du QR code '
+                'de sa table. Les formules Commande et Pro permettent de commander ; Essentiel permet seulement de consulter. '
                 'Données fictives, remises à zéro chaque nuit.</div>', unsafe_allow_html=True)
     for t in db.tables_demo():
         c1, c2 = st.columns([3, 1.2], vertical_alignment="center")
@@ -114,6 +125,10 @@ if info["statut_etablissement"] != "actif" or info["formule_id"] is None:
     st.stop()
 
 etab = info["etablissement_id"]
+if db.demo_en_ligne():
+    # Streamlit Community Cloud ajoute ses propres boutons en bas à droite : la barre du panier passe au-dessus
+    st.markdown("<style>.st-key-barre { bottom: 76px !important; } .block-container { padding-bottom: 190px !important; }</style>",
+                unsafe_allow_html=True)
 etat = st.session_state
 jeton = st.query_params.get("s")
 # Le panier, la langue, la vue et la commande sont gardés en base (migration 003) et retrouvés grâce au jeton
@@ -273,6 +288,11 @@ if etat.vue == "suivi" and etat.commandes:
     if servie:
         etat[f"avis_vu_{derniere}"] = True  # déjà servie à l'ouverture : pas de rechargement en plus
     afficher_suivi()
+    if db.demo_en_ligne():
+        st.markdown(f'<div style="background:#fff;border:1px dashed #C7D2E5;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:10px">'
+                    f'<b>Démonstration</b> · voyez cette commande arriver chez le gérant : '
+                    f'<a href="{db.url_equipe()}/connexion" target="_blank">espace équipe</a>, compte <code>gerant.{etab.lower()}</code>, '
+                    'mot de passe <code>Demo2026!</code>.</div>', unsafe_allow_html=True)
 
     @st.fragment(run_every="10s")
     def afficher_visite():
