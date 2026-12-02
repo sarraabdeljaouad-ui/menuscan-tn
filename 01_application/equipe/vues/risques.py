@@ -57,8 +57,11 @@ with onglets[0]:
         "Établissement": vue.nom_etablissement + " · " + vue.nom_ville, "Code": vue.etablissement_id,
         "Formule": vue.nom_formule, "Risque": vue.probabilite.astype(float), "MRR (DT HT)": vue.mrr_ht.astype(float),
         "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
+    petite = st.column_config.Column(width=80)
     st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0)}, na_rep="–"), hide_index=True, width="stretch",
-                 placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560))
+                 placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560),
+                 column_config={"Code": petite, "Formule": petite, "Risque": petite, "MRR (DT HT)": petite, "Gérant": petite,
+                                "Ce qui augmente le risque": st.column_config.Column(width=330)})
     st.download_button("Exporter en CSV", tableau.to_csv(index=False, sep=";").encode("utf-8-sig"),
                        file_name=f"etablissements_a_risque_{mois:%Y%m}.csv", mime="text/csv", icon=":material/download:")
     with st.expander("Comment lire ce score"):

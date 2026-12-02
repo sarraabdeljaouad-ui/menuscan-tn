@@ -16,7 +16,18 @@ st.markdown('<div class="titre" style="font-size:32px">Plats recommandés</div>'
             f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · plats que vos clients commandent souvent ensemble</div>',
             unsafe_allow_html=True)
 if u["nom_formule"] != "Pro":
-    st.info(f"Les plats recommandés font partie de la formule Pro. Votre formule actuelle : {e(u['nom_formule'] or '–')}.")
+    # Pas d'exemple tiré d'un autre établissement : ses données ne doivent pas être montrées à un autre client.
+    st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-top:14px;max-width:760px">
+      <div style="display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700">Formule Pro</div>
+      <div class="titre" style="font-size:22px;margin:8px 0 6px">Vendez plus avec ce que vos clients prennent déjà ensemble</div>
+      <div style="color:#334155;line-height:1.6">
+        • Pour chaque plat de votre carte, les 3 plats que vos clients commandent le plus souvent avec lui.<br>
+        • Les accompagnements à mettre en avant sur la carte ou à proposer par le serveur.<br>
+        • Une liste recalculée à chaque publication du modèle, à partir de vos propres commandes.</div>
+      <div style="color:{GRIS};font-size:14px;margin-top:10px">Votre formule actuelle : <b>{e(u['nom_formule'] or '–')}</b>.
+        Pour passer en formule Pro, contactez votre conseiller MenuScan.</div></div>""", unsafe_allow_html=True)
+    if db.demo_en_ligne():
+        st.caption("Démonstration : pour voir cette page remplie, déconnectez-vous puis entrez avec « Gérant · formule Pro ».")
     st.stop()
 
 copie = db.copie_ml()

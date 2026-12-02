@@ -39,6 +39,8 @@ T = {
                avis_env="Envoyer mon avis", merci="Merci pour votre avis !",
                addition_q="Demander l'addition. Je paierai :", modes={"especes": "En espèces", "carte_bancaire": "Par carte bancaire",
                "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore",
+               titres={"nouvelle": "Commande envoyée", "en_prepa": "En préparation", "prete": "Prête !", "servie": "Bon appétit !",
+                       "annulee": "Commande annulée"},
                regle_titre="Merci, c'est réglé !", regle_txt="{montant} réglés, {mode}.", avis_cmd="Votre commande de {h}",
                encore="Envie d'autre chose ?", encore_txt="Vous êtes toujours à table : commandez à nouveau ou appelez le serveur."),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
@@ -62,6 +64,8 @@ T = {
                avis_env="إرسال رأيي", merci="شكرًا على رأيك!",
                addition_q="طلب الحساب. سأدفع:", modes={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
                "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد",
+               titres={"nouvelle": "تم إرسال الطلب", "en_prepa": "قيد التحضير", "prete": "جاهز!", "servie": "بالهناء والشفاء!",
+                       "annulee": "أُلغي الطلب"},
                regle_titre="شكرًا، تم الدفع!", regle_txt="تم دفع {montant}، {mode}.", avis_cmd="طلبك الساعة {h}",
                encore="هل ترغب في شيء آخر؟", encore_txt="ما زلت على الطاولة: اطلب من جديد أو نادِ النادل."),
 }
@@ -302,10 +306,12 @@ if etat.vue == "suivi" and etat.commandes:
         if visite_reglee(db.commandes_visite(etat.commandes)):
             st.rerun(scope="app")  # l'équipe vient d'encaisser : page « réglé »
         c = db.suivi(etat.commandes[-1])
-        st.markdown(f"""<div style="text-align:center;padding:12px 0 4px"><div style="width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:{CLAIR};display:flex;align-items:center;justify-content:center">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{BLEU}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <div class="titre" style="font-size:24px">{L['envoyee']}</div><div style="color:{GRIS};font-size:14px">{c['commande_id']}</div></div>""", unsafe_allow_html=True)
         statut = c["statut_commande"]
+        # le titre suit l'étape de la commande ; pastille verte une fois prête ou servie, rouge si annulée
+        fond, trait = {"prete": ("#DCFCE7", "#16A34A"), "servie": ("#DCFCE7", "#16A34A"), "annulee": ("#FEE2E2", "#B91C1C")}.get(statut, (CLAIR, BLEU))
+        st.markdown(f"""<div style="text-align:center;padding:12px 0 4px"><div style="width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:{fond};display:flex;align-items:center;justify-content:center">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{trait}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="titre" style="font-size:24px">{L['titres'].get(statut, L['envoyee'])}</div><div style="color:{GRIS};font-size:14px">{c['commande_id']}</div></div>""", unsafe_allow_html=True)
         if statut in ("nouvelle", "en_prepa"):
             est = db.estimation(etab, c)
             if est:

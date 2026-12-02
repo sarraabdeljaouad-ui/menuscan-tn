@@ -81,17 +81,21 @@ kpis([("Chiffre servi", prix(chiffre), f"{len(lignes)} table{'s' if len(lignes) 
        prix(meilleure["chiffre"]) if meilleure["chiffre"] else "aucune vente", None)], 190)
 
 df = pd.DataFrame([{
-    "Table": l["numero_table"], "Zone": ZONES.get(l["zone"], l["zone"]) + (" (retirée)" if l["date_retrait"] and l["date_retrait"] <= n.date() else ""), "Places": l["capacite"], "Visites": l["visites"],
+    "Table": l["numero_table"], "Zone": ZONES.get(l["zone"], l["zone"]) + (" (retirée)" if l["date_retrait"] and l["date_retrait"] <= n.date() else ""), "Visites": l["visites"],
     "Servies": l["servies"], "Annulées": l["annulees"], "Chiffre (DT)": float(l["chiffre"]),
-    "Panier moyen (DT)": float(l["panier"]) if l["panier"] is not None else None,
-    "Délai moyen (min)": round(float(l["delai"]), 1) if l["delai"] is not None else None, "Appels": l["appels"],
-    "Note clients": round(float(l["note_moyenne"]), 1) if l["note_moyenne"] is not None else None,
+    "Panier (DT)": float(l["panier"]) if l["panier"] is not None else None,
+    "Délai (min)": round(float(l["delai"]), 1) if l["delai"] is not None else None, "Appels": l["appels"],
+    "Note": round(float(l["note_moyenne"]), 1) if l["note_moyenne"] is not None else None,
     "Dernière commande": l["derniere"]} for l in lignes])
 st.markdown('<div class="titre" style="font-size:20px;margin-top:16px">Tables</div>', unsafe_allow_html=True)
 st.caption("Cliquez sur une ligne pour ouvrir l'historique de la table. Les colonnes se trient en cliquant sur leur titre.")
-sel = st.dataframe(df.style.format({"Chiffre (DT)": fr(3), "Panier moyen (DT)": fr(3), "Délai moyen (min)": fr(1), "Note clients": fr(1),
-                                    "Dernière commande": date_fr("%d/%m/%Y %H:%M")}, na_rep="–"),
-                   hide_index=True, width="stretch", placeholder="–", on_select="rerun", selection_mode="single-row", key="tableau_tables")
+st.caption("Panier : panier moyen par commande servie. Délai : de l'envoi au service, en moyenne. Note : moyenne des avis clients, sur 5.")
+petite = st.column_config.Column(width=64)
+sel = st.dataframe(df.style.format({"Chiffre (DT)": fr(3), "Panier (DT)": fr(3), "Délai (min)": fr(1), "Note": fr(1),
+                                    "Dernière commande": date_fr("%d/%m %H:%M")}, na_rep="–"),
+                   hide_index=True, width="stretch", placeholder="–", on_select="rerun", selection_mode="single-row", key="tableau_tables",
+                   column_config={**{c: petite for c in ("Table", "Visites", "Servies", "Annulées", "Appels", "Note")},
+                                  "Dernière commande": st.column_config.Column(width=120)})
 rangs = sel.selection.rows
 if not rangs and len(lignes) == 1:
     rangs = [0]
