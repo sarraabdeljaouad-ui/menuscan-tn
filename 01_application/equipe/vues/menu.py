@@ -8,7 +8,7 @@ Règle des prix (décision D-27) : voir db.changer_prix.
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, GRIS, e, icone_categorie, kpis, prix
+from commun.theme import BLEU, GRIS, e, icone_categorie, kpis, pl, prix
 
 u = st.session_state.get("utilisateur")
 if not u:
@@ -42,6 +42,9 @@ st.markdown(f'<div class="titre" style="font-size:32px">Menu</div>'
 kpis([("Sur la carte", str(len(actifs)), "articles proposés aujourd'hui", None),
       ("En rupture", str(len(ruptures)), ", ".join(a["nom_article"] for a in ruptures[:3]) or "aucune aujourd'hui", "#B45309" if ruptures else None),
       ("Retirés", str(len(retires)), "hors carte", None)], 190)
+sans_cout = sum(1 for a in actifs if a["cout_revient"] is None)
+if gerant and sans_cout:  # un seul rappel, plutôt que « non saisi » sous chaque article
+    st.caption(f"{pl(sans_cout, 'article')} sur {len(actifs)} sans coût de revient : saisissez-le avec « Modifier » pour voir la marge.")
 
 # ---------- Ajouter un article (gérant) ----------
 if gerant:
@@ -80,8 +83,6 @@ for a in liste:
         m = float(a["prix_ttc"]) - float(a["cout_revient"])
         marge = (f'<div style="font-size:12px;color:#166534;font-weight:600">Coût {prix(a["cout_revient"])} · marge {prix(m)} '
                  f'({100 * m / float(a["prix_ttc"]):.0f} %)</div>')
-    elif gerant:
-        marge = '<div style="font-size:12px;color:#94A3B8">Coût de revient non saisi</div>'
     prochain = ""
     if a["prochain_prix"] is not None:  # prix programmé par le gérant (l'article avait déjà été vendu le jour du changement)
         prochain = (f' <span style="font-size:13px;color:#92400E;font-weight:600">→ {prix(a["prochain_prix"])} '
@@ -131,5 +132,5 @@ if retires and gerant:
             c1.markdown(f"**{e(a['nom_article'])}** · {e(a['nom_categorie'])} · retiré le {a['date_retrait']:%d/%m/%Y}")
             c2.button("Remettre", key=f"rem_{a['article_id']}", on_click=retirer, args=(a["article_id"], a["nom_article"], False), width="stretch")
 if a_venir:
-    st.caption(f"{len(a_venir)} article(s) du jeu simulé arrivent plus tard sur la carte : "
+    st.caption(f"{pl(len(a_venir), 'article')} du jeu simulé {'arrive' if len(a_venir) == 1 else 'arrivent'} plus tard sur la carte : "
                + ", ".join(f"{a['nom_article']} ({a['date_ajout']:%d/%m})" for a in a_venir) + ".")

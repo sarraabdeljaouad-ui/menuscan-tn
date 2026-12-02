@@ -62,6 +62,22 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [class*="st-key-carte_art_"] [data-testid="stHorizontalBlock"] {{ position: relative; z-index: 2; pointer-events: none; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]) button {{ pointer-events: auto; }}
 [class*="st-key-case_appel_"] .stButton button {{ background: {ORANGE}; color: #422006; }}
+/* Menu client : boutons + et − ronds (ajout, compteur du menu et du panier) */
+[class*="st-key-a_"] .stButton, [class*="st-key-p_"] .stButton, [class*="st-key-m_"] .stButton,
+[class*="st-key-pp_"] .stButton, [class*="st-key-pm_"] .stButton {{ display: flex; justify-content: center; }}
+[class*="st-key-a_"] .stButton button {{ width: 44px !important; height: 44px; min-height: 44px !important; border-radius: 50% !important; padding: 0 !important; margin-left: auto; }}
+[class*="st-key-a_"] {{ align-self: flex-end !important; }}
+[class*="st-key-a_"] .stButton {{ justify-content: flex-end; }}
+[class*="st-key-p_"] .stButton button, [class*="st-key-m_"] .stButton button,
+[class*="st-key-pp_"] .stButton button, [class*="st-key-pm_"] .stButton button {{ width: 36px !important; height: 36px; min-height: 36px !important; border-radius: 50% !important; padding: 0 !important; }}
+[class*="st-key-a_"] .stButton button p, [class*="st-key-p_"] .stButton button p, [class*="st-key-pp_"] .stButton button p {{ font-size: 22px; font-weight: 500; line-height: 1; }}
+/* Panier vide : seule la cloche reste, en bas à gauche (les boutons de Streamlit Cloud sont à droite) */
+.st-key-cloche_flottante {{ position: fixed; bottom: 14px; left: 14px; width: auto !important; z-index: 999; }}
+.st-key-cloche_flottante [data-testid="stPopover"] button {{ min-height: 52px; min-width: 64px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(15,23,42,0.18); }}
+/* Catégories du menu client : une seule ligne qui défile horizontalement */
+.st-key-categorie [data-testid="stButtonGroup"] > div {{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }}
+.st-key-categorie [data-testid="stButtonGroup"] > div::-webkit-scrollbar {{ display: none; }}
+.st-key-categorie [data-testid="stButtonGroup"] button {{ flex: none; white-space: nowrap; }}
 [class*="st-key-case_commande_"] .stButton button {{ background: {BLEU}; color: #FFFFFF; }}
 [class*="st-key-case_encaisser_"] .stButton button {{ background: {VIOLET_CLAIR}; color: {VIOLET}; }}
 [class*="st-key-case_menu_"] .stButton button {{ background: {CLAIR}; color: {MARINE}; }}
@@ -81,6 +97,11 @@ def e(x):
 
 def prix(x):
     return f"{float(x):.3f} DT".replace(".", ",")
+
+
+def pl(n, singulier, pluriel=None):
+    """« 1 commande », « 3 commandes » ; 0 reste au singulier, comme en français courant."""
+    return f"{n} {singulier if abs(int(n)) <= 1 else (pluriel or singulier + 's')}"
 
 
 def kpis(items, min_px=190):

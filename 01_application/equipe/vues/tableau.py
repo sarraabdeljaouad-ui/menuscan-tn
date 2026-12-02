@@ -201,7 +201,7 @@ def tableau():
             comp = (f"{'+' if ecart >= 0 else '−'}{abs(ecart)} % vs {JOURS[i['jour_semaine'].weekday()]} "
                     f"{i['jour_semaine']:%d/%m}, même heure", "#166534" if ecart >= 0 else "#B45309")
         else:
-            comp = ("pas de vente le même jour la semaine dernière", None)
+            comp = (f"aucune vente {JOURS[i['jour_semaine'].weekday()]} dernier", None)
         kpis([("Chiffre servi aujourd'hui", prix(i["ca_jour"]), comp[0], comp[1]),
               ("Commandes servies", str(i["n_jour"]), f"{len(actives)} en cours", None),
               ("Panier moyen", prix(i["panier"]) if i["panier"] else "–", periode, None),

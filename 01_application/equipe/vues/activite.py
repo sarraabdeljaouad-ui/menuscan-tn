@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from commun import db
-from commun.theme import GRIS, e, kpis, prix
+from commun.theme import GRIS, e, kpis, pl, prix
 
 ZONES = {"terrasse": "Terrasse", "salle": "Salle", "etage": "Étage"}
 STATUTS = {"nouvelle": "Nouvelle", "en_prepa": "En préparation", "prete": "Prête", "servie": "Servie", "annulee": "Annulée"}
@@ -75,7 +75,7 @@ servies = sum(l["servies"] for l in lignes)
 chiffre = sum(float(l["chiffre"]) for l in lignes)
 meilleure = max(lignes, key=lambda l: l["chiffre"])
 kpis([("Chiffre servi", prix(chiffre), f"{len(lignes)} table{'s' if len(lignes) > 1 else ''}", None),
-      ("Commandes servies", str(servies), f"{sum(l['annulees'] for l in lignes)} annulée(s)", None),
+      ("Commandes servies", str(servies), pl(sum(l["annulees"] for l in lignes), "annulée"), None),
       ("Panier moyen", prix(chiffre / servies) if servies else "–", "par commande servie", None),
       ("Table la plus rentable", f"Table {meilleure['numero_table']}" if meilleure["chiffre"] else "–",
        prix(meilleure["chiffre"]) if meilleure["chiffre"] else "aucune vente", None)], 190)

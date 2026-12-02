@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from commun import db
-from commun.theme import GRIS, e, kpis, prix
+from commun.theme import GRIS, e, kpis, pl, prix
 
 MODES = {"especes": "Espèces", "carte_bancaire": "Carte bancaire", "ticket_restaurant": "Ticket restaurant"}
 MOTIFS = {"article_indisponible": "Article indisponible", "client_parti": "Client parti", "erreur_commande": "Erreur de commande"}
@@ -36,8 +36,8 @@ if jour == n.date():
 r = db.cloture(etab, jour)
 k = r["commandes"]
 encaisse = sum(float(x["montant"]) for x in r["reglements"])
-kpis([("Encaissé", prix(encaisse), f"{sum(x['n'] for x in r['reglements'])} commande(s) réglée(s)", "#166534" if encaisse else None),
-      ("Chiffre servi", prix(k["chiffre"]), f"{k['servies']} commande(s) servie(s)", None),
+kpis([("Encaissé", prix(encaisse), pl(sum(x["n"] for x in r["reglements"]), "commande réglée", "commandes réglées"), "#166534" if encaisse else None),
+      ("Chiffre servi", prix(k["chiffre"]), pl(k["servies"], "commande servie", "commandes servies"), None),
       ("Panier moyen", prix(float(k["chiffre"]) / k["servies"]) if k["servies"] else "–", "par commande servie", None),
       ("Annulées", str(k["annulees"]), prix(k["montant_annule"]) + " non vendus" if k["annulees"] else "aucune", "#B91C1C" if k["annulees"] else None),
       ("Délai de service", f"{dt(k['delai'], 1)} min" if k["delai"] is not None else "–", "de l'envoi au service", None)], 170)
@@ -49,7 +49,7 @@ if r["a_encaisser"]:
     st.warning(f"Reste à encaisser : {prix(total)} sur " + ", ".join(f"table {x['numero_table']} ({prix(x['montant'])})" for x in r["a_encaisser"])
                + ". À régler dans la fenêtre de la table avant de fermer la caisse.")
 if k["en_cours"] and jour == n.date():
-    st.info(f"{k['en_cours']} commande(s) encore en cours de préparation ou de service.")
+    st.info(f"{pl(k['en_cours'], 'commande')} encore en cours de préparation ou de service.")
 
 g, d = st.columns(2)
 with g:
@@ -85,7 +85,7 @@ else:
     connus = v["Coût (DT)"].notna()
     if connus.any():
         marge, ca = v.loc[connus, "Marge (DT)"].sum(), v.loc[connus, "Chiffre (DT)"].sum()
-        st.caption(f"Marge sur les {int(connus.sum())} article(s) dont le coût est saisi : {prix(marge)} ({100 * marge / ca:.0f} % de leur chiffre). "
+        st.caption(f"Marge sur {pl(int(connus.sum()), 'article')} dont le coût est saisi : {prix(marge)} ({100 * marge / ca:.0f} % de leur chiffre). "
                    "Les autres articles n'ont pas de coût de revient : le saisir dans la page Menu, bouton « Modifier ».")
     else:
         st.caption("Aucun coût de revient saisi : la marge s'affichera dès qu'un coût est renseigné dans la page Menu (bouton « Modifier »).")

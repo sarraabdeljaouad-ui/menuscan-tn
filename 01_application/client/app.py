@@ -102,7 +102,7 @@ if not table_id and db.demo_en_ligne():
                 '<code>gerant.etb0005</code>, mot de passe <code>Demo2026!</code>.'),
             (3, "Votre commande arrive en direct sur le tableau du gérant : acceptez-la, préparez-la, servez-la. "
                 "Le suivi du client se met à jour tout seul.")))
-    st.markdown('<div class="titre" style="font-size:28px">Démonstration MenuScan TN</div>'
+    st.markdown('<div class="titre" style="font-size:24px;line-height:1.2">Démonstration MenuScan TN</div>'
                 f'<div style="background:#fff;border-radius:16px;padding:14px 16px;margin:8px 0 12px">'
                 f'<div style="font-weight:700;margin-bottom:8px">Essayez en trois minutes</div>{etapes}</div>'
                 f'<div style="color:{GRIS};margin-bottom:10px;font-size:14px">Chaque établissement s\'ouvre comme après le scan du QR code '
@@ -422,9 +422,9 @@ if etat.vue == "panier":
               <div style="font-size:13px;color:#92400E">{" · ".join(e(o) for o in traduire(etat.options.get(aid, [])))}</div>
               <div style="font-weight:700;color:{BLEU}">{prix(q * a['prix_ttc'])}</div></div></div>""", unsafe_allow_html=True)
             m1, m2, m3 = c2.columns(3, vertical_alignment="center")
-            m1.button("−", key=f"pm_{aid}", on_click=modifier, args=(aid, -1), width="stretch")
+            m1.button("−", key=f"pm_{aid}", on_click=modifier, args=(aid, -1))
             m2.markdown(f"<div style='text-align:center;font-weight:700'>{q}</div>", unsafe_allow_html=True)
-            m3.button("+", key=f"pp_{aid}", on_click=modifier, args=(aid, 1), type="primary", width="stretch")
+            m3.button("+", key=f"pp_{aid}", on_click=modifier, args=(aid, 1), type="primary")
     st.button(L["ajouter_autres"], icon=":material/add:", on_click=aller, args=("menu",), type="tertiary")
     note = st.text_area(L["note"], placeholder=L["note_ex"], max_chars=200, key="note")
     if etat.panier:
@@ -486,22 +486,22 @@ for a in liste:
             q = etat.panier.get(aid, 0)
             if q:
                 m1, m2, m3 = c2.columns(3, vertical_alignment="center")
-                m1.button("−", key=f"m_{aid}", on_click=modifier, args=(aid, -1), width="stretch")
+                m1.button("−", key=f"m_{aid}", on_click=modifier, args=(aid, -1))
                 m2.markdown(f"<div style='text-align:center;font-weight:700'>{q}</div>", unsafe_allow_html=True)
-                m3.button("+", key=f"p_{aid}", on_click=modifier, args=(aid, 1), type="primary", width="stretch")
+                m3.button("+", key=f"p_{aid}", on_click=modifier, args=(aid, 1), type="primary")
             else:
-                c2.button("+", key=f"a_{aid}", on_click=modifier, args=(aid, 1), type="primary", width="stretch")
+                c2.button("+", key=f"a_{aid}", on_click=modifier, args=(aid, 1), type="primary")
 
 st.markdown('<div class="espace-bas"></div>', unsafe_allow_html=True)
-if peut_commander:
+if peut_commander and nb:
     with st.container(key="barre"):
         b1, b2 = st.columns([1, 4], vertical_alignment="center")
         with b1:
             bouton_appel("cloche")
-        if nb:
-            b2.button(f"\u2066{nb}\u2069  ·  {L['panier']}  ·  \u2066{prix(total)}\u2069", type="primary", on_click=aller, args=("panier",), width="stretch")
-        else:
-            b2.caption(L["vide"])
+        b2.button(f"\u2066{nb}\u2069  ·  {L['panier']}  ·  \u2066{prix(total)}\u2069", type="primary", on_click=aller, args=("panier",), width="stretch")
+elif peut_commander:  # panier vide : la barre n'apporte rien, seule la cloche reste
+    with st.container(key="cloche_flottante"):
+        bouton_appel("cloche")
 
 
 # ---------- Fiche article (lot 3) ----------

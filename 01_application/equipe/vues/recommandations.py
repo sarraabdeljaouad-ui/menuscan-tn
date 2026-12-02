@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from commun import db
-from commun.theme import GRIS, e, kpis
+from commun.theme import GRIS, e, kpis, pl
 
 u = st.session_state.get("utilisateur")
 if not u or u["role"] != "gerant":
@@ -30,7 +30,7 @@ reco["rang"] = reco.groupby("plat").cumcount() + 1  # rangs continus après retr
 mis_en_avant = reco.plat_recommande.value_counts().head(5)
 kpis([("Plats avec une suggestion", str(reco.plat.nunique()), "plats de votre carte", None),
       ("Suggestions", str(len(reco)), "jusqu'à 3 par plat", None),
-      ("Plat le plus suggéré", mis_en_avant.index[0], f"proposé avec {mis_en_avant.iloc[0]} plat(s)", None)])
+      ("Plat le plus suggéré", mis_en_avant.index[0], f"proposé avec {pl(int(mis_en_avant.iloc[0]), 'plat')}", None)])
 
 st.markdown("### Plats à mettre en avant")
 st.caption("Les plats qui reviennent le plus souvent comme accompagnement : à placer en évidence sur la carte ou à proposer par le serveur.")

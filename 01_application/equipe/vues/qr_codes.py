@@ -91,7 +91,7 @@ for debut in range(0, len(tables), 4):
                         f'<span style="font-size:13px;color:{GRIS}">{ZONES.get(t["zone"], e(t["zone"]))} · {t["capacite"]} places</span></div>',
                         unsafe_allow_html=True)
             st.image(qr.png(lien, 360), width="stretch")
-            st.markdown(f'<div style="font-size:12px;color:{GRIS};word-break:break-all"><a href="{e(lien)}" target="_blank">{e(lien)}</a></div>',
+            st.markdown(f'<div style="font-size:12px;color:{GRIS};text-align:center">{e(tid)} · <a href="{e(lien)}" target="_blank">tester le lien</a></div>',
                         unsafe_allow_html=True)
             b1, b2 = st.columns(2)
             b1.download_button("PNG", data=qr.png(lien, 1000), file_name=f"QR_{tid}.png", mime="image/png",
