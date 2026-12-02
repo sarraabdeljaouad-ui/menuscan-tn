@@ -47,7 +47,7 @@ T = {
                "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore",
                add_demandee="Addition demandée", add_mode={"especes": "en espèces", "carte_bancaire": "par carte bancaire",
                "ticket_restaurant": "en ticket restaurant"}, add_attente="Demandée à {h} : le serveur a été prévenu.",
-               add_arrive_carte="Le serveur arrive avec le terminal de paiement.", add_arrive="Le serveur arrive avec l'addition.",
+               add_arrive_titre="Le serveur arrive", add_arrive_carte="Il apporte le terminal de paiement.", add_arrive="Il apporte l'addition.",
                a_regler="À régler", changer_mode="Changer de mode de paiement",
                titres={"nouvelle": "Commande envoyée", "en_prepa": "En préparation", "prete": "Prête !", "servie": "Bon appétit !",
                        "annulee": "Commande annulée"},
@@ -76,7 +76,7 @@ T = {
                "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد",
                add_demandee="تم طلب الحساب", add_mode={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
                "ticket_restaurant": "بتذكرة المطعم"}, add_attente="طُلب الساعة {h}: تم إعلام النادل.",
-               add_arrive_carte="النادل في الطريق مع جهاز الدفع.", add_arrive="النادل في الطريق مع الحساب.",
+               add_arrive_titre="النادل في الطريق", add_arrive_carte="يحمل معه جهاز الدفع.", add_arrive="يحمل معه الحساب.",
                a_regler="المبلغ المطلوب", changer_mode="تغيير طريقة الدفع",
                titres={"nouvelle": "تم إرسال الطلب", "en_prepa": "قيد التحضير", "prete": "جاهز!", "servie": "بالهناء والشفاء!",
                        "annulee": "أُلغي الطلب"},
@@ -347,13 +347,13 @@ def carte_addition():
     visite = db.commandes_visite(etat.commandes)
     reste = sum(c["montant_total_ttc"] for c in visite if c["statut_commande"] != "annulee" and not c["date_heure_reglement"])
     mode = add["mode_souhaite"]
-    if add["date_heure_prise"]:
-        etape, fond, bord = (L["add_arrive_carte"] if mode == "carte_bancaire" else L["add_arrive"]), "#DCFCE7", "#86EFAC"
+    if add["date_heure_prise"]:  # le serveur a pris l'appel : le titre le dit
+        titre, etape, fond, bord = L["add_arrive_titre"], (L["add_arrive_carte"] if mode == "carte_bancaire" else L["add_arrive"]), "#DCFCE7", "#86EFAC"
     else:
-        etape, fond, bord = L["add_attente"].format(h=f"\u2066{add['date_heure_appel']:%H:%M}\u2069"), "#FEF3C7", "#FCD34D"
+        titre, etape, fond, bord = L["add_demandee"], L["add_attente"].format(h=f"\u2066{add['date_heure_appel']:%H:%M}\u2069"), "#FEF3C7", "#FCD34D"
     with st.container(key="carte_addition"):
         st.markdown(f"""<div style="background:{fond};border:1px solid {bord};border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center">
-          <span style="font-size:24px">🧾</span><div style="flex:1"><div style="font-weight:700;color:#0F172A">{L['add_demandee']}</div>
+          <span style="font-size:24px">🧾</span><div style="flex:1"><div style="font-weight:700;color:#0F172A">{titre}</div>
           {f'<div style="font-size:14px;font-weight:600;color:#0F172A">{L["add_mode"][mode].capitalize()}</div>' if mode else ''}
           <div style="font-size:14px;color:#334155">{etape}</div></div>
           <div style="text-align:end"><div style="font-size:12px;color:#64748B">{L['a_regler']}</div>
