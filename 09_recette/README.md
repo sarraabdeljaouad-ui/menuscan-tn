@@ -14,6 +14,7 @@ Un dossier par note de validation. Chaque dossier contient la note (avec son PV 
 | `8-Analyse et ML` | 7 | Note de validation des modèles ; contrôles de la phase ; recueil des preuves de la phase Analyse et du retour dans l'application (PDF) ; captures P7. Les rapports d'analyse sont dans `08_analyse_ml/04_livrables` |
 | `9-Retour dans l'application` | 8 | Note de validation ; cahier de recette ; note de conception des écrans ML ; captures P8 |
 | `10-Cloture` | 9 | Note de validation finale et PV de clôture (Word et PDF) |
+| `11-Version 2` | Version 2 | Note de validation de la version 2 (application en ligne) ; cahier de recette ; recueil des preuves (Word et PDF) |
 
 Les numéros de dossier sont ceux des notes, pas ceux des phases : la note 2 valide les extensions de la phase 1, la note 3 la phase 2, et ainsi de suite.
 
