@@ -12,6 +12,7 @@ from commun import db
 from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, e, kpis, prix
 
 MODES = {"Espèces": "especes", "Carte bancaire": "carte_bancaire", "Ticket restaurant": "ticket_restaurant"}
+MODES_LIB = {v: k.lower() for k, v in MODES.items()}  # mode annoncé par le client : « espèces », « carte bancaire »…
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 ZONES = {"terrasse": "Terrasse", "salle": "Salle", "etage": "Étage"}
 MOTIFS = {"serveur": "appelle le serveur", "addition": "demande l'addition", "eau": "demande de l'eau"}
@@ -66,9 +67,15 @@ def encaisser(table_id):
         st.error("Choisissez le mode de règlement.")
         return
     montant = db.encaisser(choix, table_id, MODES[mode])
+    st.session_state.pop(f"mode_{table_id}", None)  # la visite suivante repart sans mode coché
     st.session_state.message = f"Table encaissée : {prix(montant)} ({mode.lower()})"
     fermer_table()
     st.rerun(scope="app")
+
+
+def motif(a):
+    """« demande l'addition · carte bancaire » quand le client a annoncé son mode de paiement."""
+    return MOTIFS[a["motif"]] + (f" · {MODES_LIB[a['mode_souhaite']]}" if a.get("mode_souhaite") else "")
 
 
 def minutes_depuis(h):
@@ -143,7 +150,7 @@ def fenetre_table(t):
         for a in d["appels"]:
             with st.container(key=f"appel_f_{a['appel_id']}"):
                 c1, c2 = st.columns([3, 2], vertical_alignment="center")
-                c1.markdown(f"**Le client {MOTIFS[a['motif']]}** · {minutes_depuis(a['date_heure_appel'])} min")
+                c1.markdown(f"**Le client {motif(a)}** · {minutes_depuis(a['date_heure_appel'])} min")
                 c2.button("Je m'en occupe", key=f"pf_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
         en_cours = [c for c in d["commandes"] if not c["a_encaisser"]]
         a_regler = [c for c in d["commandes"] if c["a_encaisser"]]
@@ -170,7 +177,12 @@ def fenetre_table(t):
             st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px">
               <b>À encaisser ({len(a_regler)} commande{"s" if len(a_regler) > 1 else ""})</b>
               <span class="titre" style="font-size:24px;color:{MARINE}">{prix(total)}</span></div>""", unsafe_allow_html=True)
-            st.pills("Règlement", list(MODES), key=f"mode_{t['table_id']}", label_visibility="collapsed")
+            cle_mode = f"mode_{t['table_id']}"
+            if d["mode_souhaite"] and cle_mode not in st.session_state:  # coché d'avance, le serveur peut le changer
+                st.session_state[cle_mode] = MODES_LIB[d["mode_souhaite"]].capitalize()
+            if d["mode_souhaite"]:
+                st.caption(f"Le client a annoncé : {MODES_LIB[d['mode_souhaite']]}. Cochez le mode réellement reçu.")
+            st.pills("Règlement", list(MODES), key=cle_mode, label_visibility="collapsed")
             if st.button(f"Encaisser {prix(total)}", key=f"enc_{t['table_id']}", type="primary", icon=":material/payments:", width="stretch"):
                 encaisser(t["table_id"])
         elif en_cours:
@@ -210,7 +222,7 @@ def tableau():
         for a in appels:
             with st.container(key=f"appel_{a['appel_id']}"):
                 c1, c2, c3 = st.columns([5, 2, 2], vertical_alignment="center")
-                c1.markdown(f"**Table {a['numero_table']}** · {e(a['zone'])} · {MOTIFS[a['motif']]} · "
+                c1.markdown(f"**Table {a['numero_table']}** · {e(a['zone'])} · {motif(a)} · "
                             f"<span style='color:#92400E'>{minutes_depuis(a['date_heure_appel'])} min</span>", unsafe_allow_html=True)
                 if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
                     ouvrir_table(a["table_id"])

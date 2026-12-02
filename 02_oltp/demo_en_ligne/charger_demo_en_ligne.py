@@ -5,7 +5,7 @@
   1. convertit les 20 fichiers Parquet de 03_generateur/demo_data en CSV, au format de la couche de référence,
      en décalant toutes les dates d'un nombre entier de semaines pour que la dernière journée d'activité du jeu
      (30/06/2026) tombe dans les 7 derniers jours : les tableaux du gérant ne sont jamais vides ;
-  2. lance 02_oltp/charger_base_app.py --reinitialiser : schéma, chargement, 11 migrations, contrôles qualité ;
+  2. lance 02_oltp/charger_base_app.py --reinitialiser : schéma, chargement, 12 migrations, contrôles qualité ;
   3. charge les résultats ML des 20 établissements (02_oltp/demo_en_ligne/ml/) et note la copie dans ml_copie ;
   4. recrée les séquences d'identifiants, supprimées avec le schéma : une application restée allumée pendant
      la remise à zéro ne les recrée pas (elle ne le fait qu'au démarrage) et planterait à la première commande.

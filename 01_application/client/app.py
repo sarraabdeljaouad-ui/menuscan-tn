@@ -36,7 +36,9 @@ T = {
                estime_note="Estimation d'après les commandes servies ici ces 30 derniers jours.",
                prete_titre="Votre commande est prête !", prete_txt="Le serveur vous l'apporte.", onglet_pret="Commande prête !",
                avis_titre="Votre avis", avis_q="Comment s'est passée votre commande ?", avis_com="Un commentaire ? (facultatif)",
-               avis_env="Envoyer mon avis", merci="Merci pour votre avis !"),
+               avis_env="Envoyer mon avis", merci="Merci pour votre avis !",
+               addition_q="Demander l'addition. Je paierai :", modes={"especes": "En espèces", "carte_bancaire": "Par carte bancaire",
+               "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore"),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
                note="ملاحظة للنادل", note_ex="مثال: كابوسان ساخن جدًا، بدون سكر", appeler="نداء النادل",
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
@@ -55,7 +57,9 @@ T = {
                estime_note="تقدير حسب الطلبات المقدَّمة هنا خلال آخر 30 يومًا.",
                prete_titre="طلبك جاهز!", prete_txt="النادل في الطريق إليك.", onglet_pret="الطلب جاهز!",
                avis_titre="رأيك", avis_q="كيف كان طلبك؟", avis_com="تعليق؟ (اختياري)",
-               avis_env="إرسال رأيي", merci="شكرًا على رأيك!"),
+               avis_env="إرسال رأيي", merci="شكرًا على رأيك!",
+               addition_q="طلب الحساب. سأدفع:", modes={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
+               "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد"),
 }
 
 # Options sans effet sur le prix, par type de plat (enregistrées en français pour l'équipe, affichées dans la langue du client)
@@ -157,21 +161,24 @@ def changer_langue():
     sauver()
 
 
-def appeler(motif):
-    if db.appeler(etat.session_id, table_id, etab, motif):
+def appeler(motif, mode=None):
+    if db.appeler(etat.session_id, table_id, etab, motif, mode):
         st.toast(L["appels_ok"][motif])
     else:
-        st.toast(L["deja"])
+        st.toast(L["appels_ok"][motif] if mode else L["deja"])  # addition redemandée avec un mode : le mode est mis à jour
 
 
 def bouton_appel(cle, plein=False):
     """Cloche : appel du serveur avec un motif (serveur, addition, eau)."""
     with st.popover("" if not plein else L["besoin"], icon=":material/notifications:", width="stretch", key=cle):
         for motif, texte in L["motifs"].items():
-            if motif == "addition" and not etat.commandes:
-                continue
-            st.button(texte, key=f"{cle}_{motif}", on_click=appeler, args=(motif,), width="stretch",
-                      type="primary" if motif == "addition" else "secondary")
+            if motif != "addition":
+                st.button(texte, key=f"{cle}_{motif}", on_click=appeler, args=(motif,), width="stretch")
+        if etat.commandes:  # l'addition, avec le mode de paiement annoncé : le serveur apporte le terminal ou la monnaie
+            st.markdown(f"**{L['addition_q']}**")
+            for mode, texte in L["modes"].items():
+                st.button(texte, key=f"{cle}_addition_{mode}", on_click=appeler, args=("addition", mode), width="stretch", type="primary")
+            st.button(L["sans_pref"], key=f"{cle}_addition", on_click=appeler, args=("addition",), width="stretch")
 
 
 def modifier(article_id, d):

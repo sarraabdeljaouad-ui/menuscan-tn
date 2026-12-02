@@ -4,7 +4,7 @@ L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud,
 
 | Fichier | Rôle |
 |---|---|
-| `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, 11 migrations, 23 contrôles), puis charge les résultats ML |
+| `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, 12 migrations, 23 contrôles), puis charge les résultats ML |
 | `extraire_ml_demo.py` | Extrait du schéma `ml` de l'entrepôt local les résultats des 20 établissements de la démo (à relancer seulement si les modèles changent) |
 | `ml/` | Résultats ML de la démo : scores, candidats, recommandations, registre des modèles |
 | `../../.github/workflows/demo_remise_a_zero.yml` | Remise à zéro chaque nuit à 3 h (heure de Tunis), et à la demande depuis l'onglet Actions |

@@ -10,7 +10,7 @@ Deux applications Streamlit (phase 1, tâche T1.3), qui suivent les maquettes va
 Conteneur PostgreSQL démarré, base chargée et migrée, environnement Python activé. Deux terminaux :
 
 ```bash
-python 02_oltp/charger_base_app.py --migrer   # une fois, sur une base chargée avant les migrations 001 à 011
+python 02_oltp/charger_base_app.py --migrer   # une fois, sur une base chargée avant les migrations 001 à 012
 python 02_oltp/copier_resultats_ml.py         # après chaque publication du schéma ml (phase 7) : scores et plats recommandés
 
 cd 01_application/client
@@ -125,7 +125,7 @@ Les commandes du jeu de données n'ont que `servie` ou `annulee`, sans heure d'a
 
 Après un parcours complet (commande, quatre étapes par le gérant et le serveur, annulation, fermeture des commandes), les 23 contrôles de `02_oltp/controles_qualite.sql` restent à 0.
 
-## Évolutions du modèle de données (migrations 001 à 011, décisions D-24 à D-28)
+## Évolutions du modèle de données (migrations 001 à 012, décisions D-24 à D-28 et D-52)
 
 `02_oltp/migrations/001_parcours_commande.sql`, appliquée automatiquement après un chargement complet, ou seule avec `--migrer` :
 
@@ -148,6 +148,7 @@ Après un parcours complet (commande, quatre étapes par le gérant et le serveu
 
 - tables `ml_score_resiliation`, `ml_candidat_commande`, `ml_recommandation_plat` et `ml_copie` (migration 010) : copies des résultats de la phase 7, remplies par `02_oltp/copier_resultats_ml.py` ; rôle `menuscan` et compte `succes.client`, rattaché à aucun établissement ;
 - table `ml_registre_modele` (migration 011) : copie du registre des modèles, pour la page « Pilotage ML ».
+- `appels.mode_souhaite` (migration 012, D-52) : en demandant l'addition, le client peut annoncer son mode de paiement (espèces, carte bancaire, ticket restaurant). L'appel l'affiche, et il est coché d'avance à l'encaissement. Le serveur peut le changer : le mode enregistré dans `commandes.mode_reglement` reste celui réellement reçu, c'est lui que compte la clôture.
 
 Le menu client choisit les articles par leurs dates d'ajout et de retrait, et non par `statut_article`, qui est une photo à la date d'arrêté du jeu.
 

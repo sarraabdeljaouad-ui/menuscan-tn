@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -389,7 +389,7 @@ def etat_tables(etablissement_id):
 
 
 def appels_en_attente(etablissement_id):
-    return lire("""SELECT a.appel_id, a.motif, a.date_heure_appel, t.table_id, t.numero_table, t.zone FROM appels a
+    return lire("""SELECT a.appel_id, a.motif, a.mode_souhaite, a.date_heure_appel, t.table_id, t.numero_table, t.zone FROM appels a
                    JOIN tables_salle t USING (table_id)
                    WHERE a.etablissement_id = :e AND a.date_heure_prise IS NULL ORDER BY a.date_heure_appel""", e=etablissement_id)
 
@@ -405,7 +405,13 @@ def detail_table(etablissement_id, table_id):
           AND (c.statut_commande IN {ACTIVES} OR (c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL))
         GROUP BY c.commande_id ORDER BY c.date_heure_commande""", e=etablissement_id, t=table_id)
     appels = [a for a in appels_en_attente(etablissement_id) if a["table_id"] == table_id]
-    return dict(commandes=cmd, appels=appels)
+    # Mode annoncé par le client à sa dernière demande d'addition, même déjà prise en charge, depuis la première
+    # commande servie qui reste à encaisser : il sera coché d'avance à l'encaissement.
+    debut = min((c["date_heure_commande"] for c in cmd if c["a_encaisser"]), default=None)
+    mode = un("""SELECT mode_souhaite FROM appels WHERE etablissement_id = :e AND table_id = :t AND motif = 'addition'
+                 AND mode_souhaite IS NOT NULL AND date_heure_appel >= :d ORDER BY date_heure_appel DESC LIMIT 1""",
+              e=etablissement_id, t=table_id, d=debut) if debut else None
+    return dict(commandes=cmd, appels=appels, mode_souhaite=mode["mode_souhaite"] if mode else None)
 
 
 # ---------- Écriture ----------
@@ -445,17 +451,22 @@ def journaliser(session_id, etablissement_id, type_ev, article_id=None, quantite
         _evenement(c, session_id, etablissement_id, type_ev, maintenant(), article_id, quantite)
 
 
-def appeler(session_id, table_id, etablissement_id, motif="serveur"):
-    """Appel du client. Renvoie False si le même appel attend déjà pour cette table (pas de doublon)."""
+def appeler(session_id, table_id, etablissement_id, motif="serveur", mode_souhaite=None):
+    """Appel du client. mode_souhaite : pour l'addition, le mode de paiement annoncé (migration 012), ou None.
+    Renvoie False si le même appel attend déjà pour cette table (pas de doublon) ; une addition déjà demandée
+    prend alors le nouveau mode annoncé, si le client en donne un."""
     h = maintenant()
     with moteur().begin() as c:
-        deja = c.execute(text("""SELECT 1 FROM appels WHERE table_id = :t AND motif = :m AND date_heure_prise IS NULL"""),
+        deja = c.execute(text("""SELECT appel_id FROM appels WHERE table_id = :t AND motif = :m AND date_heure_prise IS NULL"""),
                          dict(t=table_id, m=motif)).scalar()
         if deja:
+            if mode_souhaite:
+                c.execute(text("UPDATE appels SET mode_souhaite = :ms WHERE appel_id = :a"), dict(ms=mode_souhaite, a=deja))
             return False
         _evenement(c, session_id, etablissement_id, "appel_serveur", h)
-        c.execute(text("""INSERT INTO appels (etablissement_id, table_id, session_id, motif, date_heure_appel)
-                          VALUES (:e, :t, :s, :m, :h)"""), dict(e=etablissement_id, t=table_id, s=session_id, m=motif, h=h))
+        c.execute(text("""INSERT INTO appels (etablissement_id, table_id, session_id, motif, date_heure_appel, mode_souhaite)
+                          VALUES (:e, :t, :s, :m, :h, :ms)"""),
+                  dict(e=etablissement_id, t=table_id, s=session_id, m=motif, h=h, ms=mode_souhaite))
     return True
 
 
