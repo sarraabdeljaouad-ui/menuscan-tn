@@ -8,7 +8,7 @@ Règle des prix (décision D-27) : voir db.changer_prix.
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, GRIS, e, icone_categorie, kpis, pl, prix
+from commun.theme import BLEU, GRIS, e, icone_article, kpis, pl, prix
 
 u = st.session_state.get("utilisateur")
 if not u:
@@ -90,7 +90,7 @@ for a in liste:
     with st.container(key=f"carte_m_{aid}"):
         cols = st.columns([5, 2.2, 1.6] if gerant else [5, 2.2], vertical_alignment="center")
         cols[0].markdown(f"""<div style="display:flex;gap:12px;align-items:center;{'opacity:.55' if a['rupture'] else ''}">
-          {icone_categorie(a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
+          {icone_article(a['nom_article'], a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
           <div style="min-width:0"><div style="font-weight:700">{e(a['nom_article'])}{badge}</div>
           <div style="font-size:13px;color:#64748B">{e(a['description'] or '')}</div>
           <div style="font-weight:700;color:{BLEU}">{prix(a['prix_ttc']) if a['prix_ttc'] is not None else '–'}{prochain}</div>{marge}</div></div>""",

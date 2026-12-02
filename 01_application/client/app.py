@@ -12,7 +12,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from commun import db, theme  # noqa: E402
 from commun import theme  # noqa: E402
-from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_categorie  # noqa: E402
+from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_article  # noqa: E402
 
 
 def prix(x):
@@ -489,7 +489,7 @@ if etat.vue == "panier":
         a = noms[aid]
         with st.container(key=f"carte_p_{aid}"):
             c1, c2 = st.columns([5, 3], vertical_alignment="center")
-            c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_categorie(a['nom_categorie'], rangs[a['nom_categorie']])}
+            c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs[a['nom_categorie']])}
               <div><div style="font-weight:700">{e(a['nom_article'])}</div><div style="font-size:13px;color:#64748B">{prix(a['prix_ttc'])} {L['unite']}</div>
               <div style="font-size:13px;color:#92400E">{" · ".join(e(o) for o in traduire(etat.options.get(aid, [])))}</div>
               <div style="font-weight:700;color:{BLEU}">{prix(q * a['prix_ttc'])}</div></div></div>""", unsafe_allow_html=True)
@@ -549,7 +549,7 @@ for a in liste:
             c1, c2 = st.columns([5, 2], vertical_alignment="center")
         else:
             c1 = st.container()
-        c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_categorie(a['nom_categorie'], rangs[a['nom_categorie']])}
+        c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs[a['nom_categorie']])}
           <div style="min-width:0"><div style="font-weight:700;font-size:16px">{e(a['nom_article'])}{badge}</div>
           <div style="font-size:13px;color:#64748B;line-height:1.35">{e(a['description'] or '')}</div>
           <div style="font-weight:700;color:{BLEU}">{prix(a['prix_ttc'])}
@@ -582,7 +582,7 @@ def fiche(a):
     @st.dialog(a["nom_article"], on_dismiss=fermer_fiche)
     def contenu():
         aid = a["article_id"]
-        st.markdown(f"""<div style="display:flex;gap:14px;align-items:center">{icone_categorie(a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
+        st.markdown(f"""<div style="display:flex;gap:14px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
           <div><div style="color:#64748B;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
           <div class="titre" style="font-size:24px;color:{MARINE}">{prix(a['prix_ttc'])}</div></div></div>
           <div style="font-size:15px;color:#334155;margin:10px 0 4px">{e(a['description'] or '')}</div>""", unsafe_allow_html=True)

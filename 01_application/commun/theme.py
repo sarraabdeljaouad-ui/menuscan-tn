@@ -118,13 +118,60 @@ ICONES = {
     "verre": "M5 3h14l-2 18H7ZM6 9h12",
     "viennoiserie": "M4 16c0-5 4-9 8-9s8 4 8 9ZM8 12l1 4M12 11v5M16 12l-1 4",
     "assiette": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+    # Icônes par famille de plat (dessinées pour MenuScan, traits simples sur une grille de 24)
+    "the": "M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 12h1.5a2.5 2.5 0 0 1 0 5H16M10 10V5h3v3h-3",
+    "paille": "M6 7h12l-1.5 14h-9ZM6.5 11h11M13 7l2-5h3",
+    "bouteille": "M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3ZM8 12h8",
+    "croissant": "M3 15c2-6 5.5-9 9-9s7 3 9 9c-2 1-4 0-5-2-1 2.5-2.5 4-4 4s-3-1.5-4-4c-1 2-3 3-5 2ZM10 8l1 5M14 8l-1 5",
+    "beignet": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM5 9c2 1 3-1 5 0M14.5 8.5c2 1 3-1 4.5 0",
+    "gateau": "M4 11h16v9H4ZM4 15c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0M12 11V7M12 4c.8.8.8 1.7 0 2.5-.8-.8-.8-1.7 0-2.5Z",
+    "gaufre": "M4 4h16v16H4ZM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
+    "crepe": "M4 9c0-2 3.6-3 8-3s8 1 8 3-3.6 3-8 3-8-1-8-3ZM4 9v3c0 2 3.6 3 8 3s8-1 8-3V9M4 12v3c0 2 3.6 3 8 3s8-1 8-3v-3",
+    "glace": "M7 11a5 5 0 1 1 10 0ZM7 11l5 11 5-11M9 15h6",
+    "pizza": "M12 21 3 6a15 15 0 0 1 18 0ZM4.6 8.6a13 13 0 0 1 14.8 0M10 11h.01M14 12h.01M12 15.5h.01",
+    "burger": "M4 10a8 5 0 0 1 16 0ZM3 13h18M4 16h16v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z",
+    "sandwich": "M4 15 15 4a3 3 0 0 1 4.2 4.2L8.2 19.2A3 3 0 0 1 4 15ZM9 9l1.5 1.5M12 6l1.5 1.5M6 12l1.5 1.5",
+    "chicha": "M9 2h6M12 2v6M10 8h4l1 4H9ZM8 16a4 4 0 0 1 8 0v5H8ZM15 14c3 0 5-2 5-6",
+    "brochette": "M3 21 21 3M8 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM12 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z",
+    "poisson": "M2 12c3-5 9-6 14-2l5-3v10l-5-3c-5 4-11 3-14-2ZM7 11h.01",
+    "bol": "M3 11h18a9 9 0 0 1-18 0ZM8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5",
+    "pates": "M3 12h18a9 9 0 0 1-18 0ZM7 12c0-3 2-5 5-5s5 2 5 5M10 12c0-1.5 1-2.5 2-2.5s2 1 2 2.5M15 3l-2 6",
+    "salade": "M5 19C5 10 10 5 20 4c-1 10-6 15-15 15ZM5 19l8-8",
+    "frites": "M6 10h12l-1.5 11h-9ZM8 10V4M11 10V3M14 10V4M16.5 10V5",
+    "oeuf": "M12 4c4 0 8 3 8 8s-4 8-8 8-8-2-8-6 4-10 8-10ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+    "fruit": "M12 7c-4-2-8 0-8 5s3 9 6 9c1 0 1.5-.5 2-.5s1 .5 2 .5c3 0 6-4 6-9s-4-7-8-5ZM12 7c0-2 1-4 3-4",
 }
+# Mots du nom de l'article -> icône, dans cet ordre (« coupe glacée » est une glace, pas une boisson glacée ;
+# « spaghetti fruits de mer » des pâtes et « ojja merguez » un plat aux œufs). Sans correspondance : l'icône de la catégorie.
+FAMILLES = [
+    (("bouza", "sorbet", "coupe glacée"), "glace"), (("eau minérale",), "bouteille"),
+    (("glacé", "jus", "citronnade", "mojito", "smoothie", "milk-shake", "soda"), "paille"),
+    (("gaufre",), "gaufre"), (("crêpe", "pancake"), "crepe"), (("thé", "infusion", "verveine"), "the"),
+    (("café", "cappuccino", "capucin", "express", "latte", "chocolat chaud"), "tasse"),
+    (("croissant", "pain au chocolat"), "croissant"), (("bambalouni",), "beignet"),
+    (("cake", "tarte", "cheesecake", "tiramisu", "mille-feuille", "baklawa", "makroudh", "kaak", "crème caramel", "assida"), "gateau"),
+    (("fruits de saison",), "fruit"), (("pizza",), "pizza"), (("burger",), "burger"), (("frites",), "frites"),
+    (("chicha",), "chicha"), (("omelette", "oeuf", "œuf", "ojja", "petit-déjeuner"), "oeuf"),
+    (("brochette", "merguez", "côtelette"), "brochette"), (("spaghetti", "penne", "pâtes"), "pates"),
+    (("chorba", "lablabi", "couscous", "mloukhia", "kafteji"), "bol"), (("poisson", "fruits de mer"), "poisson"),
+    (("salade",), "salade"),
+    (("baguette", "chapati", "fricassé", "libanais", "mlawi", "tacos", "sandwich"), "sandwich"),
+]
 TEINTES = ["#DBE7FF", "#DCF3EC", "#FFEDD5", "#FEF3C7", "#E7F0DC", "#F3E8FF", "#EDE9FE", "#FCE7F3"]
 
 
-def icone_categorie(nom_categorie, rang):
+def icone_article(nom_article, nom_categorie, rang):
+    """Icône d'après le nom de l'article (tasse, théière, verre, pizza…) ; sinon celle de sa catégorie. Couleur de fond : la catégorie."""
+    n = nom_article.lower()
+    cle = next((icone for mots, icone in FAMILLES if any(m in n for m in mots)), None)
+    return icone_categorie(nom_categorie, rang, cle)
+
+
+def icone_categorie(nom_categorie, rang, cle=None):
     n = nom_categorie.lower()
-    if any(m in n for m in ("chaud", "café", "thé", "infusion")):
+    if cle:
+        pass
+    elif any(m in n for m in ("chaud", "café", "thé", "infusion")):
         cle = "tasse"
     elif any(m in n for m in ("boisson", "jus", "fraîch", "soda", "smoothie")):
         cle = "verre"
