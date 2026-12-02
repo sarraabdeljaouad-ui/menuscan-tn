@@ -9,7 +9,7 @@ Les droits sont vérifiés ici à chaque exécution, et chaque écriture est lim
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, e, kpis, prix
+from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, e, kpis, pl, prix
 
 MODES = {"Espèces": "especes", "Carte bancaire": "carte_bancaire", "Ticket restaurant": "ticket_restaurant"}
 MODES_LIB = {v: k.lower() for k, v in MODES.items()}  # mode annoncé par le client : « espèces », « carte bancaire »…
@@ -31,7 +31,7 @@ commande_possible = db.peut_commander(choix)
 
 n = db.maintenant()
 h1, h2 = st.columns([3, 1], vertical_alignment="center")
-h1.markdown(f'<div class="titre" style="font-size:32px">Bonjour {e(u["prenom"] if gerant else "l’équipe")}</div>'
+h1.markdown(f'<div class="titre" style="font-size:clamp(24px, 6vw, 32px)">Bonjour {e(u["prenom"] if gerant else "l’équipe")}</div>'
             f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · {JOURS[n.weekday()]} {n.day} {MOIS[n.month - 1]} · {n:%H:%M}</div>',
             unsafe_allow_html=True)
 ouvert_bd = db.commandes_ouvertes(choix)
@@ -209,11 +209,14 @@ def tableau():
               ("Taux de commande", f"{100 * float(i['taux']):.1f} %".replace(".", ",") if i["taux"] is not None else "–", f"des scans, {periode}", None)], 160)
     tables = db.etat_tables(choix)
     if not gerant:
+        # Serveur : une ligne de pastilles compactes, pour que les appels et les commandes restent visibles sur téléphone
         compte = {s: sum(1 for c in actives if c["statut_commande"] == s) for s in ("nouvelle", "en_prepa", "prete")}
         enc = sum(1 for t in tables if t["a_encaisser"])
-        kpis([("Nouvelles", str(compte["nouvelle"]), "à accepter", None), ("En préparation", str(compte["en_prepa"]), "en cuisine", None),
-              ("Prêtes", str(compte["prete"]), "à servir", "#166534" if compte["prete"] else None),
-              ("À encaisser", str(enc), f"table{'s' if enc > 1 else ''}", "#5B21B6" if enc else None)], 160)
+        pastilles = [(pl(compte["nouvelle"], "nouvelle"), CLAIR, MARINE), (f"{compte['en_prepa']} en cuisine", "#FEF3C7", "#92400E"),
+                     (pl(compte["prete"], "prête"), "#DCFCE7", "#166534"), (pl(enc, "table") + " à encaisser", "#EDE9FE", "#5B21B6")]
+        st.markdown('<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px">' + "".join(
+            f'<span style="background:{f};color:{c};border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px">{e(t)}</span>'
+            for t, f, c in pastilles) + "</div>", unsafe_allow_html=True)
 
     appels = db.appels_en_attente(choix)
     if appels:

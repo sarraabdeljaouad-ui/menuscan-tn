@@ -98,8 +98,8 @@ if not table_id and db.demo_en_ligne():
         f'background:{BLEU};color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">{n}</span>'
         f'<span style="padding-top:2px">{t}</span></div>' for n, t in (
             (1, "Ouvrez le menu du <b>Café Les Arcades</b> et passez une commande, comme un client à sa table."),
-            (2, f'Ouvrez l\'<a href="{db.url_equipe()}/connexion" target="_blank">espace équipe</a> et connectez-vous avec '
-                '<code>gerant.etb0005</code>, mot de passe <code>Demo2026!</code>.'),
+            (2, f'Ouvrez l\'<a href="{db.url_equipe()}/connexion" target="_blank">espace équipe</a> et touchez '
+                '<b>« Gérant · Café Les Arcades »</b> : vous êtes connecté, sans rien taper.'),
             (3, "Votre commande arrive en direct sur le tableau du gérant : acceptez-la, préparez-la, servez-la. "
                 "Le suivi du client se met à jour tout seul.")))
     st.markdown('<div class="titre" style="font-size:24px;line-height:1.2">Démonstration MenuScan TN</div>'
