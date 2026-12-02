@@ -338,12 +338,19 @@ def commandes_actives(etablissement_id):
         ORDER BY c.date_heure_commande""", e=etablissement_id)
 
 
+def debut_periode():
+    """Début de la période des indicateurs du gérant : le 1er du mois, ou les 30 derniers jours tant que le mois a moins
+    de 7 jours (sinon, le 2 du mois, « depuis le 1er » ne repose que sur une journée). Renvoie (début, glissante)."""
+    j0 = datetime.combine(maintenant().date(), datetime.min.time())
+    return (j0 - timedelta(days=30), True) if j0.day < 7 else (j0.replace(day=1), False)
+
+
 def indicateurs(etablissement_id):
     """Chiffres du jour jusqu'à maintenant, comparaison avec le même jour de la semaine précédente, et mois en cours."""
     n = maintenant()
     j0 = datetime.combine(n.date(), datetime.min.time())
     s7 = j0 - timedelta(days=7)
-    m0 = j0.replace(day=1)
+    m0, glissante = debut_periode()
     jour = un("""SELECT COUNT(*) AS n, COALESCE(SUM(montant_total_ttc), 0) AS ca FROM commandes
                  WHERE etablissement_id = :e AND statut_commande = 'servie' AND date_heure_commande BETWEEN :d AND :f""",
               e=etablissement_id, d=j0, f=n)
@@ -357,7 +364,8 @@ def indicateurs(etablissement_id):
     conv = un("""SELECT COUNT(*) AS s, AVG(CASE WHEN a_commande THEN 1.0 ELSE 0 END) AS t FROM sessions
                  WHERE etablissement_id = :e AND debut_session BETWEEN :d AND :f""", e=etablissement_id, d=m0, f=n)
     return dict(n_jour=jour["n"], ca_jour=float(jour["ca"]), ca_semaine=float(avant["ca"]), jour_semaine=s7,
-                n_mois=mois["n"], panier=mois["panier"], delai=mois["delai"], sessions=conv["s"], taux=conv["t"], debut_mois=m0)
+                n_mois=mois["n"], panier=mois["panier"], delai=mois["delai"], sessions=conv["s"], taux=conv["t"], debut_mois=m0,
+                glissante=glissante)
 
 
 def meilleures_ventes(etablissement_id):
@@ -367,7 +375,16 @@ def meilleures_ventes(etablissement_id):
         JOIN articles a ON a.article_id = l.article_id
         WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_commande BETWEEN :d AND :n
         GROUP BY a.nom_article ORDER BY q DESC, a.nom_article LIMIT 5""",
-                e=etablissement_id, d=datetime.combine(n.date().replace(day=1), datetime.min.time()), n=n)
+                e=etablissement_id, d=debut_periode()[0], n=n)
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def ventes_par_heure(etablissement_id, jours=30):
+    """Commandes servies par heure de la journée sur les `jours` derniers jours complets (aujourd'hui exclu)."""
+    j0 = datetime.combine(maintenant().date(), datetime.min.time())
+    return lire("""SELECT CAST(EXTRACT(HOUR FROM date_heure_commande) AS INT) AS h, COUNT(*) AS n FROM commandes
+                   WHERE etablissement_id = :e AND statut_commande = 'servie' AND date_heure_commande >= :d AND date_heure_commande < :f
+                   GROUP BY 1 ORDER BY 1""", e=etablissement_id, d=j0 - timedelta(days=jours), f=j0)
 
 
 def etat_tables(etablissement_id):

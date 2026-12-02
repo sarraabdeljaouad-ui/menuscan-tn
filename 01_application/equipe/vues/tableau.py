@@ -190,10 +190,53 @@ def fenetre_table(t):
     contenu()
 
 
+def alerter(actives, appels):
+    """Nouvelle commande ou nouvel appel : un bip court et le nombre en attente dans le titre de l'onglet, visible même
+    quand l'équipe regarde un autre onglet. Le navigateur n'autorise le son qu'après un clic sur la page (la connexion
+    en est un) ; après une actualisation, seul le titre de l'onglet prévient, jusqu'au prochain clic."""
+    en_attente = {c["commande_id"] for c in actives if c["statut_commande"] == "nouvelle"} | {f"appel_{a['appel_id']}" for a in appels}
+    vus = st.session_state.get("alertes_vues")
+    nouveaux = bool(en_attente - vus) if vus is not None else False  # au premier affichage, rien n'est « nouveau »
+    st.session_state.alertes_vues = en_attente
+    titre = f"({len(en_attente)}) MenuScan · Équipe" if en_attente else "MenuScan · Équipe"
+    bip = ("try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.25].forEach(t => {"
+           " const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.15;"
+           " o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.15); }); } catch (e) {}"
+           if nouveaux else "")
+    st.html(f"<script>/* {db.maintenant():%H%M%S} */ document.title = {titre!r}; {bip}</script>", unsafe_allow_javascript=True, width=1)
+
+
+def heures():
+    """Commandes servies par heure sur les 30 derniers jours : les heures de pointe, et l'heure actuelle en bleu foncé."""
+    lignes = {l["h"]: l["n"] for l in db.ventes_par_heure(choix)}
+    with st.container(key="carte_heures"):
+        st.markdown('<div class="titre" style="font-size:19px">Affluence par heure</div>'
+                    '<div style="font-size:13px;color:#64748B;margin-bottom:8px">commandes servies sur les 30 derniers jours, aujourd\'hui exclu</div>',
+                    unsafe_allow_html=True)
+        if not lignes:
+            st.caption("Pas encore de commande servie sur les 30 derniers jours.")
+            return
+        h_min, h_max = min(lignes), max(lignes)
+        haut = max(lignes.values())
+        pointe = max(lignes, key=lignes.get)
+        maintenant_h = db.maintenant().hour
+        barres = "".join(
+            f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0">'
+            f'<span style="font-size:11px;color:#64748B">{lignes.get(h, 0) or ""}</span>'
+            f'<div title="{h} h : {pl(lignes.get(h, 0), 'commande')}" style="width:100%;max-width:34px;border-radius:6px 6px 2px 2px;'
+            f'height:{max(3, round(120 * lignes.get(h, 0) / haut))}px;background:{MARINE if h == maintenant_h else "#93B4F5"}"></div>'
+            f'<span style="font-size:11px;color:{MARINE if h == maintenant_h else "#64748B"};font-weight:{700 if h == maintenant_h else 500}">{h}h</span></div>'
+            for h in range(h_min, h_max + 1))
+        st.markdown(f'<div style="display:flex;gap:4px;align-items:flex-end;height:160px">{barres}</div>'
+                    f'<div style="font-size:13px;color:#334155;margin-top:8px">Heure de pointe : <b>{pointe} h</b> '
+                    f'({pl(lignes[pointe], "commande")} en 30 jours). En bleu foncé : l\'heure actuelle.</div>', unsafe_allow_html=True)
+
+
 @st.fragment(run_every="10s")
 def tableau():
     actives = db.commandes_actives(choix)
-    periode = f"depuis le 1er {MOIS[n.month - 1]}"
+    glissante = db.debut_periode()[1]
+    periode = "sur les 30 derniers jours" if glissante else f"depuis le 1er {MOIS[n.month - 1]}"
     if gerant:
         i = db.indicateurs(choix)
         if i["ca_semaine"]:
@@ -219,6 +262,7 @@ def tableau():
             for t, f, c in pastilles) + "</div>", unsafe_allow_html=True)
 
     appels = db.appels_en_attente(choix)
+    alerter(actives, appels)
     if appels:
         st.markdown(f'<div class="titre" style="font-size:20px;margin-top:14px">Appels <span style="font-size:15px;color:#92400E">· {len(appels)} en attente</span></div>',
                     unsafe_allow_html=True)
@@ -264,11 +308,11 @@ def tableau():
     if gerant:
         g, d = st.columns(2)
         with g.container(key="carte_ventes"):
-            st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes du mois</div><div style="font-size:13px;color:#64748B;margin-bottom:8px">{periode}</div>',
+            st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes</div><div style="font-size:13px;color:#64748B;margin-bottom:8px">{periode}</div>',
                         unsafe_allow_html=True)
             ventes = db.meilleures_ventes(choix)
             if not ventes:
-                st.caption("Pas encore de vente ce mois-ci.")
+                st.caption("Pas encore de vente sur la période.")
             haut = max([v["q"] for v in ventes] or [1])
             st.markdown("".join(f"""<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:15px"><b style="font-weight:600">{e(v['nom_article'])}</b><span style="color:{GRIS}">{v['q']} servis</span></div>
               <div style="height:8px;border-radius:4px;background:#E8EEFA;margin-top:4px"><div style="height:8px;border-radius:4px;width:{round(100 * v['q'] / haut)}%;background:{BLEU}"></div></div></div>"""
@@ -295,6 +339,8 @@ def tableau():
         legende = "".join(f'<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:12px;height:12px;border-radius:3px;background:{f}"></span>{l}</span>'
                           for l, f, _ in CASES.values())
         st.markdown(f'<div style="font-size:13px;color:#334155;margin-top:8px">{legende}</div>', unsafe_allow_html=True)
+    if gerant:
+        heures()
 
 
 if "message" in st.session_state:
