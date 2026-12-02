@@ -269,11 +269,20 @@ def tableau():
         for a in appels:
             with st.container(key=f"appel_{a['appel_id']}"):
                 c1, c2, c3 = st.columns([5, 2, 2], vertical_alignment="center")
-                c1.markdown(f"**Table {a['numero_table']}** · {e(a['zone'])} · {motif(a)} · "
+                c1.markdown(f"**Table {a['numero_table']}** · {ZONES.get(a['zone'], e(a['zone'])).lower()} · {motif(a)} · "
                             f"<span style='color:#92400E'>{minutes_depuis(a['date_heure_appel'])} min</span>", unsafe_allow_html=True)
-                if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
-                    ouvrir_table(a["table_id"])
-                c3.button("Je m'en occupe", key=f"pa_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
+                if a["motif"] == "addition":
+                    # Addition : un clic prend l'appel (le client voit « le serveur arrive ») et ouvre l'encaissement,
+                    # avec le mode annoncé déjà coché ; « Je m'en occupe » seul ne sert qu'aux autres appels.
+                    if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
+                        ouvrir_table(a["table_id"])
+                    if c3.button("Encaisser", key=f"ea_{a['appel_id']}", type="primary", width="stretch", icon=":material/payments:"):
+                        prendre(a["appel_id"])
+                        ouvrir_table(a["table_id"])
+                else:
+                    if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
+                        ouvrir_table(a["table_id"])
+                    c3.button("Je m'en occupe", key=f"pa_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
 
     st.markdown('<div class="titre" style="font-size:22px;margin-top:14px">Commandes en direct</div>', unsafe_allow_html=True)
     colonnes = [("nouvelle", "Nouvelles", CLAIR, MARINE), ("en_prepa", "En préparation", "#FEF3C7", "#92400E"), ("prete", "Prêtes à servir", "#DCFCE7", "#166534")]
@@ -291,7 +300,7 @@ def tableau():
                 note = (f'<div style="font-size:13px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 8px;margin-top:6px">« {e(c["note"])} »</div>'
                         if c["note"] else "")
                 with st.container(key=f"carte_{cid}"):
-                    st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Table {c['numero_table']} <span style="font-weight:500;color:#64748B;font-size:13px">· {e(c['zone'])}</span></b>
+                    st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Table {c['numero_table']} <span style="font-weight:500;color:#64748B;font-size:13px">· {ZONES.get(c['zone'], e(c['zone'])).lower()}</span></b>
                       {chrono(minutes)}</div>
                       <div style="font-size:14px;color:#334155;margin-top:4px">{e(c['detail'])}</div>{note}
                       <div style="display:flex;justify-content:space-between;margin-top:6px"><b style="color:{BLEU}">{prix(c['montant_total_ttc'])}</b><span style="font-size:12px;color:#64748B">{cid}</span></div>""",

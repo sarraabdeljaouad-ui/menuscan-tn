@@ -405,6 +405,12 @@ def etat_tables(etablissement_id):
                 e=etablissement_id, n=n, o=n - timedelta(minutes=30))
 
 
+def derniere_addition(session_id):
+    """Dernière demande d'addition de la visite (même session) : mode annoncé, heure de la demande, heure de prise en charge."""
+    return un("""SELECT mode_souhaite, date_heure_appel, date_heure_prise FROM appels
+                 WHERE session_id = :s AND motif = 'addition' ORDER BY date_heure_appel DESC LIMIT 1""", s=session_id)
+
+
 def appels_en_attente(etablissement_id):
     return lire("""SELECT a.appel_id, a.motif, a.mode_souhaite, a.date_heure_appel, t.table_id, t.numero_table, t.zone FROM appels a
                    JOIN tables_salle t USING (table_id)

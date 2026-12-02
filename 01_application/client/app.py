@@ -45,6 +45,10 @@ T = {
                avis_env="Envoyer mon avis", merci="Merci pour votre avis !",
                addition_q="Demander l'addition. Je paierai :", modes={"especes": "En espèces", "carte_bancaire": "Par carte bancaire",
                "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore",
+               add_demandee="Addition demandée", add_mode={"especes": "en espèces", "carte_bancaire": "par carte bancaire",
+               "ticket_restaurant": "en ticket restaurant"}, add_attente="Demandée à {h} : le serveur a été prévenu.",
+               add_arrive_carte="Le serveur arrive avec le terminal de paiement.", add_arrive="Le serveur arrive avec l'addition.",
+               a_regler="À régler", changer_mode="Changer de mode de paiement",
                titres={"nouvelle": "Commande envoyée", "en_prepa": "En préparation", "prete": "Prête !", "servie": "Bon appétit !",
                        "annulee": "Commande annulée"},
                regle_titre="Merci, c'est réglé !", regle_txt="{montant} réglés, {mode}.", avis_cmd="Votre commande de {h}",
@@ -70,6 +74,10 @@ T = {
                avis_env="إرسال رأيي", merci="شكرًا على رأيك!",
                addition_q="طلب الحساب. سأدفع:", modes={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
                "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد",
+               add_demandee="تم طلب الحساب", add_mode={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
+               "ticket_restaurant": "بتذكرة المطعم"}, add_attente="طُلب الساعة {h}: تم إعلام النادل.",
+               add_arrive_carte="النادل في الطريق مع جهاز الدفع.", add_arrive="النادل في الطريق مع الحساب.",
+               a_regler="المبلغ المطلوب", changer_mode="تغيير طريقة الدفع",
                titres={"nouvelle": "تم إرسال الطلب", "en_prepa": "قيد التحضير", "prete": "جاهز!", "servie": "بالهناء والشفاء!",
                        "annulee": "أُلغي الطلب"},
                regle_titre="شكرًا، تم الدفع!", regle_txt="تم دفع {montant}، {mode}.", avis_cmd="طلبك الساعة {h}",
@@ -197,6 +205,7 @@ def changer_langue():
 
 
 def appeler(motif, mode=None):
+    etat.cloche_n = etat.get("cloche_n", 0) + 1  # nouveau nom interne du menu de la cloche : il se referme après le choix
     if db.appeler(etat.session_id, table_id, etab, motif, mode):
         st.toast(L["appels_ok"][motif])
     else:
@@ -205,11 +214,15 @@ def appeler(motif, mode=None):
 
 def bouton_appel(cle, plein=False, addition=True):
     """Cloche : appel du serveur avec un motif (serveur, addition, eau). addition=False : visite réglée, pas d'addition à demander."""
+    cle = f"{cle}_{etat.get('cloche_n', 0)}"
     with st.popover("" if not plein else L["besoin"], icon=":material/notifications:", width="stretch", key=cle):
         for motif, texte in L["motifs"].items():
             if motif != "addition":
                 st.button(texte, key=f"{cle}_{motif}", on_click=appeler, args=(motif,), width="stretch")
-        if addition and etat.commandes:  # l'addition, avec le mode de paiement annoncé : le serveur apporte le terminal ou la monnaie
+        add = db.derniere_addition(etat.session_id) if addition and etat.commandes else None
+        if add:  # déjà demandée : la carte « Addition » du suivi montre où en est la demande et permet de changer de mode
+            st.button(L["add_demandee"], key=f"{cle}_addition_faite", disabled=True, width="stretch", icon=":material/receipt_long:")
+        elif addition and etat.commandes:  # l'addition, avec le mode de paiement annoncé : le serveur apporte le terminal ou la monnaie
             st.markdown(f"**{L['addition_q']}**")
             for mode, texte in L["modes"].items():
                 st.button(texte, key=f"{cle}_addition_{mode}", on_click=appeler, args=("addition", mode), width="stretch", type="primary")
@@ -326,6 +339,31 @@ if etat.vue == "suivi" and etat.commandes and visite_reglee(visite := db.command
     st.stop()
 
 
+def carte_addition():
+    """Où en est la demande d'addition : demandée, puis le serveur arrive (avec le terminal si carte), puis la page « réglé »."""
+    add = db.derniere_addition(etat.session_id)
+    if not add:
+        return
+    visite = db.commandes_visite(etat.commandes)
+    reste = sum(c["montant_total_ttc"] for c in visite if c["statut_commande"] != "annulee" and not c["date_heure_reglement"])
+    mode = add["mode_souhaite"]
+    if add["date_heure_prise"]:
+        etape, fond, bord = (L["add_arrive_carte"] if mode == "carte_bancaire" else L["add_arrive"]), "#DCFCE7", "#86EFAC"
+    else:
+        etape, fond, bord = L["add_attente"].format(h=f"\u2066{add['date_heure_appel']:%H:%M}\u2069"), "#FEF3C7", "#FCD34D"
+    with st.container(key="carte_addition"):
+        st.markdown(f"""<div style="background:{fond};border:1px solid {bord};border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center">
+          <span style="font-size:24px">🧾</span><div style="flex:1"><div style="font-weight:700;color:#0F172A">{L['add_demandee']}</div>
+          {f'<div style="font-size:14px;font-weight:600;color:#0F172A">{L["add_mode"][mode].capitalize()}</div>' if mode else ''}
+          <div style="font-size:14px;color:#334155">{etape}</div></div>
+          <div style="text-align:end"><div style="font-size:12px;color:#64748B">{L['a_regler']}</div>
+          <div class="titre" style="font-size:19px;color:{MARINE}">{prix(reste)}</div></div></div>""", unsafe_allow_html=True)
+        with st.popover(L["changer_mode"], icon=":material/swap_horiz:", width="stretch", key=f"changer_mode_{etat.get('cloche_n', 0)}"):
+            for m, texte in L["modes"].items():
+                if m != mode:
+                    st.button(texte, key=f"mode_{m}_{etat.get('cloche_n', 0)}", on_click=appeler, args=("addition", m), width="stretch")
+
+
 # ---------- Vue : suivi de la commande ----------
 if etat.vue == "suivi" and etat.commandes:
     @st.fragment(run_every="10s")
@@ -339,6 +377,7 @@ if etat.vue == "suivi" and etat.commandes:
         st.markdown(f"""<div style="text-align:center;padding:12px 0 4px"><div style="width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:{fond};display:flex;align-items:center;justify-content:center">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{trait}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
           <div class="titre" style="font-size:24px">{L['titres'].get(statut, L['envoyee'])}</div><div style="color:{GRIS};font-size:14px">{c['commande_id']}</div></div>""", unsafe_allow_html=True)
+        carte_addition()
         if statut in ("nouvelle", "en_prepa"):
             est = db.estimation(etab, c)
             if est:
