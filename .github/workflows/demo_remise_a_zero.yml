@@ -4,7 +4,7 @@ name: Remise à zéro de la démo
 
 on:
   schedule:
-    - cron: "0 2 * * *"   # 2 h UTC, soit 3 h à Tunis
+    - cron: "17 2 * * *"  # 2 h 17 UTC, soit 3 h 17 à Tunis (minute décalée : GitHub retarde ou saute les tâches lancées à l'heure pile)
   workflow_dispatch:
 
 jobs:
