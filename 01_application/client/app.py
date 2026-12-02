@@ -38,7 +38,9 @@ T = {
                avis_titre="Votre avis", avis_q="Comment s'est passée votre commande ?", avis_com="Un commentaire ? (facultatif)",
                avis_env="Envoyer mon avis", merci="Merci pour votre avis !",
                addition_q="Demander l'addition. Je paierai :", modes={"especes": "En espèces", "carte_bancaire": "Par carte bancaire",
-               "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore"),
+               "ticket_restaurant": "En ticket restaurant"}, sans_pref="Je ne sais pas encore",
+               regle_titre="Merci, c'est réglé !", regle_txt="{montant} réglés, {mode}.", avis_cmd="Votre commande de {h}",
+               encore="Envie d'autre chose ?", encore_txt="Vous êtes toujours à table : commandez à nouveau ou appelez le serveur."),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
                note="ملاحظة للنادل", note_ex="مثال: كابوسان ساخن جدًا، بدون سكر", appeler="نداء النادل",
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
@@ -59,7 +61,9 @@ T = {
                avis_titre="رأيك", avis_q="كيف كان طلبك؟", avis_com="تعليق؟ (اختياري)",
                avis_env="إرسال رأيي", merci="شكرًا على رأيك!",
                addition_q="طلب الحساب. سأدفع:", modes={"especes": "نقدًا", "carte_bancaire": "بالبطاقة البنكية",
-               "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد"),
+               "ticket_restaurant": "بتذكرة المطعم"}, sans_pref="لم أقرر بعد",
+               regle_titre="شكرًا، تم الدفع!", regle_txt="تم دفع {montant}، {mode}.", avis_cmd="طلبك الساعة {h}",
+               encore="هل ترغب في شيء آخر؟", encore_txt="ما زلت على الطاولة: اطلب من جديد أو نادِ النادل."),
 }
 
 # Options sans effet sur le prix, par type de plat (enregistrées en français pour l'équipe, affichées dans la langue du client)
@@ -168,13 +172,13 @@ def appeler(motif, mode=None):
         st.toast(L["appels_ok"][motif] if mode else L["deja"])  # addition redemandée avec un mode : le mode est mis à jour
 
 
-def bouton_appel(cle, plein=False):
-    """Cloche : appel du serveur avec un motif (serveur, addition, eau)."""
+def bouton_appel(cle, plein=False, addition=True):
+    """Cloche : appel du serveur avec un motif (serveur, addition, eau). addition=False : visite réglée, pas d'addition à demander."""
     with st.popover("" if not plein else L["besoin"], icon=":material/notifications:", width="stretch", key=cle):
         for motif, texte in L["motifs"].items():
             if motif != "addition":
                 st.button(texte, key=f"{cle}_{motif}", on_click=appeler, args=(motif,), width="stretch")
-        if etat.commandes:  # l'addition, avec le mode de paiement annoncé : le serveur apporte le terminal ou la monnaie
+        if addition and etat.commandes:  # l'addition, avec le mode de paiement annoncé : le serveur apporte le terminal ou la monnaie
             st.markdown(f"**{L['addition_q']}**")
             for mode, texte in L["modes"].items():
                 st.button(texte, key=f"{cle}_addition_{mode}", on_click=appeler, args=("addition", mode), width="stretch", type="primary")
@@ -211,6 +215,19 @@ def aller(vue):
     sauver()
 
 
+def nouvelle_visite():
+    """Après le règlement : nouvelle visite à la même table (nouvelle session, liste « Mes commandes » vide), même jeton."""
+    etat.session_id = db.ouvrir_session(table_id, etab, appareil(), etat.langue)
+    etat.commande, etat.commandes, etat.panier, etat.options = None, [], {}, {}
+    aller("menu")
+
+
+def visite_reglee(cs):
+    """Vrai quand toutes les commandes de la visite (hors annulées) sont servies et encaissées par l'équipe."""
+    actives = [c for c in cs if c["statut_commande"] != "annulee"]
+    return bool(actives) and all(c["date_heure_reglement"] for c in actives)
+
+
 def commander_autre():
     """Une commande par session (DQ-12) : retour au menu après une commande = nouvelle session, même jeton, même visite."""
     if etat.commande:
@@ -236,10 +253,54 @@ nb = sum(etat.panier.values())
 total = sum(q * noms[a]["prix_ttc"] for a, q in etat.panier.items() if a in noms)
 
 
+# ---------- Vue : visite réglée ----------
+# L'équipe a encaissé toutes les commandes de la visite : merci, avis sur chaque commande, nouvelle commande ou appel.
+# Rien n'est enregistré en plus : l'état vient des commandes en base, une actualisation retombe donc sur cette page.
+if etat.vue == "suivi" and etat.commandes and visite_reglee(visite := db.commandes_visite(etat.commandes)):
+    payees = [c for c in visite if c["statut_commande"] != "annulee"]
+    modes = list(dict.fromkeys(c["mode_reglement"] for c in payees if c["mode_reglement"]))
+    mode_txt = " · ".join(L["modes"].get(m, m).lower() for m in modes)
+    montant = "\u2066" + prix(sum(c["montant_total_ttc"] for c in payees)) + "\u2069"
+    sous_titre = L["regle_txt"].format(montant=montant, mode=mode_txt)
+    st.markdown(f"""<div style="text-align:center;padding:14px 0 6px"><div style="width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:#DCFCE7;display:flex;align-items:center;justify-content:center">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="titre" style="font-size:25px">{L['regle_titre']}</div>
+      <div style="color:{GRIS};font-size:15px">{sous_titre}</div></div>""",
+                unsafe_allow_html=True)
+    st.html("<script>document.title = 'Menu · MenuScan TN';</script>", unsafe_allow_javascript=True, width=1)
+    for c in payees:  # un avis par commande, s'il n'est pas déjà donné
+        cid = c["commande_id"]
+        with st.container(key=f"carte_avis_{cid}"):
+            if db.avis_de(cid) or etat.get(f"avis_ok_{cid}"):
+                st.markdown(f'<div style="text-align:center;font-weight:700;color:#166534">{L["merci"]}</div>', unsafe_allow_html=True)
+                continue
+            detail = " · ".join(f"{l['quantite']} × {e(l['nom_article'])}" for l in db.suivi(cid)["lignes"])
+            titre_avis = L["avis_cmd"].format(h=c["date_heure_commande"].strftime("%H:%M"))
+            st.markdown(f'<div class="titre" style="font-size:17px">{titre_avis}</div>'
+                        f'<div style="color:#64748B;font-size:14px">{detail}</div>'
+                        f'<div style="color:#64748B;font-size:14px;margin-top:4px">{L["avis_q"]}</div>', unsafe_allow_html=True)
+            note = st.feedback("stars", key=f"etoiles_{cid}")
+            com = st.text_input(L["avis_com"], max_chars=300, key=f"com_{cid}", label_visibility="collapsed", placeholder=L["avis_com"])
+            if st.button(L["avis_env"], type="primary", width="stretch", disabled=note is None, key=f"env_{cid}"):
+                db.donner_avis(cid, note + 1, com)
+                etat[f"avis_ok_{cid}"] = True
+                st.rerun()
+    st.markdown(f'<div class="titre" style="font-size:19px;margin-top:14px">{L["encore"]}</div>'
+                f'<div style="color:{GRIS};font-size:14px;margin-bottom:6px">{L["encore_txt"]}</div>', unsafe_allow_html=True)
+    b1, b2 = st.columns(2)
+    with b1:
+        bouton_appel("cloche_regle", plein=True, addition=False)
+    if ouvert:
+        b2.button(L["nouvelle"], type="primary", width="stretch", on_click=nouvelle_visite, icon=":material/add:")
+    st.stop()
+
+
 # ---------- Vue : suivi de la commande ----------
 if etat.vue == "suivi" and etat.commandes:
     @st.fragment(run_every="10s")
     def afficher_suivi():
+        if visite_reglee(db.commandes_visite(etat.commandes)):
+            st.rerun(scope="app")  # l'équipe vient d'encaisser : page « réglé »
         c = db.suivi(etat.commandes[-1])
         st.markdown(f"""<div style="text-align:center;padding:12px 0 4px"><div style="width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:{CLAIR};display:flex;align-items:center;justify-content:center">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{BLEU}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>

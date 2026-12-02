@@ -586,7 +586,7 @@ def sauver_etat_client(jeton, session_id, panier, langue, vue, commande_id, comm
 
 def commandes_visite(commande_ids):
     """Statut et montant des commandes d'un client pendant sa visite, dans l'ordre."""
-    return lire("""SELECT commande_id, statut_commande, montant_total_ttc, date_heure_commande, date_heure_reglement FROM commandes
+    return lire("""SELECT commande_id, statut_commande, montant_total_ttc, date_heure_commande, date_heure_reglement, mode_reglement FROM commandes
                    WHERE commande_id = ANY(:ids) ORDER BY date_heure_commande""", ids=list(commande_ids))
 
 
