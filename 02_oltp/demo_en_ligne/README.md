@@ -1,6 +1,6 @@
 # Démonstration en ligne
 
-L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud, avec une base PostgreSQL hébergée chez Neon. La base contient le **jeu de démonstration** (20 établissements, janvier à juin 2026) et les résultats ML de ces établissements. Elle est **remise à zéro chaque nuit** : les commandes et les changements faits par les visiteurs disparaissent.
+L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud, avec une base PostgreSQL hébergée chez Neon. La base contient le **jeu de démonstration** (20 établissements, janvier à juin 2026) et les résultats ML de ces établissements. Elle est **remise à zéro chaque nuit** : les commandes et les changements faits par les visiteurs disparaissent. À chaque chargement, toutes les dates du jeu sont **décalées d'un nombre entier de semaines** pour que sa dernière journée d'activité (30/06/2026) tombe dans les 7 derniers jours : les pages du gérant (7 jours, 30 jours, meilleures ventes) montrent une activité récente. Le calendrier de référence (jours fériés, Ramadan) n'est pas décalé ; `--sans-decalage` garde les dates d'origine.
 
 | Fichier | Rôle |
 |---|---|

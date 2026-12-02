@@ -2,7 +2,9 @@
 """Charge (ou remet à zéro) la base de la démonstration en ligne à partir du jeu de démonstration.
 
 Étapes :
-  1. convertit les 20 fichiers Parquet de 03_generateur/demo_data en CSV, au format de la couche de référence ;
+  1. convertit les 20 fichiers Parquet de 03_generateur/demo_data en CSV, au format de la couche de référence,
+     en décalant toutes les dates d'un nombre entier de semaines pour que la dernière journée d'activité du jeu
+     (30/06/2026) tombe dans les 7 derniers jours : les tableaux du gérant ne sont jamais vides ;
   2. lance 02_oltp/charger_base_app.py --reinitialiser : schéma, chargement, 11 migrations, contrôles qualité ;
   3. charge les résultats ML des 20 établissements (02_oltp/demo_en_ligne/ml/) et note la copie dans ml_copie.
 
@@ -15,13 +17,17 @@ Usage, depuis la racine du dépôt, environnement Python activé :
 
 Sortie 0 si tout est conforme, 1 sinon.
 """
+import argparse
 import csv
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
+import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
 
@@ -32,17 +38,47 @@ DEMO = RACINE / "03_generateur" / "demo_data"
 sys.path.insert(0, str(OLTP))
 from charger_base_app import ORDRE, connecter  # noqa: E402
 
+DERNIER_JOUR = date(2026, 6, 30)   # dernière journée d'activité du jeu de démonstration (sessions, commandes)
+NON_DECALEES = {"dim_calendrier"}  # calendrier de référence : jours fériés et Ramadan restent à leur vraie date
+
+
+def decalage_jours():
+    """Nombre de jours (multiple de 7, pour garder les jours de la semaine) qui amène le 30/06/2026 au plus près d'hier."""
+    hier = datetime.now(ZoneInfo("Africa/Tunis")).date() - timedelta(days=1)
+    return max(0, (hier - DERNIER_JOUR).days // 7 * 7)
+
+
+def decaler(table, jours):
+    """Ajoute `jours` à toutes les colonnes de type date ou horodatage."""
+    if not jours:
+        return table
+    for i, champ in enumerate(table.schema):
+        t = champ.type
+        if pa.types.is_date32(t):
+            col = pc.cast(pc.add(pc.cast(table.column(i), pa.timestamp("s")), pa.scalar(timedelta(days=jours))), pa.date32())
+        elif pa.types.is_timestamp(t):
+            col = pc.add(table.column(i), pa.scalar(timedelta(days=jours), type=pa.duration(t.unit)))
+        else:
+            continue
+        table = table.set_column(i, champ, col)
+    return table
+
+
 ML = ["ml_score_resiliation", "ml_candidat_commande", "ml_recommandation_plat", "ml_registre_modele"]
 
 
-def convertir(dossier):
-    """Parquet -> CSV (en-tête, valeurs vides pour NULL), dans la disposition de donnees_reference."""
+def convertir(dossier, jours):
+    """Parquet -> CSV (en-tête, valeurs vides pour NULL), dans la disposition de donnees_reference, dates décalées."""
     for t in ORDRE:
         table = pq.read_table(DEMO / f"{t}.parquet")
+        if t not in NON_DECALEES:
+            table = decaler(table, jours)
         sortie = dossier / "evenements" / "evenements_demo.csv" if t == "evenements" else dossier / f"{t}.csv"
         sortie.parent.mkdir(exist_ok=True)
         pacsv.write_csv(table, sortie, pacsv.WriteOptions(quoting_style="needed"))
-    print(f"1. {len(ORDRE)} fichiers Parquet convertis en CSV")
+    fin = DERNIER_JOUR + timedelta(days=jours)
+    print(f"1. {len(ORDRE)} fichiers Parquet convertis en CSV ; dates décalées de {jours} jours "
+          f"(dernière journée d'activité : {fin:%d/%m/%Y})")
 
 
 def charger_ml():
@@ -77,10 +113,13 @@ def charger_ml():
 
 
 def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--sans-decalage", action="store_true", help="garde les dates d'origine (janvier à juin 2026)")
+    a = p.parse_args()
     with tempfile.TemporaryDirectory() as d:
         dossier = Path(d) / "donnees_reference"
         dossier.mkdir()
-        convertir(dossier)
+        convertir(dossier, 0 if a.sans_decalage else decalage_jours())
         print("2. Chargement de la base (charger_base_app.py --reinitialiser)")
         r = subprocess.run([sys.executable, str(OLTP / "charger_base_app.py"), "--reinitialiser", "--sans-rapport",
                             "--donnees", str(dossier)])

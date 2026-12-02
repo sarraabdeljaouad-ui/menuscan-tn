@@ -1,6 +1,6 @@
 # Rapport de validation de l'entrepôt
 
-**Généré le :** 29/11/2026 à 12:10 par `05_dbt/controler_entrepot.py`, après `dbt build`.
+**Généré le :** 02/12/2026 à 00:02 par `05_dbt/controler_entrepot.py`, après `dbt build`.
 
 ## 1. Anomalies retrouvées (jalon J5)
 
