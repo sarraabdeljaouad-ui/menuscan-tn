@@ -72,7 +72,9 @@ def encaisser(table_id):
 
 
 def minutes_depuis(h):
-    return int((db.maintenant() - h).total_seconds() // 60)
+    """Minutes écoulées, jamais négatives : en ligne, l'heure de commande vient du serveur de l'application client,
+    dont l'horloge peut avancer de quelques secondes sur celle de l'application équipe."""
+    return max(0, int((db.maintenant() - h).total_seconds() // 60))
 
 
 def chrono(minutes):
@@ -226,7 +228,7 @@ def tableau():
                 st.caption("Aucune commande.")
             for c in cartes:
                 cid = c["commande_id"]
-                minutes = int((n - c["date_heure_commande"]).total_seconds() // 60)
+                minutes = minutes_depuis(c["date_heure_commande"])  # heure fraîche : n date du chargement de la page, le fragment tourne toutes les 10 s
                 note = (f'<div style="font-size:13px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 8px;margin-top:6px">« {e(c["note"])} »</div>'
                         if c["note"] else "")
                 with st.container(key=f"carte_{cid}"):
