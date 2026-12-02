@@ -11,7 +11,13 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from commun import db, theme  # noqa: E402
-from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_categorie, prix  # noqa: E402
+from commun import theme  # noqa: E402
+from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_categorie  # noqa: E402
+
+
+def prix(x):
+    """Prix isolé du sens de lecture : en arabe (de droite à gauche), « 2,000 DT » ne devient pas « DT 2,000 »."""
+    return "\u2066" + theme.prix(x) + "\u2069"
 
 st.set_page_config(page_title="Menu · MenuScan TN", page_icon=":material/restaurant_menu:", layout="centered", initial_sidebar_state="collapsed")
 theme.appliquer()
@@ -80,6 +86,12 @@ OPTIONS = {
     "Tacos": ["Sans oignon", "Sans piment"], "Grillades": ["Sans piment", "Bien cuit"], "Plats": ["Sans piment"],
     "Pizzas": ["Sans piment"], "Pâtes": ["Sans piment"], "Entrées": ["Sans oignon", "Sans piment"],
 }
+# Noms des catégories en arabe (les 20 du jeu de données) ; les noms des plats restent en français pour l'instant.
+CATEGORIES_AR = {"Accompagnements": "أطباق جانبية", "Boissons chaudes": "مشروبات ساخنة", "Boissons fraîches": "مشروبات باردة",
+                 "Burgers": "برغر", "Chicha": "شيشة", "Crêpes et gaufres": "كريب ووافل", "Desserts": "حلويات", "Entrées": "مقبلات",
+                 "Glaces": "مثلجات", "Grillades": "مشويات", "Jus frais": "عصائر طازجة", "Petit-déjeuner": "فطور الصباح",
+                 "Pizzas": "بيتزا", "Plats": "أطباق رئيسية", "Pâtes": "معكرونة", "Pâtisseries": "مرطبات", "Sandwichs": "سندويتشات",
+                 "Tacos": "تاكوس", "Thés et infusions": "شاي وأعشاب", "Viennoiseries": "معجنات"}
 OPTIONS_AR = {"Sans sucre": "بدون سكر", "Peu sucré": "سكر قليل", "Bien chaud": "ساخن جدًا", "Lait à part": "الحليب على حدة",
               "Menthe en plus": "نعناع إضافي", "Sans glaçons": "بدون ثلج", "Sans chantilly": "بدون كريمة",
               "Sans oignon": "بدون بصل", "Sans piment": "بدون فلفل حار", "Bien cuit": "مطهو جيدًا"}
@@ -155,6 +167,21 @@ if etat.get("jeton") is None or etat.get("jeton") != jeton or etat.get("table") 
     if jeton != ec["jeton"]:
         st.query_params["s"] = ec["jeton"]
 L = T[etat.get("langue", "fr")]
+ARABE = etat.get("langue", "fr") == "ar"
+if ARABE:  # lecture de droite à gauche : la page, la fiche d'un article et le menu de la cloche
+    st.markdown('<style>.block-container, [role="dialog"], [data-testid="stPopoverBody"] { direction: rtl; }'
+                '.block-container input, .block-container textarea, .block-container [data-testid="stMarkdownContainer"] { text-align: right; }</style>', unsafe_allow_html=True)
+
+
+ZONES_LIB = {"fr": {"terrasse": "terrasse", "salle": "salle", "etage": "étage"}, "ar": {"terrasse": "التراس", "salle": "القاعة", "etage": "الطابق"}}
+
+
+def zone_lib(zone):
+    return ZONES_LIB["ar" if ARABE else "fr"].get(zone, zone)
+
+
+def categorie(nom):
+    return CATEGORIES_AR.get(nom, nom) if ARABE else nom
 peut_commander = bool(info["inclut_commande"])
 ouvert = peut_commander and bool(info["commandes_ouvertes"])
 
@@ -246,7 +273,7 @@ with st.container(key="entete"):
     c1.markdown(f"""<div style="display:flex;align-items:center;gap:12px">
       <span class="titre" style="width:46px;height:46px;flex:none;border-radius:12px;background:#fff;color:{MARINE} !important;display:flex;align-items:center;justify-content:center;font-size:17px">{e(initiales)}</span>
       <div><div class="titre" style="font-size:21px;color:#fff">{e(info['nom_etablissement'])}</div>
-      <div style="font-size:13px;color:#C7D7F5">{e(info['nom_ville'])} · table {info['numero_table']} · {e(info['zone'])}</div></div></div>""",
+      <div style="font-size:13px;color:#C7D7F5">{e(info['nom_ville'])} · {'طاولة' if ARABE else 'table'} {info['numero_table']} · {e(zone_lib(info['zone']))}</div></div></div>""",
                 unsafe_allow_html=True)
     c2.button("FR · ع" if etat.get("langue", "fr") == "fr" else "ع · FR", key="langue_btn", on_click=changer_langue,
               help="Français / العربية", width="stretch")
@@ -264,7 +291,7 @@ if etat.vue == "suivi" and etat.commandes and visite_reglee(visite := db.command
     payees = [c for c in visite if c["statut_commande"] != "annulee"]
     modes = list(dict.fromkeys(c["mode_reglement"] for c in payees if c["mode_reglement"]))
     mode_txt = " · ".join(L["modes"].get(m, m).lower() for m in modes)
-    montant = "\u2066" + prix(sum(c["montant_total_ttc"] for c in payees)) + "\u2069"
+    montant = prix(sum(c["montant_total_ttc"] for c in payees))
     sous_titre = L["regle_txt"].format(montant=montant, mode=mode_txt)
     st.markdown(f"""<div style="text-align:center;padding:14px 0 6px"><div style="width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:#DCFCE7;display:flex;align-items:center;justify-content:center">
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -467,8 +494,9 @@ rangs = {c: i for i, c in enumerate(categories)}
 if recherche:
     liste, titre = [a for a in articles if recherche in a["nom_article"].lower() or recherche in (a["description"] or "").lower()], f"« {recherche} »"
 else:
-    cat = st.pills("Catégories", categories, default=categories[0], key="categorie", label_visibility="collapsed") or categories[0]
-    liste, titre = [a for a in articles if a["nom_categorie"] == cat], cat
+    cat = st.pills("Catégories", categories, default=categories[0], key="categorie", label_visibility="collapsed",
+                   format_func=categorie) or categories[0]
+    liste, titre = [a for a in articles if a["nom_categorie"] == cat], categorie(cat)
 st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0"><span class="titre" style="font-size:20px">{e(titre)}</span>'
             f'<span style="font-size:13px;color:#64748B">{len(liste)} {L["articles"]}</span></div>', unsafe_allow_html=True)
 
@@ -516,7 +544,7 @@ def fiche(a):
     def contenu():
         aid = a["article_id"]
         st.markdown(f"""<div style="display:flex;gap:14px;align-items:center">{icone_categorie(a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
-          <div><div style="color:#64748B;font-size:13px">{e(a['nom_categorie'])}</div>
+          <div><div style="color:#64748B;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
           <div class="titre" style="font-size:24px;color:{MARINE}">{prix(a['prix_ttc'])}</div></div></div>
           <div style="font-size:15px;color:#334155;margin:10px 0 4px">{e(a['description'] or '')}</div>""", unsafe_allow_html=True)
         if not ouvert:
