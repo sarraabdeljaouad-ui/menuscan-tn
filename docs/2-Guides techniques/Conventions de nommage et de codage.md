@@ -50,7 +50,7 @@ Formats : dates `AAAA-MM-JJ`, horodatages `AAAA-MM-JJ HH:MM:SS` en heure de Tuni
 
 - Un modèle `stg_` lit une seule source et ne fait que renommer, typer, normaliser et dédoublonner.
 - Chaque modèle a une description et des tests dans un fichier `.yml` du même dossier.
-- Un test spécifique porte le code de sa règle : `tests/dq_03_montant_commande.sql`.
+- Un test spécifique porte le code de sa règle : `tests/dq/dq03_total_commande.sql`.
 
 ## 5. Python
 

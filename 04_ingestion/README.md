@@ -87,7 +87,7 @@ Le script fait deux contrôles et écrit le rapport `04_ingestion/rapport_ingest
 
 Durée mesurée : 6 secondes sur l'environnement de test.
 
-**Écart connu :** 11 commandes du 27 au 31/12/2026 et leurs 19 lignes sont dans la référence mais dans aucun fichier brut. Ce sont des commandes en retard qui seraient arrivées dans l'extraction de janvier 2027, qui n'existe pas. Ce n'est pas une perte au chargement (décision D-32, note `09_recette/4-Note de validation de l'ingestion.docx`).
+**Écart connu :** 11 commandes du 27 au 31/12/2026 et leurs 19 lignes sont dans la référence mais dans aucun fichier brut. Ce sont des commandes en retard qui seraient arrivées dans l'extraction de janvier 2027, qui n'existe pas. Ce n'est pas une perte au chargement (décision D-32, note `09_recette/4-Ingestion/Note de validation de l'ingestion.docx`).
 
 ## Vérifications faites (25/11/2026)
 
