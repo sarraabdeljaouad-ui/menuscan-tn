@@ -1,6 +1,6 @@
 # Présentation du projet MenuScan TN
 
-**Référence :** MS-DATA-PRS-001 · **Version :** 1.0 · **Date :** 24/11/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-PRS-001 · **Version :** 1.1 · **Date :** 05/12/2026 · **Auteure :** Sarra Abdeljaouad
 
 Ce document explique le projet simplement : l'entreprise simulée, les données, l'architecture, les dix phases et les outils.
 
@@ -86,20 +86,22 @@ Deux bases séparées : `menuscan_app` est la base de l'application, où s'écri
 
 ## 6. Les phases
 
-Le planning compte 20 semaines. La semaine S1 commence le 23/11/2026 ; la phase 1 démarre le 04/01/2027.
+Le planning prévoyait 20 semaines : la semaine S1 commençait le 23/11/2026 et la phase 1 le 04/01/2027. Ses dates sont restées des échéances maximales. Toutes les phases ont été réalisées en avance, et le projet a été clos le 29/11/2026 au COPIL n° 3.
 
-| Phase | Semaines | Charge | Statut |
+| Phase | Semaines prévues | Charge | Statut |
 |---|---|---|---|
 | 0. Cadrage | S1 à S4 | 10 jours | Terminée, validée sans réserve le 24/11/2026 |
-| 1. Environnement et application | S7 à S8 | 10 jours | À venir |
-| 2. Données (finalisation) | S9 | 5 jours | À venir |
-| 3. Ingestion | S10 | 5 jours | À venir |
-| 4. Entrepôt dbt | S11 à S13 | 15 jours | À venir |
-| 5. Orchestration | S14 | 5 jours | À venir |
-| 6. Tableaux de bord | S15 à S16 | 10 jours | À venir |
-| 7. Analyse et ML | S17 à S18 | 10 jours | À venir |
-| 8. Retour dans l'application | S19 | 5 jours | À venir |
-| 9. Recette et mise en valeur | S20 | 5 jours | À venir |
+| 1. Environnement et application | S7 à S8 | 10 jours | Terminée, validée le 24/11/2026 (extensions le 25/11/2026) |
+| 2. Données (finalisation) | S9 | 5 jours | Terminée le 25/11/2026 |
+| 3. Ingestion | S10 | 5 jours | Terminée, validée le 25/11/2026 |
+| 4. Entrepôt dbt | S11 à S13 | 15 jours | Terminée, validée le 25/11/2026 |
+| 5. Orchestration | S14 | 5 jours | Terminée, validée le 26/11/2026 |
+| 6. Tableaux de bord | S15 à S16 | 10 jours | Terminée, validée le 27/11/2026 |
+| 7. Analyse et ML | S17 à S18 | 10 jours | Terminée, jalon J8 validé avec réserve le 28/11/2026 |
+| 8. Retour dans l'application | S19 | 5 jours | Terminée, validée le 28/11/2026 |
+| 9. Recette et mise en valeur | S20 | 5 jours | Terminée, projet clos le 29/11/2026 |
+
+Après la clôture, une **version 2** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026).
 
 ### Phase 0 : Cadrage
 
@@ -148,7 +150,7 @@ Cette phase montre d'où viennent les données.
 2. **intermediate (`int_`)** : logique métier (reconstitution des sessions à partir des événements, périodes d'abonnement, rapprochement des paiements et des factures).
 3. **marts (`fait_`, `dim_`)** : modèle en étoile pour Power BI. Les faits contiennent les mesures (commandes, sessions, factures, dépenses) ; les dimensions les décrivent (établissement, date, article, canal, formule).
 
-S'y ajoutent des **tests dbt** (règles qualité automatiques), des **snapshots** pour l'historique des abonnements et des prix (SCD de type 2) et la **documentation dbt** avec le graphe de lignage. Le résultat est comparé à la couche de référence.
+S'y ajoutent des **tests dbt** (règles qualité automatiques), un **snapshot** (`snp_etablissements`) qui historise les changements des établissements (SCD de type 2) et la **documentation dbt** avec le graphe de lignage. L'historique des abonnements et des prix est déjà porté par les sources (tables `abonnements` et `articles_prix_historique`). Le résultat est comparé à la couche de référence.
 
 ### Phase 5 : Orchestration
 
@@ -194,7 +196,7 @@ La donnée produite par l'application revient l'améliorer.
 
 ## 7. Les outils
 
-Tous les outils sont gratuits ; tout tourne en local.
+Tous les outils sont gratuits. Tout tourne en local, sauf la démonstration en ligne de la version 2 (Streamlit Community Cloud et base Neon).
 
 | Outil | Rôle | Détail |
 |---|---|---|

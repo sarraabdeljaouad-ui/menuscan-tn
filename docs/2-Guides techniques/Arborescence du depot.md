@@ -1,8 +1,8 @@
 # Arborescence du dépôt
 
-**Référence :** MS-DATA-ARB-001 · **Version :** 1.5 · **Date :** 26/11/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-ARB-001 · **Version :** 1.6 · **Date :** 05/12/2026 · **Auteure :** Sarra Abdeljaouad
 
-Le dépôt `menuscan-tn` suit les phases du projet : un dossier numéroté par phase, dans l'ordre de réalisation. Les dossiers des phases à venir sont créés au démarrage de chaque phase.
+Le dépôt `menuscan-tn` suit les phases du projet : un dossier numéroté par phase, dans l'ordre de réalisation. Toutes les phases sont terminées (clôture le 29/11/2026) ; la version 2 ajoute la démonstration en ligne.
 
 ## Vue d'ensemble
 
@@ -14,6 +14,7 @@ menuscan-tn/
 ├── requirements.txt              ← bibliothèques Python
 ├── docker-compose.yml            ← PostgreSQL, puis Airflow (phase 5)
 ├── .env.example                  ← modèle des variables d'environnement (sans mot de passe réel)
+├── .github/workflows/            ← remise à zéro nocturne de la démonstration en ligne (version 2)
 ├── outils/verifier_poste.py      ← vérification du poste de travail (réserve RV-02)
 │
 ├── 00_cadrage/                   ← phase 0
@@ -21,6 +22,7 @@ menuscan-tn/
 │   ├── 2-Organisation et pilotage/         (plan de management, registre, classeur, demandes de changement)
 │   ├── 3-Analyse des données sources/      (notebook, cartographie, audit, plan d'intégration)
 │   ├── 4-Gouvernance des données/          (référentiel, qualité, modélisation, modèles)
+│   ├── 5-Conception technique/             (architecture, entrepôt, ingestion, mapping, maquettes, data science)
 │   └── 6-Validation de la phase 0/         (recette, rapport, PV)
 │
 ├── 01_application/               ← phase 1 : deux applications Streamlit
@@ -33,14 +35,16 @@ menuscan-tn/
 ├── 02_oltp/                      ← phase 1 : base applicative
 │   ├── schema_postgres.sql
 │   ├── charger_base_app.py
-│   ├── migrations/               (évolutions du modèle : 001 parcours de commande, 002 comptes de l'équipe, 003 état conservé après actualisation, 004 service en salle, 005 gestion du menu, 006 gestion des tables, 007 fiche article, 008 avis, 009 coût de revient)
+│   ├── migrations/               (évolutions du modèle : 001 parcours de commande, 002 comptes de l'équipe, 003 état conservé après actualisation, 004 service en salle, 005 gestion du menu, 006 gestion des tables, 007 fiche article, 008 avis, 009 coût de revient, 010 résultats ML, 011 registre des modèles, 012 mode de paiement annoncé)
 │   ├── controles_qualite.sql
+│   ├── copier_resultats_ml.py    (copie des résultats ML dans l'application, phase 8)
+│   ├── demo_en_ligne/            (chargement de la base de démonstration en ligne, version 2)
 │   └── diagramme_er.png
 │
 ├── 03_generateur/                ← phase 2 : jeu de démonstration ; phase 9 : code du générateur (décision D-30)
 │   ├── README.md, creer_demo.py  (extraction de la démonstration, phase 2)
 │   ├── demo_data/                (jeu de démonstration en Parquet et manifeste, phase 2)
-│   └── gen_part1.py … gen_part5_export.py, generer_menuscan.py, meta.py   (publiés en phase 9)
+│   └── generateur/               (gen_part1.py … gen_part5_export.py, generer_menuscan.py, meta.py ; publiés en phase 9)
 │
 ├── 04_ingestion/                 ← phase 3 : chargement de la couche brute
 │   ├── chargeurs/                (CSV, CSV français, JSON compressé, JSON d'API)
@@ -56,7 +60,7 @@ menuscan-tn/
 │   │   ├── staging/              (stg_*, et preparation/ : prep_*)
 │   │   ├── qualite/              (quarantaine, corrections, bilan_qualite)
 │   │   ├── intermediate/         (int_* : sessions, commandes, MRR...)
-│   │   └── marts/                (8 faits fait_*, 9 dimensions dim_*)
+│   │   └── marts/                (9 faits fait_*, 10 dimensions dim_*)
 │   ├── seeds/                    (table de correspondance des libellés)
 │   ├── snapshots/                (snp_etablissements, SCD2)
 │   ├── tests/                    (tests propres au projet)
@@ -98,7 +102,8 @@ menuscan-tn/
 │   ├── 7-Tableaux de bord/       (note, cahier, dictionnaire, documentation, guide, captures)
 │   ├── 8-Analyse et ML/
 │   ├── 9-Retour dans l'application/  (note, cahier, conception des écrans ML)
-│   └── 10-Cloture/               (note de validation finale et PV de clôture)
+│   ├── 10-Cloture/               (note de validation finale et PV de clôture)
+│   └── 11-Version 2/             (note de validation, cahier de recette et preuves de la version 2)
 │
 └── docs/                         ← documents transverses et site GitHub Pages (phase 9)
     ├── index.html                (page d'accueil du site de démonstration)
@@ -108,7 +113,7 @@ menuscan-tn/
     ├── 1-Presentation du projet/
     │   ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
     │   ├── MenuScan_Resume.pdf       (résumé des 10 phases, une page)
-    │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 17 pages, D-48)
+    │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 18 pages, D-48)
     │   └── Presentation du projet.md
     ├── 2-Guides techniques/
     │   ├── Installation du poste de travail.md
@@ -168,4 +173,4 @@ Thumbs.db
 
 ## Correspondance avec la documentation de la phase 0
 
-Le dossier `00_cadrage/` reprend l'arborescence de la phase 0. Le dossier 5 (Environnement et dépôt) n'y est pas recopié : ses fichiers sont placés à la racine (`README.md`) et dans `docs/`.
+Le dossier `00_cadrage/` reprend l'arborescence de la phase 0. Le dossier Environnement et dépôt de la phase 0 n'y est pas recopié : ses fichiers sont placés à la racine (`README.md`) et dans `docs/`.
