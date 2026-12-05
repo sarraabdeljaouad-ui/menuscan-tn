@@ -63,7 +63,10 @@ note("Bibliothèques Python", not manquantes, "toutes présentes" if not manquan
 # 3. Outils en ligne de commande
 for nom, args in [("Git", ["git", "--version"]), ("dbt", ["dbt", "--version"]), ("Docker", ["docker", "--version"])]:
     code, out = cmd(args)
-    note(nom, code == 0, out.splitlines()[0] if out else "")
+    lignes = [l.strip() for l in out.splitlines() if l.strip()] if out else []
+    # dbt --version affiche « Core: » puis « - installed: 1.12.7 » : on garde la ligne qui porte la version
+    detail = next((l.lstrip("- ") for l in lignes if l.lstrip("- ").startswith("installed")), lignes[0] if lignes else "")
+    note(nom, code == 0, detail)
 
 # 4. Fichier .env
 env = lire_env()
