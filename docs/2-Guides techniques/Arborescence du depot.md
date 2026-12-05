@@ -130,8 +130,10 @@ menuscan-tn/
 | Jeu de données complet (284 Mo) | Taille du dépôt | ZIP dans la page Releases (décision D-15) |
 | Dossier `solutions/` du jeu de données | Garder la démarche de nettoyage crédible (décision D-16, comme pour TuniShop) | Conservé en local |
 | Fichier `.env` | Contient les mots de passe locaux | Créé à partir de `.env.example` |
+| Fichiers `.streamlit/secrets.toml` | Contiennent l'adresse et le mot de passe de la base (poste ou Neon) | Créés à la main sur le poste ; en ligne, saisis dans les réglages de Streamlit Cloud |
+| Sortie du générateur (`03_generateur/sortie/`) | Le jeu régénéré contient la vérité terrain, comme `solutions/` | Régénérée par `generateur/generer_menuscan.py` |
 | Environnement Python `.venv/` | Recréé par `pip install -r requirements.txt` | – |
-| Sorties de dbt (`target/`, `logs/`) et d'Airflow | Régénérées à chaque exécution | – |
+| Sorties de dbt (`target/`, `target_demo/`, `logs/`) et d'Airflow | Régénérées à chaque exécution | – |
 | Fichiers temporaires de Power BI | Régénérés par Power BI Desktop | – |
 
 ## Contenu du fichier .gitignore
@@ -145,6 +147,7 @@ __pycache__/
 
 # Secrets
 .env
+**/.streamlit/secrets.toml
 
 # Données lourdes ou sensibles
 menuscan_dataset/
@@ -153,6 +156,7 @@ solutions/
 
 # dbt
 05_dbt/target/
+05_dbt/target_demo/
 05_dbt/logs/
 05_dbt/dbt_packages/
 
@@ -169,6 +173,21 @@ mlruns/
 # Système
 .DS_Store
 Thumbs.db
+
+# QR codes générés
+01_application/qr/sortie/
+**/.pbi/
+07_powerbi/**/diagramLayout.json
+07_powerbi/**/definition/cultures/
+
+# Sortie du générateur (phase 9) : jeu régénéré, dont la vérité terrain
+03_generateur/sortie/
+
+# Réglages locaux de VS Code
+.vscode/
+
+# Fichiers temporaires d'Office
+~$*
 ```
 
 ## Correspondance avec la documentation de la phase 0
