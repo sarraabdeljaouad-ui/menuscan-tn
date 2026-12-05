@@ -7,7 +7,7 @@ L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud,
 | `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, 12 migrations, 23 contrôles), puis charge les résultats ML |
 | `extraire_ml_demo.py` | Extrait du schéma `ml` de l'entrepôt local les résultats des 20 établissements de la démo (à relancer seulement si les modèles changent) |
 | `ml/` | Résultats ML de la démo : scores, candidats, recommandations, registre des modèles |
-| `../../.github/workflows/demo_remise_a_zero.yml` | Remise à zéro chaque nuit vers 3 h (heure de Tunis), et à la demande depuis l'onglet Actions |
+| `../../.github/workflows/demo_remise_a_zero.yml` | Remise à zéro programmée deux fois par nuit, vers 3 h 17 et 5 h 47 (heure de Tunis), et à la demande depuis l'onglet Actions |
 
 Ce qui change dans l'application quand le secret `DEMO_EN_LIGNE` vaut `"1"` : l'application client propose de choisir un établissement (pas de QR code à scanner) et la page de connexion de l'équipe affiche les comptes de démonstration. Sur le poste de travail, sans ce secret, rien ne change.
 
@@ -75,4 +75,6 @@ Mot de passe commun : `Demo2026!`. Gérant formule Commande : `gerant.etb0005` ;
 - Les scores et recommandations viennent des modèles entraînés sur le jeu complet ; la démo n'en montre que les 13 établissements actifs (2 en alerte).
 - Neon et Streamlit Cloud mettent en veille ce qui ne sert pas : la première ouverture peut prendre quelques secondes, voire une minute pour réveiller une application.
 - Les comptes et leur mot de passe sont publics : la remise à zéro nocturne efface tout changement.
+- GitHub ne garantit pas l'heure des tâches programmées : en décembre 2026, une nuit a été sautée et les autres exécutions sont parties avec un retard de moins d'une heure à plus de 16 heures. D'où les deux horaires : une remise à zéro faite deux fois ne pose aucun problème. Au besoin, « Run workflow » dans l'onglet Actions la lance tout de suite.
+- GitHub désactive les tâches programmées d'un dépôt public après 60 jours sans commit (il prévient par e-mail). Pour les relancer : onglet Actions, « Remise à zéro de la démo », « Enable workflow ».
 - Streamlit Community Cloud ne transmet pas les cookies à l'application : en démonstration, la connexion de l'équipe est gardée dans l'adresse de la page (`?s=…`), qui ne doit donc pas être partagée. Sur le poste de travail, c'est le cookie qui sert, comme avant.
