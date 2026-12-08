@@ -340,9 +340,13 @@ def commandes_actives(etablissement_id):
 
 def debut_periode():
     """Début de la période des indicateurs du gérant : le 1er du mois, ou les 30 derniers jours tant que le mois a moins
-    de 7 jours (sinon, le 2 du mois, « depuis le 1er » ne repose que sur une journée). Renvoie (début, glissante)."""
+    de 7 jours (sinon, le 2 du mois, « depuis le 1er » ne repose que sur une journée). Renvoie (début, glissante).
+    En démonstration en ligne, toujours les 30 derniers jours : la dernière journée du jeu tombe entre 1 et 7 jours
+    avant aujourd'hui, et un établissement peu actif n'a parfois aucune commande depuis le 1er du mois."""
     j0 = datetime.combine(maintenant().date(), datetime.min.time())
-    return (j0 - timedelta(days=30), True) if j0.day < 7 else (j0.replace(day=1), False)
+    if demo_en_ligne() or j0.day < 7:
+        return j0 - timedelta(days=30), True
+    return j0.replace(day=1), False
 
 
 def indicateurs(etablissement_id):
