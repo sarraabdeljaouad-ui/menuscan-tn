@@ -44,7 +44,7 @@ with DAG(
         bash_command=f'test -d "{RACINE}/menuscan_dataset/donnees_brutes" '
                      f'&& echo "Dossier donnees_brutes présent" '
                      f'|| (echo "Dossier menuscan_dataset/donnees_brutes introuvable" && exit 1)',
-        retries=0,
+        retries=2,  # au réveil du poste, Airflow peut lancer la tâche avant d'être prêt (« state mismatch », 10/12/2026)
         doc_md="Vérifie que les fichiers bruts sont là avant de lancer la chaîne.",
     )
     ingerer = BashOperator(
