@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Espace MenuScan (rôle menuscan, migration 010) : établissements à risque de résiliation (K19, EF-10, EF-14)
 et candidats à la formule Commande (EF-13). Depuis les évolutions 2.2 : une ligne ouvre la Vue 360 établissement,
-et la colonne « Dernier contact » vient du journal des contacts (migration 013). Résultats de la phase 7, copiés depuis l'entrepôt par 02_oltp/copier_resultats_ml.py."""
+la colonne « Dernier contact » vient du journal des contacts (migration 013), la liste se trie par perte attendue
+et signale les bonds de score d'un mois à l'autre (migration 015, amélioration A2). Résultats de la phase 7, copiés depuis l'entrepôt par 02_oltp/copier_resultats_ml.py."""
 import pandas as pd
 import streamlit as st
 
@@ -39,36 +40,55 @@ st.caption(f"Scores calculés sur les données jusqu'à fin {mois:%m/%Y} · mod�
 onglets = st.tabs(["À risque de résiliation", "Candidats à la formule Commande"])
 with onglets[0]:
     df = pd.DataFrame(scores)
-    c1, c2, c3 = st.columns([1.2, 1.2, 1], vertical_alignment="bottom")
+    # Évolution du score d'un mois à l'autre (évolutions 2.2, amélioration A2, migration 015)
+    evol = [db.evolution_score(r.probabilite, r.probabilite_precedente, r.alerte, r.alerte_precedente) for r in df.itertuples()]
+    df["evolution"], df["bond"] = [e[0] for e in evol], [e[1] for e in evol]
+    c1, c2, c3, c4 = st.columns([1.1, 1.1, 1.1, 0.9], vertical_alignment="bottom")
     villes = c1.multiselect("Ville", sorted(df.nom_ville.unique()), placeholder="Toutes")
     formules = c2.multiselect("Formule", sorted(df.nom_formule.dropna().unique()), placeholder="Toutes")
-    seulement = c3.toggle("Alertes seulement", value=True)
+    tri = c3.selectbox("Trier par", ["Perte attendue", "Risque", "Bonds d'abord"],
+                       help="Perte attendue = probabilité × MRR : l'ordre d'appel de la procédure de contact (MS-DATA-PRC-001).")
+    seulement = c4.toggle("Alertes seulement", value=True)
     if villes:
         df = df[df.nom_ville.isin(villes)]
     if formules:
         df = df[df.nom_formule.isin(formules)]
     alertes = df[df.alerte]
     mrr = float(alertes.mrr_ht.fillna(0).sum())
+    n_bonds = int(df.bond.sum())
     kpis([("Établissements en alerte", f"{len(alertes)} / {len(df)}", "10 % les plus à risque de tout le parc", None),
           ("MRR menacé", f"{mrr:,.0f} DT HT".replace(",", " "), "revenu mensuel des établissements en alerte", None),
-          ("Résiliations attendues", fr(1)(df.probabilite.astype(float).sum()), "somme des probabilités, le mois suivant", None)])
-    vue = (alertes if seulement else df).reset_index(drop=True)
+          ("Résiliations attendues", fr(1)(df.probabilite.astype(float).sum()), "somme des probabilités, le mois suivant", None),
+          ("Nouvelles alertes ou bonds", str(n_bonds), "par rapport au mois précédent (tout le parc filtré)", "#B91C1C" if n_bonds else None)])
+    vue = alertes if seulement else df
+    cle = {"Perte attendue": ["perte_attendue"], "Risque": ["probabilite"], "Bonds d'abord": ["bond", "perte_attendue"]}[tri]
+    vue = vue.assign(perte_attendue=vue.perte_attendue.astype(float)).sort_values(cle, ascending=False).reset_index(drop=True)
     facteurs = vue[["facteur_1", "facteur_2", "facteur_3"]].apply(lambda r: " · ".join(x for x in r if isinstance(x, str)), axis=1)
     contacts = db.derniers_contacts()  # journal des contacts (évolutions 2.2, migration 013)
+
+    def contact(eid):
+        c = contacts.get(eid)
+        return "–" if not c else f"{c[0]:%d/%m/%Y} · {'joint' if c[1] else 'non joint'}"
+
     tableau = pd.DataFrame({
         "Établissement": vue.nom_etablissement + " · " + vue.nom_ville, "Code": vue.etablissement_id,
-        "Formule": vue.nom_formule, "Risque": vue.probabilite.astype(float), "MRR (DT HT)": vue.mrr_ht.astype(float),
-        "Dernier contact": vue.etablissement_id.map(contacts), "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
+        "Formule": vue.nom_formule, "Risque": vue.probabilite.astype(float), "Évolution": vue.evolution,
+        "MRR (DT HT)": vue.mrr_ht.astype(float), "Perte attendue (DT HT)": vue.perte_attendue,
+        "Dernier contact": vue.etablissement_id.map(contact), "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
     petite = st.column_config.Column(width=80)
-    st.caption("Cliquez sur une ligne pour ouvrir la Vue 360 de l'établissement et noter un contact.")
-    sel = st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0),
-                                             "Dernier contact": lambda x: "–" if x is None or pd.isna(x) else f"{x:%d/%m/%Y}"},
-                                            na_rep="–"), hide_index=True, width="stretch",
+    st.caption("Cliquez sur une ligne pour ouvrir la Vue 360 de l'établissement et noter un contact. "
+               "Évolution : écart avec le score du mois précédent ; « nouvelle alerte » ou « bond » (risque au moins doublé "
+               "et au moins 5 points de plus) signale un établissement à appeler en priorité.")
+    sel = st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0), "Perte attendue (DT HT)": fr(1)}, na_rep="–")
+                       .apply(lambda col: ["color:#B91C1C;font-weight:600" if b else "" for b in vue.bond], subset=["Évolution"]),
+                       hide_index=True, width="stretch",
                        placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560), on_select="rerun",
                        selection_mode="single-row", key="tableau_risques",
                        column_config={"Code": petite, "Formule": petite, "Risque": petite, "MRR (DT HT)": petite, "Gérant": petite,
-                                      "Dernier contact": st.column_config.Column(width=110),
-                                      "Ce qui augmente le risque": st.column_config.Column(width=300)})
+                                      "Perte attendue (DT HT)": st.column_config.Column(width=150),
+                                      "Évolution": st.column_config.Column(width=170),
+                                      "Dernier contact": st.column_config.Column(width=150),
+                                      "Ce qui augmente le risque": st.column_config.Column(width=280)})
     if sel.selection.rows:
         st.session_state.vue360_ouvrir = vue.etablissement_id.iloc[sel.selection.rows[0]]
         st.session_state.pop("tableau_risques", None)  # au retour, aucune ligne n'est déjà cochée
@@ -81,6 +101,9 @@ with onglets[0]:
             "résilient chaque mois.\n"
             "- **Alerte** : les 10 % les plus à risque. Sur 2026, une alerte sur sept a été suivie d'une résiliation, "
             "et les alertes ont repéré près de la moitié des résiliations.\n"
+            "- **Perte attendue** : probabilité × MRR, l'ordre d'appel de la procédure de contact.\n"
+            "- **Évolution** : écart avec le score du mois précédent (même modèle). Une nouvelle alerte ou un bond "
+            "(risque au moins doublé et au moins 5 points de plus) passe en tête avec « Bonds d'abord ».\n"
             "- **Facteurs** : ce qui éloigne le plus l'établissement du risque moyen (usage du menu, retards de paiement, "
             "échéance de l'engagement annuel…). C'est une piste pour l'appel, pas un diagnostic.\n"
             "- Données simulées : le modèle retrouve les règles du générateur de données.")

@@ -14,7 +14,7 @@ from sqlalchemy import text
 from . import chargement, config
 
 SCRIPT_DDL = config.RACINE / "00_commun" / "sql" / "01_schema_ml.sql"
-ORDRE = ["score_resiliation", "candidat_commande", "regle_association", "recommandation_plat",
+ORDRE = ["score_resiliation", "score_historique", "candidat_commande", "regle_association", "recommandation_plat",
          "elasticite_categorie", "registre_modele"]
 
 

@@ -69,3 +69,24 @@ def test_export_json_identique_a_scikit_learn(tmp_path):
     assert np.allclose(modeles.contributions_json(relu, df).values,
                        modeles.contributions_logistique(m, df, df).values)
     assert params["version"] == "test"
+
+
+def test_historique_score_chaque_mois_separement(monkeypatch):
+    """Évolutions 2.2 (A2) : chaque mois a ses propres rangs et ses 10 % d'alertes ; un mois absent est ignoré."""
+    def faux_scorer(params, a_scorer, part_alerte=0.10):
+        s = a_scorer[["etablissement_id", "mois"]].copy()
+        s["probabilite"] = a_scorer["p"].values
+        s["rang"] = s["probabilite"].rank(ascending=False, method="first").astype(int)
+        s["alerte"] = s["rang"] <= int(np.ceil(part_alerte * len(s)))
+        return s
+    monkeypatch.setattr(modeles, "scorer", faux_scorer)
+    monkeypatch.setattr(modeles, "preparer", lambda df, note_par_defaut: df)
+    mois = pd.to_datetime(["2026-10-01", "2026-11-01"])
+    panel = pd.DataFrame({"etablissement_id": [f"E{i}" for i in range(20)] * 2,
+                          "mois": [mois[0]] * 20 + [mois[1]] * 20,
+                          "p": list(np.linspace(0.01, 0.20, 20)) + list(np.linspace(0.20, 0.01, 20))})
+    h = modeles.historique({"note_par_defaut": 3.5}, panel, list(mois) + [pd.Timestamp("2026-12-01")])
+    assert len(h) == 40
+    assert h.groupby("mois")["alerte"].sum().tolist() == [2, 2]
+    oct_, nov = (h[h.mois == m].set_index("etablissement_id") for m in mois)
+    assert oct_.loc["E19", "rang"] == 1 and nov.loc["E0", "rang"] == 1

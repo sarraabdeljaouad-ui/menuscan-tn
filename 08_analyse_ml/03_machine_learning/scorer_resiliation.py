@@ -3,6 +3,8 @@
 Ne réentraîne rien : applique le modèle validé au jalon J8 (06_exports/modeles/resiliation_v1.json, exporté par
 02_prediction_resiliation) au dernier mois de données, recalcule les candidats à la formule Commande avec la même
 règle que 03_evaluation_modeles, puis publie ces deux tables dans le schéma ml (une transaction, contrôles).
+Depuis les évolutions 2.2 (amélioration A2) : publie aussi les scores des 3 derniers mois (table score_historique),
+avec le même modèle, pour repérer les établissements dont le risque bondit d'un mois à l'autre.
 Les règles d'association et les élasticités ne changent qu'avec une nouvelle analyse : elles ne sont pas touchées.
 
 Usage, depuis la racine du dépôt :
@@ -12,6 +14,8 @@ Autrice : Sarra Abdeljaouad.
 """
 import sys
 from pathlib import Path
+
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "00_commun"))
 
@@ -31,6 +35,12 @@ def main():
     a_scorer = modeles.preparer(mois, note_par_defaut=params["note_par_defaut"])
     scores = modeles.scorer(params, a_scorer)
     candidats, seuil, exclus = modeles.candidats_commande(a_scorer, scores)
+    mois_hist = [temporal_split.MOIS_A_SCORER - pd.DateOffset(months=k) for k in (2, 1, 0)]
+    hist = modeles.historique(params, panel, mois_hist)
+    # Le mois d'arrêté de l'historique doit être identique aux scores publiés (même modèle, même préparation)
+    dernier = hist[hist["mois"] == temporal_split.MOIS_A_SCORER].set_index("etablissement_id")["probabilite"]
+    if not dernier.round(10).equals(scores.set_index("etablissement_id")["probabilite"].reindex(dernier.index).round(10)):
+        sys.exit("Historique incohérent avec les scores du mois d'arrêté.")
 
     tables = {
         "score_resiliation": scores.assign(mois_observe=scores["mois"].dt.date, version_modele=params["version"])
@@ -38,11 +48,14 @@ def main():
           "version_modele"]].round({"probabilite": 5}),
         "candidat_commande": candidats[["etablissement_id", "sessions_table_jour_3m", "seuil_usage",
                                         "probabilite_resiliation"]].round(5),
+        "score_historique": hist.assign(mois_observe=hist["mois"].dt.date)
+        [["etablissement_id", "mois_observe", "probabilite", "rang", "alerte"]].round({"probabilite": 5}),
     }
     publication.publier(tables)
     controles = publication.controler()
     print(f"{len(scores)} établissements scorés ({temporal_split.MOIS_A_SCORER:%m/%Y}), {int(scores.alerte.sum())} en alerte ; "
-          f"{len(candidats)} candidats Commande (seuil {seuil:.3f}, {exclus} exclu(s) pour alerte)")
+          f"{len(candidats)} candidats Commande (seuil {seuil:.3f}, {exclus} exclu(s) pour alerte) ; "
+          f"historique : {len(hist)} scores sur {hist['mois'].nunique()} mois")
     print(controles.to_string(index=False))
     if (controles["statut"] != "OK").any():
         sys.exit("Contrôle en écart après publication.")

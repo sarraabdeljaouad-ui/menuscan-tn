@@ -46,6 +46,10 @@ TABLES = {
     "ml_registre_modele": (  # migration 011 (page Pilotage ML)
         "SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le FROM ml.registre_modele",
         "modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le"),
+    # Historique des scores sur 3 mois (évolutions 2.2, migration 015, amélioration A2)
+    "ml_score_historique": (
+        "SELECT etablissement_id, mois_observe, probabilite, rang, alerte, publie_le FROM ml.score_historique",
+        "etablissement_id, mois_observe, probabilite, rang, alerte, publie_le"),
     # Vue 360 établissement (évolutions 2.2, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
     "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
     "vue360_usage_mensuel": (
@@ -55,7 +59,7 @@ TABLES = {
         "SELECT etablissement_id, date_evenement, type_evenement, libelle, alerte FROM application.app_vue360_historique",
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
-MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360")
+MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores")
 
 
 def connecter_entrepot():

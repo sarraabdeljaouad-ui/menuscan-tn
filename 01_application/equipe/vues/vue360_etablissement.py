@@ -96,16 +96,24 @@ sous_titre = [f"Formule {e(v['formule_actuelle'] or '–')} ({nombre(v['prix_men
               pl(v["nb_tables"] or 0, "table")]
 if v["statut_etablissement"] == "resilie":
     sous_titre.append(f'<b style="color:{ROUGE}">résilié le {date_fr(v["date_resiliation"])}</b>')
+# Évolution depuis le mois précédent (évolutions 2.2, amélioration A2, migration 015)
+evol, bond = ("", False)
+if v["probabilite"] is not None:
+    evol, bond = db.evolution_score(v["probabilite"], v["probabilite_precedente"], v["alerte"], v["alerte_precedente"])
+    if v["probabilite_precedente"] is not None:
+        evol = f'{evol} (mois précédent : {pct(v["probabilite_precedente"])})'
+ligne_evol = (f'<div style="font-size:13px;margin-top:2px;color:{ROUGE if bond else GRIS};font-weight:{600 if bond else 400}">'
+              f'{e(evol)}</div>') if evol else ""
 if v["probabilite"] is not None and v["alerte"]:
     carte = (f'<div style="background:#FEF3C7;border:1px solid #FCD34D;border-radius:18px;padding:14px 18px">'
              f'<div style="font-size:12px;font-weight:700;color:#92400E;letter-spacing:.03em">ALERTE · 10 % LES PLUS À RISQUE</div>'
              f'<div class="titre" style="font-size:30px;color:#422006">{pct(v["probabilite"])} de risque</div>'
-             f'<div style="font-size:13px;color:#92400E">de résiliation le mois prochain (K19)</div></div>')
+             f'<div style="font-size:13px;color:#92400E">de résiliation le mois prochain (K19)</div>{ligne_evol}</div>')
 elif v["probabilite"] is not None:
     carte = (f'<div style="background:#FFFFFF;border:1px solid #E2E8F5;border-radius:18px;padding:14px 18px">'
              f'<div style="font-size:12px;font-weight:700;color:{GRIS};letter-spacing:.03em">RISQUE DE RÉSILIATION (K19)</div>'
              f'<div class="titre" style="font-size:30px;color:{MARINE}">{pct(v["probabilite"])}</div>'
-             f'<div style="font-size:13px;color:{GRIS}">rang {v["rang"]} dans le parc · pas en alerte</div></div>')
+             f'<div style="font-size:13px;color:{GRIS}">rang {v["rang"]} dans le parc · pas en alerte</div>{ligne_evol}</div>')
 else:
     carte = (f'<div style="background:#F1F5F9;border-radius:18px;padding:14px 18px;color:{GRIS};font-size:14px">'
              f'Pas de score : seuls les établissements en service au dernier mois sont scorés.</div>')

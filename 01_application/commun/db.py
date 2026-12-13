@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -967,9 +967,13 @@ def scores_resiliation():
     """Établissements scorés (K19) avec leur ville, leur formule actuelle et leurs 3 facteurs, du plus au moins risqué."""
     return lire("""
         SELECT s.etablissement_id, e.nom_etablissement, v.ville AS nom_ville, f.nom_formule, s.probabilite, s.rang, s.alerte,
-               s.facteur_1, s.facteur_2, s.facteur_3, s.mrr_ht, s.mois_observe, s.version_modele, e.gerant_prenom
+               s.facteur_1, s.facteur_2, s.facteur_3, s.mrr_ht, s.mois_observe, s.version_modele, e.gerant_prenom,
+               s.probabilite * s.mrr_ht AS perte_attendue,          -- procédure MS-DATA-PRC-001 : probabilité × MRR
+               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente
         FROM ml_score_resiliation s
         JOIN etablissements e USING (etablissement_id)
+        LEFT JOIN ml_score_historique hp ON hp.etablissement_id = s.etablissement_id
+             AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
         JOIN ref_villes v USING (ville_id)
         LEFT JOIN abonnements a ON a.etablissement_id = s.etablissement_id
              AND CAST(:j AS DATE) BETWEEN a.date_debut AND COALESCE(a.date_fin, DATE '2099-12-31')
@@ -1037,10 +1041,13 @@ def vue360(etablissement_id):
     """Fiche de l'établissement : indicateurs copiés, score de résiliation et coordonnées du gérant."""
     return un("""
         SELECT v.*, e.gerant_prenom, e.gerant_nom, e.telephone, e.email,
-               s.probabilite, s.rang, s.alerte, s.facteur_1, s.facteur_2, s.facteur_3, s.mois_observe, s.mrr_ht
+               s.probabilite, s.rang, s.alerte, s.facteur_1, s.facteur_2, s.facteur_3, s.mois_observe, s.mrr_ht,
+               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente
         FROM vue360_etablissement v
         JOIN etablissements e USING (etablissement_id)
         LEFT JOIN ml_score_resiliation s USING (etablissement_id)
+        LEFT JOIN ml_score_historique hp ON hp.etablissement_id = v.etablissement_id
+             AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
         WHERE v.etablissement_id = :e""", e=etablissement_id)
 
 
@@ -1086,6 +1093,25 @@ def noter_contact(etablissement_id, auteur_id, canal, joint, suite_donnee, trans
 
 
 def derniers_contacts():
-    """Dernier contact noté par établissement (colonne de la page Établissements à risque)."""
-    return {r["etablissement_id"]: r["dernier"] for r in lire(
-        "SELECT etablissement_id, max(date_heure) AS dernier FROM contacts_etablissement GROUP BY etablissement_id")}
+    """Dernier contact noté par établissement, avec son issue (colonne de la page Établissements à risque)."""
+    return {r["etablissement_id"]: (r["date_heure"], r["joint"]) for r in lire(
+        """SELECT DISTINCT ON (etablissement_id) etablissement_id, date_heure, joint FROM contacts_etablissement
+           ORDER BY etablissement_id, date_heure DESC, contact_id DESC""")}
+
+
+# Bond de score (évolutions 2.2, amélioration A2) : nouvelle alerte, ou probabilité au moins doublée avec au moins
+# 5 points de plus que le mois précédent. Seuils proposés le 13/12/2026, à ajuster à la revue mensuelle.
+BOND_FACTEUR, BOND_POINTS = 2.0, 0.05
+
+
+def evolution_score(p, p_prec, alerte, alerte_prec):
+    """Libellé de l'évolution du score d'un mois à l'autre, et vrai s'il s'agit d'un bond à signaler."""
+    if p_prec is None or p_prec != p_prec:  # aucun score le mois précédent (établissement mis en service ce mois-ci)
+        return "nouveau score", bool(alerte)
+    ecart = float(p) - float(p_prec)
+    texte = f"{ecart * 100:+.1f} pts".replace(".", ",")
+    if alerte and not alerte_prec:
+        return texte + " · nouvelle alerte", True
+    if float(p) >= BOND_FACTEUR * float(p_prec) and ecart >= BOND_POINTS:
+        return texte + " · bond", True
+    return texte, False

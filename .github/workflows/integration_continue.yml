@@ -29,8 +29,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Dépendances
-        run: pip install numpy pandas scikit-learn statsmodels mlxtend pytest
-      - name: Tests (15 attendus)
+        run: pip install numpy pandas scikit-learn statsmodels mlxtend sqlalchemy psycopg2-binary pytest
+      - name: Tests (16 attendus)
         working-directory: 08_analyse_ml
         run: python -m pytest -q tests
 

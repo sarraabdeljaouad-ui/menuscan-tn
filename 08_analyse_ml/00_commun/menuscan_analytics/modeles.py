@@ -190,6 +190,23 @@ def scorer(params: dict, a_scorer: pd.DataFrame, part_alerte: float = 0.10) -> p
     return s.sort_values("rang")
 
 
+def historique(params: dict, panel: pd.DataFrame, mois_liste, part_alerte: float = 0.10) -> pd.DataFrame:
+    """Scores de plusieurs mois avec le même modèle, pour suivre les bonds de score (évolutions 2.2, amélioration A2).
+
+    Chaque mois est scoré comme le fait scorer() pour le mois d'arrêté : même préparation, même rang, même seuil d'alerte
+    (les part_alerte les plus à risque du mois). panel : features.panel(avec_mois_a_scorer=True).
+    """
+    sortie = []
+    for m in mois_liste:
+        lignes = panel[panel["mois"] == m]
+        if lignes.empty:
+            continue
+        s = scorer(params, preparer(lignes, note_par_defaut=params["note_par_defaut"]), part_alerte)
+        sortie.append(s[["etablissement_id", "mois", "probabilite", "rang", "alerte"]])
+    return pd.concat(sortie, ignore_index=True) if sortie else pd.DataFrame(
+        columns=["etablissement_id", "mois", "probabilite", "rang", "alerte"])
+
+
 def candidats_commande(mois_a_scorer: pd.DataFrame, scores: pd.DataFrame) -> tuple[pd.DataFrame, float, int]:
     """Candidats Essentiel -> Commande (EF-13) : formule Essentiel, usage sur 3 mois au moins égal à la médiane des
     établissements en formule Commande, hors alerte K19. Renvoie (candidats, seuil, nombre exclus pour alerte)."""

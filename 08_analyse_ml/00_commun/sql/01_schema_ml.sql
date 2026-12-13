@@ -18,6 +18,17 @@ create table if not exists ml.score_resiliation (
     publie_le           timestamp not null
 );
 
+-- Évolutions 2.2 (amélioration A2) : scores des 3 derniers mois, même modèle, pour repérer les bonds de risque
+create table if not exists ml.score_historique (
+    etablissement_id    text not null,
+    mois_observe        date not null,
+    probabilite         numeric(7, 5) not null check (probabilite between 0 and 1),
+    rang                integer not null,
+    alerte              boolean not null,
+    publie_le           timestamp not null,
+    primary key (etablissement_id, mois_observe)
+);
+
 create table if not exists ml.candidat_commande (
     etablissement_id        text primary key,
     sessions_table_jour_3m  numeric(8, 4) not null,
