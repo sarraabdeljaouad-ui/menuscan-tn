@@ -72,14 +72,16 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .st-key-populaires [data-testid="stColumn"] {{ flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; }}
 .st-key-populaires .stButton button {{ min-height: 44px; border-radius: 16px; background: #FFFFFF; padding: 4px 10px; }}
 .st-key-populaires .stButton button p {{ white-space: nowrap; font-size: 14px; }}
-[class*="st-key-defil_"] > div > [data-testid="stHorizontalBlock"], [class*="st-key-defil_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 4px; }}
-[class*="st-key-defil_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
-[class*="st-key-defil_"] [data-testid="stColumn"]:first-child, [class*="st-key-defil_"] [data-testid="stColumn"]:last-child {{ flex: 0 0 42px !important; width: 42px !important; }}
-[class*="st-key-defil_"] .stButton button {{ min-height: 40px; min-width: 40px; padding: 0; border-radius: 999px; }}
-[class*="st-key-defil_"] .stButton button p {{ font-size: 24px; font-weight: 700; line-height: 1; }}
-[class*="st-key-defil_"] [data-testid="stButtonGroup"] > div {{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }}
 [class*="st-key-recherche_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 6px; }}
 [class*="st-key-recherche_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
+[class*="st-key-defil_"] {{ position: relative; padding: 0 46px; }}
+[class*="st-key-defil_"] [role="radiogroup"] {{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }}
+[class*="st-key-defil_"] [role="radiogroup"]::-webkit-scrollbar {{ display: none; }}
+[class*="st-key-defil_"] [role="radiogroup"] button {{ flex: 0 0 auto; }}
+.fleche-defil {{ position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; z-index: 2; }}
+.fleche-defil.gauche {{ left: 0; }}
+.fleche-defil.droite {{ right: 0; }}
+.fleche-defil:disabled {{ color: #CBD5E1; cursor: default; }}
 .entete-menu {{ font-size: 14px; font-weight: 600; color: #475569; }}
 [class*="st-key-voile_"] .stButton, [class*="st-key-voile_"] button {{ width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]),
@@ -209,35 +211,51 @@ def icone_categorie(nom_categorie, rang, cle=None):
             f'stroke-linecap="round" stroke-linejoin="round"><path d="{ICONES[cle]}"/></svg></div>')
 
 
-def pills_defilantes(options, cle, par_page, pas=2, format_func=str):
-    """Rangée de filtres avec deux petites flèches (évolutions 2.2) : ‹ fait revenir, › fait venir les suivants, `pas` à la fois.
-    La sélection est gardée quand on fait défiler. Renvoie l'option choisie (la première par défaut)."""
-    ss = st.session_state
-    choix = ss.get(f"{cle}_choix")
-    if choix not in options:
-        choix = options[0]
-        ss[f"{cle}_choix"] = choix
-    debut = max(0, min(ss.get(f"{cle}_debut", 0), max(0, len(options) - par_page)))
-    fenetre = options[debut:debut + par_page]
 
-    def oublier():  # les rangées déjà affichées reprennent la sélection courante
-        for k in [k for k in ss if str(k).startswith(f"{cle}_pills_")]:
-            del ss[k]
+_SCRIPT_DEFIL = """<script>
+// Évolutions 2.2 : flèches ‹ › qui font glisser la rangée de catégories d'une bulle à la fois (la rangée reste entière).
+const doc = window.parent.document;
+function pas(rg, sens) {
+  const r = rg.getBoundingClientRect();
+  const bulles = [...rg.querySelectorAll('button')];
+  if (sens > 0) {
+    const b = bulles.find(x => x.getBoundingClientRect().right > r.right + 1);
+    return b ? b.getBoundingClientRect().right - r.right + 8 : 0;
+  }
+  const b = bulles.slice().reverse().find(x => x.getBoundingClientRect().left < r.left - 1);
+  return b ? b.getBoundingClientRect().left - r.left - 8 : 0;
+}
+function installer() {
+  doc.querySelectorAll('[class*="st-key-defil_"]').forEach(c => {
+    const rg = c.querySelector('[role="radiogroup"]');
+    if (!rg) return;
+    let g = c.querySelector(':scope > .fleche-defil.gauche'), d = c.querySelector(':scope > .fleche-defil.droite');
+    if (!g) {
+      g = doc.createElement('button'); g.className = 'fleche-defil gauche'; g.type = 'button'; g.textContent = '\u2039';
+      g.title = 'Catégorie précédente'; c.appendChild(g);
+      d = doc.createElement('button'); d.className = 'fleche-defil droite'; d.type = 'button'; d.textContent = '\u203a';
+      d.title = 'Catégorie suivante'; c.appendChild(d);
+    }
+    const maj = () => {
+      g.disabled = rg.scrollLeft <= 1;
+      d.disabled = rg.scrollLeft + rg.clientWidth >= rg.scrollWidth - 1;
+    };
+    g.onclick = () => rg.scrollBy({left: pas(rg, -1), behavior: 'smooth'});
+    d.onclick = () => rg.scrollBy({left: pas(rg, 1), behavior: 'smooth'});
+    rg.onscroll = maj;
+    maj();
+  });
+}
+installer();
+setInterval(installer, 400);
+</script>"""
 
-    def deplacer(n):
-        ss[f"{cle}_debut"] = max(0, min(debut + n, max(0, len(options) - par_page)))
-        oublier()
 
-    def choisir():
-        v = ss.get(f"{cle}_pills_{debut}")
-        if v:
-            ss[f"{cle}_choix"] = v
-
-    with st.container(key=f"defil_{cle}"):
-        g, m, d = st.columns([0.55, 9, 0.55], vertical_alignment="center")
-        g.button("‹", key=f"{cle}_gauche", disabled=debut == 0, on_click=deplacer, args=(-pas,), help="Catégories précédentes")
-        m.pills("Filtre", fenetre, default=choix if choix in fenetre else None, key=f"{cle}_pills_{debut}", on_change=choisir,
-                format_func=format_func, label_visibility="collapsed")
-        d.button("›", key=f"{cle}_droite", disabled=debut + par_page >= len(options), on_click=deplacer, args=(pas,),
-                 help="Catégories suivantes")
+def pills_defilantes(label, options, key, default=None, format_func=str):
+    """Rangée de bulles (st.pills) qui reste entière sur une ligne, avec deux flèches ‹ › qui la font glisser d'une bulle
+    (évolutions 2.2). Les flèches sont ajoutées dans la page par un petit script : elles ne relancent pas l'application."""
+    import streamlit.components.v1 as components
+    with st.container(key=f"defil_{key}"):
+        choix = st.pills(label, options, default=default, key=key, format_func=format_func, label_visibility="collapsed")
+    components.html(_SCRIPT_DEFIL, height=0)
     return choix

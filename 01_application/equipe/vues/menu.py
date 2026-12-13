@@ -126,8 +126,8 @@ def effacer_recherche():
 
 
 f1, f2 = st.columns([3, 1.3], vertical_alignment="center")
-with f1:  # flèches ‹ › : les filtres suivants arrivent trois par trois (évolutions 2.2)
-    choix = pills_defilantes(list(options), "filtre_menu", par_page=5, pas=3)
+with f1:  # flèches ‹ › : la rangée de filtres glisse d'une bulle à la fois (évolutions 2.2)
+    choix = pills_defilantes("Filtre", list(options), "filtre_menu", default=list(options)[0]) or list(options)[0]
 with f2.container(key="recherche_gerant_bloc"):
     r1, r2 = st.columns([6, 1], vertical_alignment="center")
     q = r1.text_input("Rechercher", placeholder="Rechercher un article", icon=":material/search:", label_visibility="collapsed",

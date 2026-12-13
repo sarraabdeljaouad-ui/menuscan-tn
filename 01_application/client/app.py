@@ -561,8 +561,8 @@ if recherche:
     liste, exact = chercher(articles, recherche)
     titre = f"« {recherche} »"
 else:
-    # Flèches ‹ › pour faire venir les catégories suivantes, deux par deux (évolutions 2.2)
-    cat = pills_defilantes(categories, "cat_client", par_page=3, pas=2, format_func=categorie)
+    # Flèches ‹ › : la rangée de catégories glisse d'une bulle à la fois (évolutions 2.2)
+    cat = pills_defilantes("Catégories", categories, "categorie", default=categories[0], format_func=categorie) or categories[0]
     liste, titre = [a for a in articles if a["nom_categorie"] == cat], categorie(cat)
 # « Populaires ici » (évolutions 2.2, PO-11) : même règle que le badge, les 5 plats les plus servis sur 30 jours,
 # parmi ceux visibles maintenant (hors rupture du jour, dans leurs horaires et en saison)
