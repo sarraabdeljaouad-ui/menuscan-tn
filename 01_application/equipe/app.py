@@ -66,9 +66,12 @@ accueil = st.Page("vues/accueil.py", title="Accueil", icon=":material/home:", de
 if u is None:
     pages = [accueil, st.Page("vues/connexion.py", title="Se connecter", icon=":material/login:", url_path="connexion")]
 elif u["role"] == "menuscan":  # équipe MenuScan : aucun établissement, seulement l'espace Succès client
-    pages = [st.Page("vues/risques.py", title="Établissements à risque", icon=":material/monitor_heart:", url_path="risques",
+    # Menu latéral en sections, comme les maquettes des évolutions 2.2 (D-55)
+    pages = {"Suivi des établissements": [st.Page("vues/risques.py", title="Établissements à risque", icon=":material/monitor_heart:", url_path="risques",
                      default=True),
-             st.Page("vues/pilotage_ml.py", title="Pilotage ML", icon=":material/model_training:", url_path="pilotage-ml")]
+             st.Page("vues/vue360_etablissement.py", title="Vue 360 établissement", icon=":material/contact_page:",
+                     url_path="vue-360"),  # évolutions 2.2 (écran E1)
+             st.Page("vues/pilotage_ml.py", title="Pilotage ML", icon=":material/model_training:", url_path="pilotage-ml")]}
     with st.sidebar:
         st.markdown(f"""<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:8px">
           <b>MenuScan TN</b><br><span style="color:#C7D7F5">Succès client · {e(u['identifiant'])}</span></div>""", unsafe_allow_html=True)

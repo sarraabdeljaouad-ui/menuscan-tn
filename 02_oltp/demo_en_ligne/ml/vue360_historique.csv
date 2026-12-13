@@ -1,0 +1,106 @@
+etablissement_id,date_evenement,type_evenement,libelle,alerte
+ETB0057,2024-09-24,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0133,2025-05-20,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0205,2025-11-14,signature,Signature · canal : Publicité TikTok,False
+ETB0240,2026-02-01,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0206,2025-11-22,signature,Signature · canal : Prospection terrain,False
+ETB0075,2024-11-22,signature,Signature · canal : Publicité TikTok,False
+ETB0173,2025-09-03,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0019,2024-04-29,signature,Signature · canal : Prospection terrain,False
+ETB0260,2026-03-25,signature,Signature · canal : Prospection terrain,False
+ETB0208,2025-11-25,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0193,2025-10-23,signature,Signature · canal : Prospection terrain,False
+ETB0279,2026-05-05,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0178,2025-09-18,signature,Signature · canal : Publicité TikTok,False
+ETB0185,2025-09-26,signature,Signature · canal : Publicité TikTok,False
+ETB0216,2025-12-16,signature,Signature · canal : Parrainage,False
+ETB0005,2024-01-29,signature,Signature · canal : Publicité Facebook / Instagram,False
+ETB0184,2025-09-26,signature,Signature · canal : Prospection terrain,False
+ETB0133,2026-05-01,formule,Passage Commande → Pro,False
+ETB0216,2026-10-01,formule,Passage Commande → Pro,False
+ETB0057,2024-11-01,facture,Facture payée avec 13 jours de retard,True
+ETB0133,2026-10-01,facture,Facture payée avec 21 jours de retard,True
+ETB0173,2026-06-01,facture,Facture payée avec 12 jours de retard,True
+ETB0185,2025-11-01,facture,Facture payée avec 6 jours de retard,True
+ETB0185,2026-07-01,facture,Facture payée avec 1 jour de retard,True
+ETB0185,2026-11-01,facture,Facture payée avec 14 jours de retard,True
+ETB0240,2026-03-01,facture,Facture payée avec 4 jours de retard,True
+ETB0240,2026-05-01,facture,Facture payée avec 5 jours de retard,True
+ETB0240,2026-06-01,facture,Facture payée avec 3 jours de retard,True
+ETB0240,2026-08-01,facture,Facture payée avec 3 jours de retard,True
+ETB0279,2026-08-01,facture,Facture payée avec 10 jours de retard,True
+ETB0279,2026-09-01,facture,Facture payée avec 9 jours de retard,True
+ETB0279,2026-11-01,facture,Facture payée avec 14 jours de retard,True
+ETB0019,2024-07-11,ticket,Ticket modification du menu · résolu en 3 h · note 4/5,False
+ETB0005,2024-08-21,ticket,Ticket demande de fonctionnalité · résolu en 8 h · note 5/5,False
+ETB0057,2024-10-16,ticket,Ticket formation · résolu en 1 h,False
+ETB0057,2024-10-22,ticket,Ticket impression des QR codes · résolu en 4 h,False
+ETB0005,2024-10-25,ticket,Ticket bug de l'application · résolu en 2 h,False
+ETB0057,2024-10-26,ticket,Ticket modification du menu · résolu en 4 h · note 5/5,False
+ETB0019,2024-11-24,ticket,Ticket modification du menu · résolu en 1 h · note 4/5,False
+ETB0057,2024-12-07,ticket,Ticket demande de fonctionnalité · résolu en 1 h · note 4/5,False
+ETB0019,2025-01-23,ticket,Ticket facturation · résolu en 15 h · note 4/5,False
+ETB0075,2025-02-07,ticket,Ticket modification du menu · résolu en 5 h · note 3/5,False
+ETB0019,2025-02-07,ticket,Ticket demande de fonctionnalité · résolu en 1 h · note 4/5,False
+ETB0075,2025-02-21,ticket,Ticket demande de fonctionnalité · résolu en 3 h · note 4/5,False
+ETB0057,2025-03-02,ticket,Ticket bug de l'application · résolu en 4 h · note 4/5,False
+ETB0005,2025-05-04,ticket,Ticket bug de l'application · résolu en 1 h,False
+ETB0075,2025-05-20,ticket,Ticket bug de l'application · résolu en 10 h · note 3/5,False
+ETB0133,2025-06-16,ticket,Ticket modification du menu · résolu en 3 h · note 4/5,False
+ETB0133,2025-07-05,ticket,Ticket demande de fonctionnalité · résolu en 6 h · note 5/5,False
+ETB0019,2025-07-11,ticket,Ticket impression des QR codes · résolu en 18 h · note 3/5,False
+ETB0075,2025-07-23,ticket,Ticket impression des QR codes · résolu en 3 h,False
+ETB0075,2025-09-25,ticket,Ticket modification du menu · résolu en 5 h · note 5/5,False
+ETB0005,2025-10-27,ticket,Ticket facturation · résolu en 6 h · note 4/5,False
+ETB0184,2025-10-28,ticket,Ticket bug de l'application · résolu en 31 h,False
+ETB0184,2025-11-14,ticket,Ticket modification du menu · résolu en 2 h,False
+ETB0206,2025-11-26,ticket,Ticket modification du menu · résolu en 25 h · note 4/5,False
+ETB0057,2025-12-13,ticket,Ticket facturation · résolu en 3 h · note 3/5,False
+ETB0057,2025-12-15,ticket,Ticket modification du menu · résolu en 9 h · note 4/5,False
+ETB0208,2025-12-19,ticket,Ticket impression des QR codes · résolu en 14 h · note 4/5,False
+ETB0057,2025-12-23,ticket,Ticket impression des QR codes · résolu en 7 h · note 4/5,False
+ETB0178,2026-01-02,ticket,Ticket facturation · résolu en 8 h · note 5/5,False
+ETB0178,2026-01-07,ticket,Ticket facturation · résolu en 20 h,False
+ETB0193,2026-01-09,ticket,Ticket formation · résolu en 5 h · note 3/5,False
+ETB0184,2026-01-20,ticket,Ticket bug de l'application · résolu en 10 h · note 2/5,True
+ETB0019,2026-01-24,ticket,Ticket modification du menu · résolu en 16 h · note 5/5,False
+ETB0133,2026-01-28,ticket,Ticket bug de l'application · résolu en 5 h,False
+ETB0193,2026-02-01,ticket,Ticket demande de fonctionnalité · résolu en 2 h,False
+ETB0133,2026-02-05,ticket,Ticket bug de l'application · résolu en 6 h · note 4/5,False
+ETB0205,2026-02-16,ticket,Ticket bug de l'application · résolu en 22 h · note 3/5,False
+ETB0133,2026-02-25,ticket,Ticket impression des QR codes · résolu en 6 h · note 4/5,False
+ETB0178,2026-03-03,ticket,Ticket formation · résolu en 10 h · note 4/5,False
+ETB0057,2026-03-08,ticket,Ticket impression des QR codes · résolu en 6 h · note 4/5,False
+ETB0057,2026-04-06,ticket,Ticket demande de fonctionnalité · résolu en 9 h · note 4/5,False
+ETB0205,2026-04-07,ticket,Ticket modification du menu · résolu en 4 h,False
+ETB0057,2026-05-14,ticket,Ticket demande de fonctionnalité · résolu en 7 h · note 4/5,False
+ETB0178,2026-06-21,ticket,Ticket formation · résolu en 6 h,False
+ETB0184,2026-06-22,ticket,Ticket bug de l'application · résolu en 35 h,False
+ETB0005,2026-06-25,ticket,Ticket bug de l'application · résolu en 18 h,False
+ETB0206,2026-07-07,ticket,Ticket formation · résolu en 3 h · note 5/5,False
+ETB0178,2026-07-19,ticket,Ticket impression des QR codes · résolu en 1 h · note 4/5,False
+ETB0208,2026-07-25,ticket,Ticket modification du menu · résolu en 3 h · note 4/5,False
+ETB0173,2026-08-02,ticket,Ticket demande de fonctionnalité · résolu en 5 h · note 4/5,False
+ETB0075,2026-08-07,ticket,Ticket modification du menu · résolu en 39 h · note 2/5,True
+ETB0019,2026-08-25,ticket,Ticket modification du menu · résolu en 5 h · note 5/5,False
+ETB0193,2026-09-01,ticket,Ticket impression des QR codes · résolu en 20 h · note 2/5,True
+ETB0019,2026-09-06,ticket,Ticket facturation · résolu en 4 h · note 4/5,False
+ETB0216,2026-09-20,ticket,Ticket bug de l'application · résolu en 3 h · note 5/5,False
+ETB0208,2026-09-22,ticket,Ticket impression des QR codes · résolu en 6 h,False
+ETB0075,2026-09-22,ticket,Ticket impression des QR codes · résolu en 7 h,False
+ETB0260,2026-10-11,ticket,Ticket facturation · résolu en 13 h · note 4/5,False
+ETB0208,2026-10-12,ticket,Ticket bug de l'application · résolu en 5 h,False
+ETB0057,2026-10-15,ticket,Ticket modification du menu · résolu en 12 h · note 4/5,False
+ETB0205,2026-10-19,ticket,Ticket non renseignee · résolu en 3 h,False
+ETB0019,2026-11-06,ticket,Ticket impression des QR codes · résolu en 6 h · note 4/5,False
+ETB0193,2026-11-08,ticket,Ticket bug de l'application · résolu en 11 h · note 3/5,False
+ETB0173,2026-11-18,ticket,Ticket modification du menu · résolu en 1 h · note 3/5,False
+ETB0208,2026-12-04,ticket,Ticket modification du menu · résolu en 2 h · note 5/5,False
+ETB0206,2026-12-04,ticket,Ticket impression des QR codes · résolu en 7 h,False
+ETB0240,2026-12-11,ticket,Ticket demande de fonctionnalité · résolu en 3 h · note 3/5,False
+ETB0260,2026-12-24,ticket,Ticket formation · résolu en 8 h · note 4/5,False
+ETB0216,2026-12-27,ticket,Ticket formation · résolu en 8 h,False
+ETB0057,2026-10-31,resiliation,Résiliation · sans motif,True
+ETB0173,2026-11-30,resiliation,Résiliation · peu utilisé par les clients,True
+ETB0193,2026-11-30,resiliation,Résiliation · sans motif,True
+ETB0178,2026-09-30,resiliation,Résiliation · peu utilisé par les clients,True

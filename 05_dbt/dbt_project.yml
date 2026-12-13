@@ -23,6 +23,7 @@ vars:
   seuil_millimes: 1000               # un prix ou un montant >= 1 000 DT est un montant en millimes (DQ-33)
   fuseau: "Africa/Tunis"             # heure de Tunis, UTC+1 sans heure d'été (DQ-34)
   fenetre_retard_jours: 5            # une commande envoyée dans les 5 derniers jours peut ne pas être encore reçue (DQ-35, D-32)
+  vue360_mois: 6                     # Vue 360 établissement : période des indicateurs = les N derniers mois jusqu'à date_arrete (évolutions 2.2)
 
 models:
   menuscan:
@@ -40,6 +41,9 @@ models:
       +materialized: table
     qualite:
       +schema: qualite
+      +materialized: table
+    application:                     # indicateurs copiés dans l'application (évolutions 2.2, décision D-56)
+      +schema: application
       +materialized: table
 
 data_tests:

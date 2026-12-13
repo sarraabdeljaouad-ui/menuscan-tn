@@ -1,5 +1,7 @@
 # MenuScan TN : projet data et BI de bout en bout
 
+[![Intégration continue](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml)
+
 Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data complète, de la donnée brute aux tableaux de bord et au machine learning, pour une startup tunisienne fictive qui vend un **menu numérique à QR code** avec **commande depuis la table** aux cafés et restaurants.
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.

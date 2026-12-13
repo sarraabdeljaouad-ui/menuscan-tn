@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Espace MenuScan (rôle menuscan, migration 010) : établissements à risque de résiliation (K19, EF-10, EF-14)
-et candidats à la formule Commande (EF-13). Résultats de la phase 7, copiés depuis l'entrepôt par 02_oltp/copier_resultats_ml.py."""
+et candidats à la formule Commande (EF-13). Depuis les évolutions 2.2 : une ligne ouvre la Vue 360 établissement,
+et la colonne « Dernier contact » vient du journal des contacts (migration 013). Résultats de la phase 7, copiés depuis l'entrepôt par 02_oltp/copier_resultats_ml.py."""
 import pandas as pd
 import streamlit as st
 
@@ -51,17 +52,27 @@ with onglets[0]:
     kpis([("Établissements en alerte", f"{len(alertes)} / {len(df)}", "10 % les plus à risque de tout le parc", None),
           ("MRR menacé", f"{mrr:,.0f} DT HT".replace(",", " "), "revenu mensuel des établissements en alerte", None),
           ("Résiliations attendues", fr(1)(df.probabilite.astype(float).sum()), "somme des probabilités, le mois suivant", None)])
-    vue = alertes if seulement else df
+    vue = (alertes if seulement else df).reset_index(drop=True)
     facteurs = vue[["facteur_1", "facteur_2", "facteur_3"]].apply(lambda r: " · ".join(x for x in r if isinstance(x, str)), axis=1)
+    contacts = db.derniers_contacts()  # journal des contacts (évolutions 2.2, migration 013)
     tableau = pd.DataFrame({
         "Établissement": vue.nom_etablissement + " · " + vue.nom_ville, "Code": vue.etablissement_id,
         "Formule": vue.nom_formule, "Risque": vue.probabilite.astype(float), "MRR (DT HT)": vue.mrr_ht.astype(float),
-        "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
+        "Dernier contact": vue.etablissement_id.map(contacts), "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
     petite = st.column_config.Column(width=80)
-    st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0)}, na_rep="–"), hide_index=True, width="stretch",
-                 placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560),
-                 column_config={"Code": petite, "Formule": petite, "Risque": petite, "MRR (DT HT)": petite, "Gérant": petite,
-                                "Ce qui augmente le risque": st.column_config.Column(width=330)})
+    st.caption("Cliquez sur une ligne pour ouvrir la Vue 360 de l'établissement et noter un contact.")
+    sel = st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0),
+                                             "Dernier contact": lambda x: "–" if x is None or pd.isna(x) else f"{x:%d/%m/%Y}"},
+                                            na_rep="–"), hide_index=True, width="stretch",
+                       placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560), on_select="rerun",
+                       selection_mode="single-row", key="tableau_risques",
+                       column_config={"Code": petite, "Formule": petite, "Risque": petite, "MRR (DT HT)": petite, "Gérant": petite,
+                                      "Dernier contact": st.column_config.Column(width=110),
+                                      "Ce qui augmente le risque": st.column_config.Column(width=300)})
+    if sel.selection.rows:
+        st.session_state.vue360_ouvrir = vue.etablissement_id.iloc[sel.selection.rows[0]]
+        st.session_state.pop("tableau_risques", None)  # au retour, aucune ligne n'est déjà cochée
+        st.switch_page("vues/vue360_etablissement.py")
     st.download_button("Exporter en CSV", tableau.to_csv(index=False, sep=";").encode("utf-8-sig"),
                        file_name=f"etablissements_a_risque_{mois:%Y%m}.csv", mime="text/csv", icon=":material/download:")
     with st.expander("Comment lire ce score"):

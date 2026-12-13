@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: app_vue360_periode
+    description: "Période des indicateurs de la Vue 360 établissement : les vue360_mois derniers mois jusqu'à date_arrete (une ligne)."
+  - name: app_vue360_etablissement
+    description: "Vue 360 établissement (évolutions 2.2, E1) : K12, K13, K17, K18 de l'établissement et du parc sur la période. Copié dans l'application (D-56)."
+    columns:
+      - name: etablissement_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: k12_sessions_table_jour
+        data_tests: [not_null]
+      - name: tables_jours
+        data_tests: [not_null]
+  - name: app_vue360_usage_mensuel
+    description: "Vue 360 établissement : sessions par mois sur la période, mois sans session à 0."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "etablissement_id || '-' || mois"
+    columns:
+      - name: sessions
+        data_tests: [not_null]
+  - name: app_vue360_historique
+    description: "Vue 360 établissement : signature, changements de formule, factures en retard ou impayées, tickets, résiliation."
+    columns:
+      - name: type_evenement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['signature', 'formule', 'facture', 'ticket', 'resiliation']
+      - name: libelle
+        data_tests: [not_null]
+      - name: alerte
+        data_tests: [not_null]

@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -1014,3 +1014,78 @@ def historique_copies(limite=30):
                           max(lignes) FILTER (WHERE nom_table = 'ml_candidat_commande') AS candidats,
                           max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations
                    FROM ml_copie GROUP BY copie_le, publie_le ORDER BY copie_le DESC LIMIT :n""", n=limite)
+
+
+# ---------- Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, migrations 013 et 014) ----------
+# Indicateurs : copies du schéma application de l'entrepôt (règle R1, décision D-56), aucun recalcul ici.
+# Journal des contacts : lu et écrit en direct (procédure MS-DATA-PRC-001, section 6).
+
+CANAUX_CONTACT = {"telephone": "Téléphone", "message": "Message", "visite": "Visite"}
+TRANSMIS = {"finance": "Finance", "technique": "Produit et technique"}
+
+
+def vue360_liste():
+    """Établissements de la Vue 360, les alertes d'abord puis du plus au moins risqué, avec leur dernier contact."""
+    return lire("""
+        SELECT v.etablissement_id, v.nom_etablissement, v.ville, v.statut_etablissement, s.probabilite, s.alerte,
+               (SELECT max(c.date_heure) FROM contacts_etablissement c WHERE c.etablissement_id = v.etablissement_id) AS dernier_contact
+        FROM vue360_etablissement v LEFT JOIN ml_score_resiliation s USING (etablissement_id)
+        ORDER BY s.alerte IS NOT TRUE, s.probabilite DESC NULLS LAST, v.nom_etablissement""")
+
+
+def vue360(etablissement_id):
+    """Fiche de l'établissement : indicateurs copiés, score de résiliation et coordonnées du gérant."""
+    return un("""
+        SELECT v.*, e.gerant_prenom, e.gerant_nom, e.telephone, e.email,
+               s.probabilite, s.rang, s.alerte, s.facteur_1, s.facteur_2, s.facteur_3, s.mois_observe, s.mrr_ht
+        FROM vue360_etablissement v
+        JOIN etablissements e USING (etablissement_id)
+        LEFT JOIN ml_score_resiliation s USING (etablissement_id)
+        WHERE v.etablissement_id = :e""", e=etablissement_id)
+
+
+def vue360_usage(etablissement_id):
+    return lire("""SELECT mois, sessions, sessions_avec_commande FROM vue360_usage_mensuel
+                   WHERE etablissement_id = :e ORDER BY mois""", e=etablissement_id)
+
+
+def vue360_historique(etablissement_id):
+    return lire("""SELECT date_evenement, type_evenement, libelle, alerte FROM vue360_historique
+                   WHERE etablissement_id = :e ORDER BY date_evenement DESC, type_evenement""", e=etablissement_id)
+
+
+def contacts(etablissement_id):
+    """Journal des contacts de l'établissement, les plus récents d'abord."""
+    return lire("""SELECT c.contact_id, c.date_heure, c.canal, c.joint, c.suite_donnee, c.transmis_a, c.prochaine_action,
+                          c.probabilite_alerte, u.prenom AS auteur
+                   FROM contacts_etablissement c LEFT JOIN utilisateurs u ON u.utilisateur_id = c.auteur_id
+                   WHERE c.etablissement_id = :e ORDER BY c.date_heure DESC, c.contact_id DESC""", e=etablissement_id)
+
+
+def noter_contact(etablissement_id, auteur_id, canal, joint, suite_donnee, transmis_a=None, prochaine_action=None):
+    """Note un contact. Le score en vigueur est gardé avec le contact (revue mensuelle, effet des appels)."""
+    suite = (suite_donnee or "").strip()
+    if canal not in CANAUX_CONTACT:
+        raise ValueError("Canal inconnu.")
+    if transmis_a not in (None, *TRANSMIS):
+        raise ValueError("Service inconnu.")
+    if not suite:
+        raise ValueError("Indiquez la suite donnée.")
+    if prochaine_action is not None and prochaine_action < maintenant().date():
+        raise ValueError("La prochaine action ne peut pas être dans le passé.")
+    with moteur().begin() as c:
+        if not c.execute(text("SELECT 1 FROM vue360_etablissement WHERE etablissement_id = :e"), dict(e=etablissement_id)).first():
+            raise ValueError("Établissement inconnu.")
+        c.execute(text("""
+            INSERT INTO contacts_etablissement (etablissement_id, date_heure, auteur_id, canal, joint, suite_donnee, transmis_a,
+                                                prochaine_action, mois_alerte, probabilite_alerte)
+            SELECT :e, :h, :a, :c, :j, :s, :t, :p, s.mois_observe, s.probabilite
+            FROM (SELECT 1) x LEFT JOIN ml_score_resiliation s ON s.etablissement_id = :e"""),
+                  dict(e=etablissement_id, h=maintenant(), a=auteur_id, c=canal, j=bool(joint), s=suite[:1000],
+                       t=transmis_a, p=prochaine_action))
+
+
+def derniers_contacts():
+    """Dernier contact noté par établissement (colonne de la page Établissements à risque)."""
+    return {r["etablissement_id"]: r["dernier"] for r in lire(
+        "SELECT etablissement_id, max(date_heure) AS dernier FROM contacts_etablissement GROUP BY etablissement_id")}

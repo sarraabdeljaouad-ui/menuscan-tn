@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Extrait les résultats de la phase 7 pour les 20 établissements du jeu de démonstration (démonstration en ligne).
+"""Extrait les résultats de la phase 7 et les indicateurs de la Vue 360 (évolutions 2.2) pour les établissements du jeu
+de démonstration (démonstration en ligne).
 
 La base de la démonstration en ligne n'a pas d'entrepôt : les résultats ML y sont chargés depuis les fichiers CSV
 de 02_oltp/demo_en_ligne/ml/, produits par ce script à partir du schéma ml de l'entrepôt local.
-Scores, candidats et recommandations : seulement les établissements de la démo ; registre des modèles : en entier.
+Scores, candidats, recommandations et Vue 360 : seulement les établissements de la démo ; registre des modèles : en entier.
 
 Usage, depuis la racine du dépôt, environnement Python activé, entrepôt chargé et schéma ml publié :
     python 02_oltp/demo_en_ligne/extraire_ml_demo.py

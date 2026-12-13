@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Copie les résultats de la phase 7 (schéma ml de l'entrepôt) dans la base applicative (T8.1, exigence EF-14).
+"""Copie les résultats de la phase 7 (schéma ml de l'entrepôt) dans la base applicative (T8.1, exigence EF-14),
+et, depuis les évolutions 2.2, les indicateurs de la Vue 360 établissement (schéma application, migration 014, D-56).
 
 L'application ne lit jamais l'entrepôt : elle lit des copies dans menuscan_app (migration 010).
 La copie se fait en une seule transaction côté application : en cas d'erreur, les anciennes copies restent en place.
@@ -18,6 +19,13 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 from charger_base_app import connecter, lire_env
+
+COL_VUE360 = ("etablissement_id, nom_etablissement, ville, formule_actuelle_id, formule_actuelle, prix_mensuel_ht, "
+              "formule_inclut_commande, periodicite_facturation, date_signature, date_mise_en_service, nom_canal, nb_tables, "
+              "statut_etablissement, date_resiliation, date_debut, date_fin, nb_mois, sessions, tables_jours, "
+              "k12_sessions_table_jour, k12_parc, sessions_formule_commande, k13_taux_commande, k13_parc_formule, "
+              "factures_emises, factures_payees_retard, factures_impayees, k17_taux_retard, k17_taux_retard_parc, "
+              "tickets, tickets_resolus, k18_delai_median_h, k18_satisfaction, k18_satisfaction_parc")
 
 TABLES = {
     # table de l'application : (requête sur l'entrepôt, colonnes)
@@ -38,7 +46,16 @@ TABLES = {
     "ml_registre_modele": (  # migration 011 (page Pilotage ML)
         "SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le FROM ml.registre_modele",
         "modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le"),
+    # Vue 360 établissement (évolutions 2.2, migration 014, décision D-56) : indicateurs calculés par dbt (schéma application)
+    "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
+    "vue360_usage_mensuel": (
+        "SELECT etablissement_id, mois, sessions, sessions_avec_commande FROM application.app_vue360_usage_mensuel",
+        "etablissement_id, mois, sessions, sessions_avec_commande"),
+    "vue360_historique": (
+        "SELECT etablissement_id, date_evenement, type_evenement, libelle, alerte FROM application.app_vue360_historique",
+        "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
+MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360")
 
 
 def connecter_entrepot():
@@ -62,9 +79,9 @@ def main():
                 donnees[table] = cur.fetchall()
         with app.cursor() as cur:
             cur.execute("SET search_path TO menuscan")
-            cur.execute("SELECT count(*) FROM migrations WHERE migration_id IN ('010_resultats_ml', '011_registre_ml')")
-            if cur.fetchone()[0] < 2:
-                sys.exit("Migration 010 ou 011 manquante : lancer python 02_oltp/charger_base_app.py --migrer")
+            cur.execute("SELECT count(*) FROM migrations WHERE migration_id = ANY(%s)", (list(MIGRATIONS),))
+            if cur.fetchone()[0] < len(MIGRATIONS):
+                sys.exit(f"Migration manquante ({', '.join(MIGRATIONS)}) : lancer python 02_oltp/charger_base_app.py --migrer")
             copie_le = datetime.now().replace(microsecond=0)
             for table, (_, colonnes) in TABLES.items():
                 cur.execute(f"DELETE FROM {table}")
