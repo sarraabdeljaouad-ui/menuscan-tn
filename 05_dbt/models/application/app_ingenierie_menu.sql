@@ -1,5 +1,5 @@
 -- Ingénierie de menu (évolutions 2.2, tâche 8, B1) : classe de chaque article des établissements en formule Pro (D-67),
--- sur les N derniers jours jusqu'à la date d'arrêté (var ingenierie_jours). Copiée dans l'application (D-57).
+-- sur les N derniers jours jusqu'à la veille du calcul, sans dépasser la date d'arrêté (macro date_fin_analyse, var ingenierie_jours). Copiée dans l'application (D-57).
 -- Règle exacte de K22 (mesure Power BI « K22 Classe (calcul) », page TB-6), avec deux ajouts décidés :
 --   D-62 : les jours de rupture sont exclus. Tâche 10 : les jours hors saison (D-69) aussi. La popularité d'un article en rupture est ramenée à ses jours disponibles
 --          (quantité × jours de la période / jours disponibles). La marge unitaire reste calculée sur les ventes réelles.
@@ -10,8 +10,8 @@
 -- pondérée par les quantités. Vedette = populaire et rentable ; Cheval de labour = populaire ; Énigme = rentable ;
 -- Poids mort = ni l'un ni l'autre. Un article sans vente sur la période n'est pas classé (comme K22).
 with periode as (
-    select ('{{ var("date_arrete") }}'::date - {{ var("ingenierie_jours") - 1 }}) as date_debut,
-           '{{ var("date_arrete") }}'::date as date_fin, {{ var("ingenierie_jours") }} as nb_jours
+    select ({{ date_fin_analyse() }} - {{ var("ingenierie_jours") - 1 }}) as date_debut,
+           {{ date_fin_analyse() }} as date_fin, {{ var("ingenierie_jours") }} as nb_jours
 ),
 etabs as (
     select etablissement_id from {{ ref('dim_etablissement') }}

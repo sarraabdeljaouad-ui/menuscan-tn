@@ -1,25 +1,26 @@
 etablissement_id,rang,type_alerte,texte,lien,ecart
 ETB0005,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0019,1,plats,"Jus de fraise : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.8138
+ETB0019,1,plats,"Jus de fraise : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.8521
 ETB0019,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0019,3,plats,"Soda canette : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.6276
+ETB0019,3,plats,"Jus de citron : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.7041
 ETB0075,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0133,1,plats,"Capucin : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.8701
+ETB0133,1,plats,"Café glacé : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.6487
 ETB0133,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0133,3,plats,"Café glacé : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.7403
-ETB0184,1,plats,"Jus de citron : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.3776
+ETB0133,3,plats,"Capucin : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.5316
+ETB0184,1,plats,"Baklawa : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.5238
 ETB0184,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0184,3,plats,"Eau minérale 1 L : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.1701
+ETB0184,3,plats,"Capucin : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.5238
 ETB0185,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
 ETB0205,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
 ETB0206,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
 ETB0208,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0216,1,plats,"Chapati : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.4197
+ETB0216,1,plats,"Baguette farcie : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.8282
 ETB0216,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0240,1,plats,"Café turc : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.2857
+ETB0216,3,plats,"Salade verte : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.4845
+ETB0240,1,plats,"Citronnade : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.0476
 ETB0240,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0240,3,plats,"Thé aux pignons : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.2857
-ETB0260,1,plats,"Capucin : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.7389
+ETB0240,3,plats,"Eau minérale 0,5 L : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.0476
+ETB0260,1,plats,"Baklawa : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.6337
 ETB0260,2,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
-ETB0260,3,plats,"Jus de citron : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.7389
+ETB0260,3,plats,"Kaak warka : poids mort (peu commandé, marge sous la moyenne).",ingenierie,0.6337
 ETB0279,1,carte,"Aucune carte saisonnière programmée pour les 60 prochains jours (Ramadan, été). Les dates se saisissent dans Menu.",menu,0.0000
