@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -181,8 +181,28 @@ def table_et_etablissement(table_id):
         WHERE t.table_id = :t""", t=table_id, j=maintenant().date())
 
 
+# Visibilité d'un article (évolutions 2.2, migration 017, D-69) : horaires du jour (une fin plus tôt que le début passe minuit)
+# et cartes saisonnières (un article rattaché à une carte n'est visible que pendant ses dates). Les prix ne changent pas.
+VISIBLE_HEURE = """(a.heure_debut IS NULL
+       OR (a.heure_debut < a.heure_fin AND CAST(:h AS TIME) >= a.heure_debut AND CAST(:h AS TIME) < a.heure_fin)
+       OR (a.heure_debut > a.heure_fin AND (CAST(:h AS TIME) >= a.heure_debut OR CAST(:h AS TIME) < a.heure_fin)))"""
+EN_SAISON = """(NOT EXISTS (SELECT 1 FROM articles_carte ac WHERE ac.article_id = a.article_id)
+       OR EXISTS (SELECT 1 FROM articles_carte ac JOIN cartes k USING (carte_id)
+                  WHERE ac.article_id = a.article_id AND CAST(:j AS DATE) BETWEEN k.date_debut AND k.date_fin))"""
+
+# Liste fermée des 14 allergènes de l'UE (PO-10, tranché le 13/12/2026) : code -> (français, arabe). Traduction à relire.
+ALLERGENES = {
+    "gluten": ("Gluten", "الغلوتين"), "crustaces": ("Crustacés", "القشريات"), "oeufs": ("Œufs", "البيض"),
+    "poissons": ("Poissons", "الأسماك"), "arachides": ("Arachides", "الفول السوداني"), "soja": ("Soja", "الصويا"),
+    "lait": ("Lait", "الحليب"), "fruits_a_coque": ("Fruits à coque", "المكسرات"), "celeri": ("Céleri", "الكرفس"),
+    "moutarde": ("Moutarde", "الخردل"), "sesame": ("Sésame", "السمسم"), "sulfites": ("Sulfites", "الكبريتيت"),
+    "lupin": ("Lupin", "الترمس"), "mollusques": ("Mollusques", "الرخويات"),
+}
+
+
 def menu(etablissement_id):
-    """Articles proposés aujourd'hui (entre leur date d'ajout et de retrait, hors rupture du jour), prix en vigueur (DQ-06),
+    """Articles proposés maintenant (entre leur date d'ajout et de retrait, hors rupture du jour, dans leurs horaires et en saison
+    depuis la migration 017), prix en vigueur (DQ-06), allergènes,
     description et rang de popularité sur 30 jours. Le statut_article n'est pas utilisé : c'est une photo à la date d'arrêté du jeu."""
     n = maintenant()
     return lire("""
@@ -192,7 +212,7 @@ def menu(etablissement_id):
             WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_commande BETWEEN :d AND :n
             GROUP BY l.article_id ORDER BY q DESC LIMIT 5)
         SELECT c.categorie_id, c.nom_categorie, c.ordre_affichage, a.article_id, a.nom_article, a.description, p.prix_ttc,
-               (pop.article_id IS NOT NULL) AS populaire
+               (pop.article_id IS NOT NULL) AS populaire, a.allergenes
         FROM articles a
         JOIN categories_menu c USING (categorie_id)
         JOIN articles_prix_historique p ON p.article_id = a.article_id
@@ -201,8 +221,9 @@ def menu(etablissement_id):
         WHERE a.etablissement_id = :e
               AND CAST(:j AS DATE) >= a.date_ajout AND (a.date_retrait IS NULL OR a.date_retrait > CAST(:j AS DATE))
               AND NOT EXISTS (SELECT 1 FROM ruptures r WHERE r.article_id = a.article_id AND r.jour = CAST(:j AS DATE))
+              AND """ + VISIBLE_HEURE + " AND " + EN_SAISON + """
         ORDER BY c.ordre_affichage, (pop.article_id IS NULL), a.nom_article""",
-                e=etablissement_id, j=n.date(), d=n - timedelta(days=30), n=n)
+                e=etablissement_id, j=n.date(), d=n - timedelta(days=30), n=n, h=n.time())
 
 
 def delai_moyen(etablissement_id):
@@ -678,13 +699,77 @@ def carte(etablissement_id):
                EXISTS (SELECT 1 FROM ruptures r WHERE r.article_id = a.article_id AND r.jour = :j) AS rupture,
                (a.date_retrait IS NOT NULL AND a.date_retrait <= :j) AS retire,
                (a.date_ajout > :j) AS a_venir,
-               pr.prix_ttc AS prochain_prix, pr.date_debut AS prochain_date
+               pr.prix_ttc AS prochain_prix, pr.date_debut AS prochain_date,
+               a.heure_debut, a.heure_fin, a.allergenes,
+               """ + EN_SAISON + """ AS en_saison,
+               (SELECT string_agg(k.nom || ' (' || to_char(k.date_debut, 'DD/MM') || ' au ' || to_char(k.date_fin, 'DD/MM') || ')',
+                                  ', ' ORDER BY k.date_debut)
+                FROM articles_carte ac JOIN cartes k USING (carte_id)
+                WHERE ac.article_id = a.article_id AND k.date_fin >= CAST(:j AS DATE)) AS cartes
         FROM articles a JOIN categories_menu c USING (categorie_id)
         LEFT JOIN LATERAL (SELECT q.prix_ttc, q.date_debut FROM articles_prix_historique q
                            WHERE q.article_id = a.article_id AND q.date_debut > :j AND q.motif_changement = 'modification_gerant'
                            ORDER BY q.date_debut LIMIT 1) pr ON TRUE
         LEFT JOIN articles_prix_historique p ON p.article_id = a.article_id AND :j BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '2099-12-31')
         WHERE a.etablissement_id = :e ORDER BY c.ordre_affichage, a.nom_article""", e=etablissement_id, j=j)
+
+
+def cartes_saisonnieres(etablissement_id):
+    """Cartes programmées non terminées, avec leurs articles (évolutions 2.2, migration 017)."""
+    return lire("""SELECT k.carte_id, k.nom, k.date_debut, k.date_fin,
+                          CAST(:j AS DATE) BETWEEN k.date_debut AND k.date_fin AS active,
+                          array_remove(array_agg(a.nom_article ORDER BY a.nom_article), NULL) AS articles
+                   FROM cartes k LEFT JOIN articles_carte ac USING (carte_id) LEFT JOIN articles a USING (article_id)
+                   WHERE k.etablissement_id = :e AND k.date_fin >= CAST(:j AS DATE)
+                   GROUP BY k.carte_id ORDER BY k.date_debut""", e=etablissement_id, j=maintenant().date())
+
+
+def programmer_carte(etablissement_id, nom, date_debut, date_fin, articles):
+    """Carte saisonnière saisie par le gérant (D-69 : dates saisies, jamais calculées). Les prix ne changent pas."""
+    nom = (nom or "").strip()
+    if not nom:
+        raise ValueError("Donnez un nom à la carte (ex. : Ramadan, Été).")
+    if date_fin < date_debut:
+        raise ValueError("La date de fin doit être après la date de début.")
+    if date_fin < maintenant().date():
+        raise ValueError("Cette carte serait déjà terminée : choisissez une date de fin à venir.")
+    if not articles:
+        raise ValueError("Choisissez au moins un article pour cette carte.")
+    with moteur().begin() as c:
+        cid = c.execute(text("""INSERT INTO cartes (etablissement_id, nom, date_debut, date_fin, cree_le)
+                                VALUES (:e, :n, :d1, :d2, :h) RETURNING carte_id"""),
+                        dict(e=etablissement_id, n=nom[:40], d1=date_debut, d2=date_fin, h=maintenant())).scalar()
+        for aid in articles:
+            if _article(c, etablissement_id, aid):
+                c.execute(text("INSERT INTO articles_carte (carte_id, article_id) VALUES (:c, :a) ON CONFLICT DO NOTHING"),
+                          dict(c=cid, a=aid))
+    return cid
+
+
+def supprimer_carte(etablissement_id, carte_id):
+    """Supprime une carte : ses articles redeviennent permanents s'ils ne sont dans aucune autre carte."""
+    with moteur().begin() as c:
+        c.execute(text("DELETE FROM cartes WHERE carte_id = :c AND etablissement_id = :e"), dict(c=carte_id, e=etablissement_id))
+
+
+def changer_visibilite(etablissement_id, article_id, heure_debut, heure_fin):
+    """Horaires de visibilité d'un article (None, None = toute la journée)."""
+    if (heure_debut is None) != (heure_fin is None) or (heure_debut is not None and heure_debut == heure_fin):
+        raise ValueError("Choisissez une heure de début et une heure de fin différentes, ou « Toute la journée ».")
+    with moteur().begin() as c:
+        if _article(c, etablissement_id, article_id):
+            c.execute(text("UPDATE articles SET heure_debut = :d, heure_fin = :f WHERE article_id = :a"),
+                      dict(d=heure_debut, f=heure_fin, a=article_id))
+
+
+def changer_allergenes(etablissement_id, article_id, allergenes):
+    """Allergènes d'un article : None = non renseigné, liste vide = aucun des 14 (PO-10)."""
+    if allergenes is not None and not set(allergenes) <= set(ALLERGENES):
+        raise ValueError("Allergène inconnu.")
+    with moteur().begin() as c:
+        if _article(c, etablissement_id, article_id):
+            c.execute(text("UPDATE articles SET allergenes = :l WHERE article_id = :a"),
+                      dict(l=None if allergenes is None else sorted(allergenes, key=list(ALLERGENES).index), a=article_id))
 
 
 def categories(etablissement_id):

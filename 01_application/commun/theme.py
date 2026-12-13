@@ -57,6 +57,22 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .st-key-barre [data-testid="stPopover"] button {{ min-height: 52px; border-radius: 12px; }}
 [class*="st-key-carte_art_"] {{ position: relative; }}
 [class*="st-key-voile_"] {{ position: absolute !important; inset: 0; width: auto !important; z-index: 1; margin: 0 !important; }}
+.st-key-bandeau_cartes {{ background: #EFF5FF; border: 1px solid #C9D9F5; border-radius: 18px; padding: 14px 18px; }}
+.st-key-tableau_menu {{ background: #FFFFFF; border-radius: 18px; padding: 6px 16px 10px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+.st-key-tableau_menu [data-testid="stHorizontalBlock"] {{ border-bottom: 1px solid #EEF2F8; padding: 6px 0 12px; flex-wrap: nowrap !important; }}
+.st-key-tableau_menu [data-testid="stColumn"] {{ min-width: 0 !important; }}
+.st-key-tableau_menu .stButton button, .st-key-tableau_menu [data-testid="stPopover"] button {{ min-height: 44px; }}
+[class*="st-key-compteur_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 8px; }}
+[class*="st-key-compteur_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
+[class*="st-key-compteur_"] .stButton button {{ min-height: 44px; border-radius: 12px; }}
+[class*="st-key-compteur_"] .stButton button p {{ font-size: 26px; font-weight: 700; line-height: 1; }}
+[class*="st-key-compteur_"] .stMarkdown p, [class*="st-key-compteur_"] .stMarkdown div {{ margin: 0; line-height: 44px; }}
+.st-key-populaires {{ background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 10px 12px; }}
+.st-key-populaires [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap !important; gap: 8px; }}
+.st-key-populaires [data-testid="stColumn"] {{ flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; }}
+.st-key-populaires .stButton button {{ min-height: 44px; border-radius: 16px; background: #FFFFFF; padding: 4px 10px; }}
+.st-key-populaires .stButton button p {{ white-space: nowrap; font-size: 14px; }}
+.entete-menu {{ font-size: 14px; font-weight: 600; color: #475569; }}
 [class*="st-key-voile_"] .stButton, [class*="st-key-voile_"] button {{ width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]),
 [class*="st-key-carte_art_"] [data-testid="stHorizontalBlock"] {{ position: relative; z-index: 2; pointer-events: none; }}

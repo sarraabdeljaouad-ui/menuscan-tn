@@ -51,7 +51,11 @@ T = {
                titres={"nouvelle": "Commande envoyée", "en_prepa": "En préparation", "prete": "Prête !", "servie": "Bon appétit !",
                        "annulee": "Commande annulée"},
                regle_titre="Merci, c'est réglé !", regle_txt="{montant} réglés, {mode}.", avis_cmd="Votre commande de {h}",
-               encore="Envie d'autre chose ?", encore_txt="Vous êtes toujours à table : commandez à nouveau ou appelez le serveur."),
+               encore="Envie d'autre chose ?", encore_txt="Vous êtes toujours à table : commandez à nouveau ou appelez le serveur.",
+               populaires_ici="Populaires ici", allergenes="Allergènes",
+               allerg_inconnu="Allergènes non renseignés par l'établissement : demandez au serveur avant de commander.",
+               allerg_aucun="Aucun des 14 allergènes majeurs, selon l'établissement.",
+               allerg_note="Information donnée par l'établissement. En cas d'allergie, confirmez avec le serveur."),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
                note="ملاحظة للنادل", note_ex="مثال: كابوسان ساخن جدًا، بدون سكر", appeler="نداء النادل",
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
@@ -80,7 +84,11 @@ T = {
                titres={"nouvelle": "تم إرسال الطلب", "en_prepa": "قيد التحضير", "prete": "جاهز!", "servie": "بالهناء والشفاء!",
                        "annulee": "أُلغي الطلب"},
                regle_titre="شكرًا، تم الدفع!", regle_txt="تم دفع {montant}، {mode}.", avis_cmd="طلبك الساعة {h}",
-               encore="هل ترغب في شيء آخر؟", encore_txt="ما زلت على الطاولة: اطلب من جديد أو نادِ النادل."),
+               encore="هل ترغب في شيء آخر؟", encore_txt="ما زلت على الطاولة: اطلب من جديد أو نادِ النادل.",
+               populaires_ici="الأكثر طلبًا هنا", allergenes="مسببات الحساسية",
+               allerg_inconnu="لم يحدد المحل مسببات الحساسية: اسأل النادل قبل الطلب.",
+               allerg_aucun="لا يحتوي على أي من مسببات الحساسية الأربعة عشر الرئيسية، حسب المحل.",
+               allerg_note="معلومة يقدمها المحل. في حالة الحساسية، تأكد مع النادل."),
 }
 
 # Options sans effet sur le prix, par type de plat (enregistrées en français pour l'équipe, affichées dans la langue du client)
@@ -247,6 +255,8 @@ def ouvrir_fiche(article_id):
 
 def fermer_fiche():
     etat.pop("fiche", None)
+    for k in [k for k in etat if str(k).startswith("qf_")]:  # le compteur repart de la quantité du panier
+        del etat[k]
 
 
 def traduire(opts):
@@ -535,12 +545,23 @@ else:
     cat = st.pills("Catégories", categories, default=categories[0], key="categorie", label_visibility="collapsed",
                    format_func=categorie) or categories[0]
     liste, titre = [a for a in articles if a["nom_categorie"] == cat], categorie(cat)
+# « Populaires ici » (évolutions 2.2, PO-11) : même règle que le badge, les 5 plats les plus servis sur 30 jours,
+# parmi ceux visibles maintenant (hors rupture du jour, dans leurs horaires et en saison)
+pops = [a for a in articles if a["populaire"]]
+if pops and not recherche:
+    with st.container(key="populaires"):
+        st.markdown(f'<div style="font-weight:700;font-size:15px;margin-bottom:4px">{L["populaires_ici"]}</div>', unsafe_allow_html=True)
+        cols_pop = st.columns(len(pops))
+        for c, a in zip(cols_pop, pops):
+            c.button(a["nom_article"], key=f"pop_{a['article_id']}", on_click=ouvrir_fiche, args=(a["article_id"],), width="stretch")
 st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0"><span class="titre" style="font-size:20px">{e(titre)}</span>'
             f'<span style="font-size:13px;color:#64748B">{len(liste)} {L["articles"]}</span></div>', unsafe_allow_html=True)
 
 for a in liste:
     aid = a["article_id"]
-    badge = f'<span class="badge" style="background:#FEF3C7;color:#92400E">{L["populaire"]}</span>' if a["populaire"] else ""
+    # V6 (évolutions 2.2) : badge sous le nom, aligné à gauche, pour qu'un nom long ne le renvoie pas seul sur une ligne
+    badge = (f'<div><span class="badge" style="background:#FEF3C7;color:#92400E;margin:2px 0 2px 0">{L["populaire"]}</span></div>'
+             if a["populaire"] else "")
     with st.container(key=f"carte_art_{aid}"):
         # bouton invisible sous la carte : toucher la carte (hors boutons + et −) ouvre la fiche de l'article
         st.button(a["nom_article"], key=f"voile_{aid}", on_click=ouvrir_fiche, args=(aid,))
@@ -585,6 +606,17 @@ def fiche(a):
           <div><div style="color:#64748B;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
           <div class="titre" style="font-size:24px;color:{MARINE}">{prix(a['prix_ttc'])}</div></div></div>
           <div style="font-size:15px;color:#334155;margin:10px 0 4px">{e(a['description'] or '')}</div>""", unsafe_allow_html=True)
+        # Allergènes (évolutions 2.2, PO-10 : 14 allergènes de l'UE). NULL = non renseigné, jamais présenté comme « aucun ».
+        lang = etat.get("langue", "fr")
+        if a["allergenes"] is None:
+            texte_all = f'<span style="color:#92400E">{L["allerg_inconnu"]}</span>'
+        elif not a["allergenes"]:
+            texte_all = L["allerg_aucun"]
+        else:
+            texte_all = " · ".join(f"<b>{e(db.ALLERGENES[x][1 if lang == 'ar' else 0])}</b>" for x in a["allergenes"])
+        st.markdown(f'<div style="background:#F8FAFC;border-radius:12px;padding:8px 12px;font-size:14px;margin:6px 0">'
+                    f'<div style="font-weight:700">{L["allergenes"]}</div>{texte_all}'
+                    f'<div style="font-size:12px;color:#64748B">{L["allerg_note"]}</div></div>', unsafe_allow_html=True)
         if not ouvert:
             st.caption(L["essentiel"] if not peut_commander else L["ferme"])
             return
@@ -594,7 +626,18 @@ def fiche(a):
             opts = st.pills(L["options"], choix, selection_mode="multi", default=etat.options.get(aid, []),
                             format_func=lambda o: OPTIONS_AR.get(o, o) if etat.get("langue", "fr") == "ar" else o, key=f"opt_{aid}")
         deja = etat.panier.get(aid, 0)
-        q = st.number_input(L["qte"], min_value=1, max_value=20, step=1, value=deja or 1, key=f"qf_{aid}")
+        # V7 (évolutions 2.2) : compteur − 1 + de 44 px au lieu d'un champ numérique
+        cle = f"qf_{aid}"
+        if cle not in etat:
+            etat[cle] = deja or 1
+        with st.container(key=f"compteur_{aid}"):
+            k1, k2, k3 = st.columns([1, 1.2, 1], vertical_alignment="center")
+            k1.button("−", key=f"moins_{aid}", width="stretch", disabled=etat[cle] <= 1,
+                      on_click=lambda: etat.__setitem__(cle, max(1, etat[cle] - 1)))
+            k2.markdown(f"<div style='text-align:center;font-weight:800;font-size:22px'>{etat[cle]}</div>", unsafe_allow_html=True)
+            k3.button("+", key=f"plus_{aid}", width="stretch", type="primary", disabled=etat[cle] >= 20,
+                      on_click=lambda: etat.__setitem__(cle, min(20, etat[cle] + 1)))
+        q = etat[cle]
         if st.button(f"{L['maj'] if deja else L['ajouter']} · \u2066{prix(q * a['prix_ttc'])}\u2069", type="primary", width="stretch",
                      icon=":material/add_shopping_cart:"):
             if q != deja:
