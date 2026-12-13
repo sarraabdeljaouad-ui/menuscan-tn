@@ -1,8 +1,11 @@
 """MenuScan TN - chaîne complète, de la couche brute à l'application (phase 5, complétée en phase 8 : T8.2).
 
 Ordre des tâches (chacune attend la réussite de la précédente) :
-    verifier_sources -> ingerer -> controler_volumes -> dbt_build -> controler_entrepot
+    verifier_sources -> ingerer -> controler_volumes -> ingerer_application -> dbt_build -> controler_entrepot
         -> scorer_resiliation -> copier_application
+
+ingerer_application (évolutions 2.2, D-63) copie dans raw les tables de l'application utiles à l'analyse
+(contacts, ruptures, coûts de revient, appels, avis), pour que dbt calcule aussi les indicateurs qui en dépendent.
 
 Les deux dernières tâches (phase 8) appliquent le modèle de résiliation validé au jalon J8 (sans le réentraîner),
 publient les scores dans le schéma ml de l'entrepôt, puis les copient dans la base de l'application.
@@ -58,6 +61,11 @@ with DAG(
         retries=0,                     # un écart de volume ne se corrige pas en relançant
         doc_md="Recompte chaque fichier et le compare au journal et à la base ; échoue au moindre écart.",
     )
+    ingerer_application = BashOperator(
+        task_id="ingerer_application",
+        bash_command=commande("04_ingestion/ingerer_application.py"),
+        doc_md="Évolutions 2.2 (D-63) : instantané des tables de l'application utiles à l'analyse dans raw.",
+    )
     dbt_build = BashOperator(
         task_id="dbt_build",
         bash_command=commande("05_dbt/lancer_dbt.py", "build"),
@@ -84,5 +92,5 @@ with DAG(
         doc_md="Copie les résultats du schéma ml dans la base de l'application (migrations 010 et 011), en une transaction.",
     )
 
-    (verifier_sources >> ingerer >> controler_volumes >> dbt_build >> controler_entrepot
+    (verifier_sources >> ingerer >> controler_volumes >> ingerer_application >> dbt_build >> controler_entrepot
      >> scorer_resiliation >> copier_application)

@@ -45,3 +45,14 @@ sources:
         description: "Fichier source : ventes/lignes_commande/lignes_commande_AAAA_MM.csv, 36 fichiers."
       - name: chargements
         description: Journal de l'ingestion, une ligne par fichier et par lancement.
+      # Évolutions 2.2 (D-63) : tables de l'application copiées par 04_ingestion/ingerer_application.py (instantané complet)
+      - name: application_contacts
+        description: "Application, table contacts_etablissement (migration 013) : journal des contacts du succès client, sans l'auteur."
+      - name: application_ruptures
+        description: "Application, table ruptures (migration 005) : article indisponible pour une journée, sans le compte qui l'a signalé."
+      - name: application_couts_revient
+        description: "Application, colonnes cout_revient et date_maj_cout de articles (migration 009) : coûts saisis par les gérants."
+      - name: application_appels
+        description: "Application, table appels (migrations 004 et 012) : appels des clients et prise en charge, sans le serveur (D-60)."
+      - name: application_avis
+        description: "Application, table avis (migration 008) : note du client après le service, sans le commentaire libre."

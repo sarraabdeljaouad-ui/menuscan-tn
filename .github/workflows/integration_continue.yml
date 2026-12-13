@@ -90,15 +90,17 @@ jobs:
         run: python 04_ingestion/ingerer.py --reinitialiser
       - name: Contrôle des volumes de l'ingestion
         run: python 04_ingestion/controler.py
+      - name: Base de l'application, migrations et contrôles qualité
+        run: python 02_oltp/charger_base_app.py --reinitialiser
+      - name: Copie des tables de l'application dans raw (évolutions 2.2, D-63)
+        run: python 04_ingestion/ingerer_application.py
       - name: dbt build (modèles, snapshot, tests)
         run: python 05_dbt/lancer_dbt.py build
       - name: Contrôles de l'entrepôt et critère J5 (au moins 95 % des anomalies retrouvées)
         run: |
           python 05_dbt/controler_entrepot.py
-          grep -q "Critère du jalon J5 : au moins 95 % (atteint)" 05_dbt/rapport_validation.md
+          grep "Critère du jalon J5 : au moins 95 % (atteint)" 05_dbt/rapport_validation.md
 
-      - name: Base de l'application, migrations et contrôles qualité
-        run: python 02_oltp/charger_base_app.py --reinitialiser
       - name: Chargement de la démonstration en ligne (base locale, pas Neon)
         env:
           POSTGRES_DB: menuscan_demo
