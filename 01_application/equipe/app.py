@@ -85,8 +85,13 @@ else:
         pages.append(st.Page("vues/activite.py", title="Activité des tables", icon=":material/table_restaurant:", url_path="activite"))
         pages.append(st.Page("vues/cloture.py", title="Clôture de la journée", icon=":material/point_of_sale:", url_path="cloture"))
         pages.append(st.Page("vues/qr_codes.py", title="Tables et QR codes", icon=":material/qr_code_2:", url_path="qr"))
-        pages.append(st.Page("vues/recommandations.py", title="Plats recommandés", icon=":material/recommend:",
-                             url_path="recommandations"))
+        # Menu latéral en deux sections, comme la maquette Gérant 3 des évolutions 2.2 (D-56)
+        pages = {"Opérations": pages,
+                 "Analyses (Pro)": [
+                     st.Page("vues/ingenierie.py", title="Ingénierie de menu", icon=":material/scatter_plot:",
+                             url_path="ingenierie-menu"),
+                     st.Page("vues/recommandations.py", title="Plats recommandés", icon=":material/recommend:",
+                             url_path="recommandations")]}
     with st.sidebar:
         role = "Gérant" if u["role"] == "gerant" else "Serveur"
         st.markdown(f"""<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:8px">

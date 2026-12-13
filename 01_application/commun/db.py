@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -1115,3 +1115,10 @@ def evolution_score(p, p_prec, alerte, alerte_prec):
     if float(p) >= BOND_FACTEUR * float(p_prec) and ecart >= BOND_POINTS:
         return texte + " · bond", True
     return texte, False
+
+
+def ingenierie_menu(etablissement_id):
+    """Ingénierie de menu (évolutions 2.2, migration 016) : classe K22 de chaque article, calculée par dbt (D-57).
+    La copie est faite chaque nuit par 02_oltp/copier_resultats_ml.py ; l'application ne recalcule rien."""
+    return lire("""SELECT * FROM ingenierie_menu WHERE etablissement_id = :e
+                   ORDER BY classe IS NULL, quantite_ajustee DESC, nom_article""", e=etablissement_id)

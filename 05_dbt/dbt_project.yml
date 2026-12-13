@@ -24,6 +24,8 @@ vars:
   fuseau: "Africa/Tunis"             # heure de Tunis, UTC+1 sans heure d'été (DQ-34)
   fenetre_retard_jours: 5            # une commande envoyée dans les 5 derniers jours peut ne pas être encore reçue (DQ-35, D-32)
   vue360_mois: 6                     # Vue 360 établissement : période des indicateurs = les N derniers mois jusqu'à date_arrete (évolutions 2.2)
+  ingenierie_jours: 30               # Ingénierie de menu : période = les N derniers jours jusqu'à date_arrete (évolutions 2.2, D-62)
+  ingenierie_couts_estimes: true     # D-67 : sans coût saisi, taux estimé de la catégorie (affiché « estimé ») ; false = listé à part
 
 models:
   menuscan:

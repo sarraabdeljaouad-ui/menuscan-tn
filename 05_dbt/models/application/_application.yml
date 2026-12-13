@@ -39,3 +39,27 @@ models:
         data_tests: [not_null]
       - name: alerte
         data_tests: [not_null]
+  - name: app_ingenierie_menu
+    description: "Ingénierie de menu (évolutions 2.2, B1) : classe K22 de chaque article proposé des établissements Pro actifs, sur les N derniers jours, jours de rupture exclus (D-62), coût saisi ou estimé (D-67)."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "article_id"
+    columns:
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: statut_cout
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['saisi', 'estimé', 'sans coût']
+      - name: classe
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Vedette', 'Cheval de labour', 'Énigme', 'Poids mort']

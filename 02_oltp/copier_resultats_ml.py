@@ -27,6 +27,10 @@ COL_VUE360 = ("etablissement_id, nom_etablissement, ville, formule_actuelle_id, 
               "factures_emises, factures_payees_retard, factures_impayees, k17_taux_retard, k17_taux_retard_parc, "
               "tickets, tickets_resolus, k18_delai_median_h, k18_satisfaction, k18_satisfaction_parc")
 
+COL_INGENIERIE = ("etablissement_id, article_id, nom_article, nom_categorie, statut_article, date_debut, date_fin, nb_jours, "
+                  "vues_fiche, commandes, quantite, jours_rupture, jours_disponibles, quantite_ajustee, "
+                  "ca_ttc, statut_cout, cout_revient, marge_ttc, marge_unitaire, nb_plats, seuil_popularite, "
+                  "seuil_marge_unitaire, classe")
 TABLES = {
     # table de l'application : (requête sur l'entrepôt, colonnes)
     "ml_score_resiliation": (
@@ -50,6 +54,8 @@ TABLES = {
     "ml_score_historique": (
         "SELECT etablissement_id, mois_observe, probabilite, rang, alerte, publie_le FROM ml.score_historique",
         "etablissement_id, mois_observe, probabilite, rang, alerte, publie_le"),
+    # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
+    "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
     # Vue 360 établissement (évolutions 2.2, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
     "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
     "vue360_usage_mensuel": (
@@ -59,7 +65,7 @@ TABLES = {
         "SELECT etablissement_id, date_evenement, type_evenement, libelle, alerte FROM application.app_vue360_historique",
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
-MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores")
+MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu")
 
 
 def connecter_entrepot():
