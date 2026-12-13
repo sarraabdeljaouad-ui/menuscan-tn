@@ -12,7 +12,8 @@ from datetime import time
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, GRIS, e, icone_article, pl, prix
+from commun.recherche import chercher
+from commun.theme import BLEU, GRIS, e, icone_article, pills_defilantes, pl, prix
 
 u = st.session_state.get("utilisateur")
 if not u:
@@ -120,11 +121,28 @@ if ruptures:
     options[f"En rupture ({len(ruptures)})"] = lambda a: a["rupture"]
 if hors_saison:
     options[f"Hors saison ({len(hors_saison)})"] = lambda a: not a["en_saison"]
-f1, f2 = st.columns([3, 1.2], vertical_alignment="bottom")
-choix = f1.pills("Filtre", list(options), default=list(options)[0], key="filtre_menu", label_visibility="collapsed") or list(options)[0]
-q = f2.text_input("Rechercher", placeholder="Rechercher un article", icon=":material/search:", label_visibility="collapsed").strip().lower()
-liste = [a for a in actifs if options.get(choix, options[list(options)[0]])(a)
-         and (not q or q in a["nom_article"].lower() or q in (a["description"] or "").lower())]
+def effacer_recherche():
+    st.session_state["recherche_gerant"] = ""
+
+
+f1, f2 = st.columns([3, 1.3], vertical_alignment="center")
+with f1:  # flèches ‹ › : les filtres suivants arrivent trois par trois (évolutions 2.2)
+    choix = pills_defilantes(list(options), "filtre_menu", par_page=5, pas=3)
+with f2.container(key="recherche_gerant_bloc"):
+    r1, r2 = st.columns([6, 1], vertical_alignment="center")
+    q = r1.text_input("Rechercher", placeholder="Rechercher un article", icon=":material/search:", label_visibility="collapsed",
+                      key="recherche_gerant").strip()
+    if q:
+        r2.button("×", key="effacer_recherche", on_click=effacer_recherche, help="Effacer la recherche", width="stretch")
+liste = [a for a in actifs if options.get(choix, options[list(options)[0]])(a)]
+exact = True
+if q:  # sans accents ni majuscules, articles proches en cas de faute de frappe
+    liste, exact = chercher(liste, q)
+    if not liste:
+        st.info(f"Aucun article ne correspond à « {q} ». Essayez un autre mot.")
+        st.button("Voir tous les articles", on_click=effacer_recherche, icon=":material/restaurant_menu:")
+    elif not exact:
+        st.caption(f"Pas de résultat exact pour « {q} » : voici les articles les plus proches.")
 rangs = {c: i for i, c in enumerate(noms_cat)}
 
 # ---------- Liste en colonnes (V5) ----------
@@ -136,8 +154,6 @@ with st.container(key="tableau_menu"):
     cols = st.columns(LARGEURS, vertical_alignment="center")
     for c, t in zip(cols, ENTETES):
         c.markdown(f'<div class="entete-menu" style="text-align:{"right" if t in DROITE else "left"}">{t}</div>', unsafe_allow_html=True)
-    if not liste:
-        st.caption("Aucun article ne correspond.")
     for a in liste:
         aid = a["article_id"]
         texte, fond, couleur = dispo(a)

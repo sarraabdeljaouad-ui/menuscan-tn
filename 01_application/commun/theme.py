@@ -72,6 +72,14 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .st-key-populaires [data-testid="stColumn"] {{ flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; }}
 .st-key-populaires .stButton button {{ min-height: 44px; border-radius: 16px; background: #FFFFFF; padding: 4px 10px; }}
 .st-key-populaires .stButton button p {{ white-space: nowrap; font-size: 14px; }}
+[class*="st-key-defil_"] > div > [data-testid="stHorizontalBlock"], [class*="st-key-defil_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 4px; }}
+[class*="st-key-defil_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
+[class*="st-key-defil_"] [data-testid="stColumn"]:first-child, [class*="st-key-defil_"] [data-testid="stColumn"]:last-child {{ flex: 0 0 42px !important; width: 42px !important; }}
+[class*="st-key-defil_"] .stButton button {{ min-height: 40px; min-width: 40px; padding: 0; border-radius: 999px; }}
+[class*="st-key-defil_"] .stButton button p {{ font-size: 24px; font-weight: 700; line-height: 1; }}
+[class*="st-key-defil_"] [data-testid="stButtonGroup"] > div {{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }}
+[class*="st-key-recherche_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 6px; }}
+[class*="st-key-recherche_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
 .entete-menu {{ font-size: 14px; font-weight: 600; color: #475569; }}
 [class*="st-key-voile_"] .stButton, [class*="st-key-voile_"] button {{ width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]),
@@ -199,3 +207,37 @@ def icone_categorie(nom_categorie, rang, cle=None):
     return (f'<div style="width:52px;height:52px;flex:none;border-radius:14px;background:{fond};display:flex;align-items:center;justify-content:center">'
             f'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{MARINE}" stroke-width="1.8" '
             f'stroke-linecap="round" stroke-linejoin="round"><path d="{ICONES[cle]}"/></svg></div>')
+
+
+def pills_defilantes(options, cle, par_page, pas=2, format_func=str):
+    """Rangée de filtres avec deux petites flèches (évolutions 2.2) : ‹ fait revenir, › fait venir les suivants, `pas` à la fois.
+    La sélection est gardée quand on fait défiler. Renvoie l'option choisie (la première par défaut)."""
+    ss = st.session_state
+    choix = ss.get(f"{cle}_choix")
+    if choix not in options:
+        choix = options[0]
+        ss[f"{cle}_choix"] = choix
+    debut = max(0, min(ss.get(f"{cle}_debut", 0), max(0, len(options) - par_page)))
+    fenetre = options[debut:debut + par_page]
+
+    def oublier():  # les rangées déjà affichées reprennent la sélection courante
+        for k in [k for k in ss if str(k).startswith(f"{cle}_pills_")]:
+            del ss[k]
+
+    def deplacer(n):
+        ss[f"{cle}_debut"] = max(0, min(debut + n, max(0, len(options) - par_page)))
+        oublier()
+
+    def choisir():
+        v = ss.get(f"{cle}_pills_{debut}")
+        if v:
+            ss[f"{cle}_choix"] = v
+
+    with st.container(key=f"defil_{cle}"):
+        g, m, d = st.columns([0.55, 9, 0.55], vertical_alignment="center")
+        g.button("‹", key=f"{cle}_gauche", disabled=debut == 0, on_click=deplacer, args=(-pas,), help="Catégories précédentes")
+        m.pills("Filtre", fenetre, default=choix if choix in fenetre else None, key=f"{cle}_pills_{debut}", on_change=choisir,
+                format_func=format_func, label_visibility="collapsed")
+        d.button("›", key=f"{cle}_droite", disabled=debut + par_page >= len(options), on_click=deplacer, args=(pas,),
+                 help="Catégories suivantes")
+    return choix

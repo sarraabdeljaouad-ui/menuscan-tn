@@ -11,7 +11,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from commun import db, theme  # noqa: E402
-from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_article  # noqa: E402
+from commun.recherche import chercher  # noqa: E402
+from commun.theme import BLEU, CLAIR, GRIS, MARINE, e, icone_article, pills_defilantes  # noqa: E402
 
 
 def prix(x):
@@ -56,7 +57,9 @@ T = {
                allerg_inconnu="Allergènes non renseignés par l'établissement : demandez au serveur avant de commander.",
                allerg_aucun="Aucun des 14 allergènes majeurs, selon l'établissement.",
                allerg_note="Information donnée par l'établissement. En cas d'allergie, confirmez avec le serveur.",
-               allerg_demo="Exemple de démonstration : allergènes types de la recette, pas la déclaration d'un établissement réel."),
+               allerg_demo="Exemple de démonstration : allergènes types de la recette, pas la déclaration d'un établissement réel.",
+               effacer="Effacer la recherche", aucun_res="Aucun plat ne correspond à « {q} ». Essayez un autre mot.",
+               proches="Pas de résultat exact pour « {q} » : voici les plats les plus proches.", tout_menu="Voir tout le menu"),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
                note="ملاحظة للنادل", note_ex="مثال: كابوسان ساخن جدًا، بدون سكر", appeler="نداء النادل",
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
@@ -90,7 +93,9 @@ T = {
                allerg_inconnu="لم يحدد المحل مسببات الحساسية: اسأل النادل قبل الطلب.",
                allerg_aucun="لا يحتوي على أي من مسببات الحساسية الأربعة عشر الرئيسية، حسب المحل.",
                allerg_note="معلومة يقدمها المحل. في حالة الحساسية، تأكد مع النادل.",
-               allerg_demo="مثال للعرض التوضيحي: مسببات الحساسية المعتادة في الوصفة، وليست تصريحًا من محل حقيقي."),
+               allerg_demo="مثال للعرض التوضيحي: مسببات الحساسية المعتادة في الوصفة، وليست تصريحًا من محل حقيقي.",
+               effacer="مسح البحث", aucun_res="لا يوجد طبق يطابق « {q} ». جرّب كلمة أخرى.",
+               proches="لا توجد نتيجة مطابقة لـ « {q} »: إليك الأطباق الأقرب.", tout_menu="عرض القائمة كاملة"),
 }
 
 # Options sans effet sur le prix, par type de plat (enregistrées en français pour l'équipe, affichées dans la langue du client)
@@ -538,14 +543,26 @@ if not peut_commander:
     st.info(L["essentiel"])
 elif not ouvert:
     st.warning(L["ferme"])
-recherche = st.text_input("Recherche", placeholder=L["recherche"], label_visibility="collapsed", icon=":material/search:").strip().lower()
+# Recherche (évolutions 2.2) : sans accents ni majuscules, plats proches en cas de faute, bouton × pour revenir au menu
+def effacer_recherche():
+    etat["recherche_menu"] = ""
+
+
+with st.container(key="recherche_client"):
+    r1, r2 = st.columns([9, 1.2], vertical_alignment="center")
+    recherche = r1.text_input("Recherche", placeholder=L["recherche"], label_visibility="collapsed", icon=":material/search:",
+                              key="recherche_menu").strip()
+    if recherche:
+        r2.button("×", key="effacer_recherche", on_click=effacer_recherche, help=L["effacer"], width="stretch")
 categories = list(dict.fromkeys(a["nom_categorie"] for a in articles))
 rangs = {c: i for i, c in enumerate(categories)}
+exact = True
 if recherche:
-    liste, titre = [a for a in articles if recherche in a["nom_article"].lower() or recherche in (a["description"] or "").lower()], f"« {recherche} »"
+    liste, exact = chercher(articles, recherche)
+    titre = f"« {recherche} »"
 else:
-    cat = st.pills("Catégories", categories, default=categories[0], key="categorie", label_visibility="collapsed",
-                   format_func=categorie) or categories[0]
+    # Flèches ‹ › pour faire venir les catégories suivantes, deux par deux (évolutions 2.2)
+    cat = pills_defilantes(categories, "cat_client", par_page=3, pas=2, format_func=categorie)
     liste, titre = [a for a in articles if a["nom_categorie"] == cat], categorie(cat)
 # « Populaires ici » (évolutions 2.2, PO-11) : même règle que le badge, les 5 plats les plus servis sur 30 jours,
 # parmi ceux visibles maintenant (hors rupture du jour, dans leurs horaires et en saison)
@@ -558,6 +575,12 @@ if pops and not recherche:
             c.button(a["nom_article"], key=f"pop_{a['article_id']}", on_click=ouvrir_fiche, args=(a["article_id"],), width="stretch")
 st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0"><span class="titre" style="font-size:20px">{e(titre)}</span>'
             f'<span style="font-size:13px;color:#64748B">{len(liste)} {L["articles"]}</span></div>', unsafe_allow_html=True)
+
+if recherche and not liste:
+    st.info(L["aucun_res"].format(q=recherche))
+    st.button(L["tout_menu"], on_click=effacer_recherche, icon=":material/restaurant_menu:", width="stretch", key="tout_menu")
+elif recherche and not exact:
+    st.caption(L["proches"].format(q=recherche))
 
 for a in liste:
     aid = a["article_id"]
