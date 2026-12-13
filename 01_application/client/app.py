@@ -55,7 +55,8 @@ T = {
                populaires_ici="Populaires ici", allergenes="Allergènes",
                allerg_inconnu="Allergènes non renseignés par l'établissement : demandez au serveur avant de commander.",
                allerg_aucun="Aucun des 14 allergènes majeurs, selon l'établissement.",
-               allerg_note="Information donnée par l'établissement. En cas d'allergie, confirmez avec le serveur."),
+               allerg_note="Information donnée par l'établissement. En cas d'allergie, confirmez avec le serveur.",
+               allerg_demo="Exemple de démonstration : allergènes types de la recette, pas la déclaration d'un établissement réel."),
     "ar": dict(recherche="ابحث عن طبق أو مشروب…", panier="عرض السلة", ma_commande="طلبي", envoyer="إرسال الطلب",
                note="ملاحظة للنادل", note_ex="مثال: كابوسان ساخن جدًا، بدون سكر", appeler="نداء النادل",
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
@@ -88,7 +89,8 @@ T = {
                populaires_ici="الأكثر طلبًا هنا", allergenes="مسببات الحساسية",
                allerg_inconnu="لم يحدد المحل مسببات الحساسية: اسأل النادل قبل الطلب.",
                allerg_aucun="لا يحتوي على أي من مسببات الحساسية الأربعة عشر الرئيسية، حسب المحل.",
-               allerg_note="معلومة يقدمها المحل. في حالة الحساسية، تأكد مع النادل."),
+               allerg_note="معلومة يقدمها المحل. في حالة الحساسية، تأكد مع النادل.",
+               allerg_demo="مثال للعرض التوضيحي: مسببات الحساسية المعتادة في الوصفة، وليست تصريحًا من محل حقيقي."),
 }
 
 # Options sans effet sur le prix, par type de plat (enregistrées en français pour l'équipe, affichées dans la langue du client)
@@ -616,7 +618,9 @@ def fiche(a):
             texte_all = " · ".join(f"<b>{e(db.ALLERGENES[x][1 if lang == 'ar' else 0])}</b>" for x in a["allergenes"])
         st.markdown(f'<div style="background:#F8FAFC;border-radius:12px;padding:8px 12px;font-size:14px;margin:6px 0">'
                     f'<div style="font-weight:700">{L["allergenes"]}</div>{texte_all}'
-                    f'<div style="font-size:12px;color:#64748B">{L["allerg_note"]}</div></div>', unsafe_allow_html=True)
+                    f'<div style="font-size:12px;color:#64748B">'
+                    f'{L["allerg_demo"] if db.demo_en_ligne() and a["allergenes"] is not None else L["allerg_note"]}</div></div>',
+                    unsafe_allow_html=True)
         if not ouvert:
             st.caption(L["essentiel"] if not peut_commander else L["ferme"])
             return

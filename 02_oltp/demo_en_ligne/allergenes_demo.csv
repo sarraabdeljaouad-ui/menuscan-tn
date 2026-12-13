@@ -1,0 +1,84 @@
+nom_article,allergenes
+Frites,
+Frites fromage,lait
+Salade verte,moutarde
+Café crème,lait
+Café turc,
+Cappuccino,lait
+Capucin,lait
+Chocolat chaud,lait
+Express,
+Latte macchiato,lait
+Thé aux pignons,
+Thé à la menthe,
+Café glacé,lait
+Citronnade,
+"Eau minérale 0,5 L",
+Eau minérale 1 L,
+Mojito sans alcool,
+Soda canette,
+Thé glacé,
+Burger classique,gluten|oeufs|moutarde|sesame
+Burger poulet,gluten|oeufs|moutarde|sesame
+Cheeseburger,gluten|oeufs|lait|moutarde|sesame
+Crêpe Nutella,gluten|oeufs|lait|fruits_a_coque
+Crêpe fromage,gluten|oeufs|lait
+Gaufre chocolat,gluten|oeufs|soja|lait
+Pancakes,gluten|oeufs|lait
+Assida zgougou,gluten|lait|fruits_a_coque
+Crème caramel,oeufs|lait
+Fruits de saison,
+Tiramisu,gluten|oeufs|lait
+Brik à l'oeuf,gluten|oeufs|poissons
+Chorba,gluten|celeri
+Lablabi,gluten|oeufs
+Salade méchouia,oeufs|poissons
+Salade tunisienne,oeufs|poissons
+Bouza,lait|fruits_a_coque|sesame
+Coupe glacée,oeufs|lait|fruits_a_coque
+Sorbet citron,
+Brochettes de poulet,
+Côtelettes d'agneau,
+Merguez grillées,sulfites
+Jus d'orange,
+Jus de citron,
+Jus de fraise,
+Milk-shake,lait
+Smoothie,lait
+Ojja merguez,oeufs|sulfites
+Omelette,oeufs|lait
+Petit-déjeuner continental,gluten|oeufs|lait
+Petit-déjeuner tunisien,gluten|oeufs|lait
+Pizza 4 fromages,gluten|lait
+Pizza margherita,gluten|lait
+Pizza thon,gluten|poissons|lait
+Couscous agneau,gluten|celeri
+Couscous poisson,gluten|poissons|celeri
+Kafteji,oeufs
+Mloukhia,
+Ojja fruits de mer,crustaces|oeufs|mollusques
+Poisson du jour,poissons
+Penne au poulet,gluten|lait
+Spaghetti bolognaise,gluten|celeri
+Spaghetti fruits de mer,gluten|crustaces|mollusques
+Baklawa,gluten|lait|fruits_a_coque
+Cheesecake,gluten|oeufs|lait
+Kaak warka,gluten|fruits_a_coque
+Makroudh,gluten
+Mille-feuille,gluten|oeufs|lait
+Tarte au citron,gluten|oeufs|lait
+Baguette farcie,gluten|oeufs|poissons
+Chapati,gluten|oeufs|poissons|lait
+Fricassé,gluten|oeufs|poissons
+Libanais,gluten|lait|sesame
+Mlawi thon,gluten|oeufs|poissons
+Tacos poulet,gluten|lait
+Tacos viande hachée,gluten|lait
+Infusion verveine,
+Thé rouge,
+Thé vert,
+Bambalouni,gluten
+Cake maison,gluten|oeufs|lait
+Croissant,gluten|oeufs|lait
+Croissant aux amandes,gluten|oeufs|lait|fruits_a_coque
+Pain au chocolat,gluten|oeufs|soja|lait

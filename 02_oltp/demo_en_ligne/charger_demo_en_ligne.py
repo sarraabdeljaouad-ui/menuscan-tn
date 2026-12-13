@@ -141,6 +141,23 @@ def creer_sequences():
         cnx.close()
 
 
+def charger_allergenes():
+    """Allergènes types des recettes, pour la démonstration seulement (voir LISEZMOI_allergenes.md). Liste fermée de l'UE."""
+    lignes = list(csv.DictReader(open(ICI / "allergenes_demo.csv", encoding="utf-8")))
+    cnx = connecter()
+    try:
+        with cnx.cursor() as cur:
+            n = 0
+            for l in lignes:
+                codes = [c for c in (l["allergenes"] or "").split("|") if c]
+                cur.execute("UPDATE menuscan.articles SET allergenes = %s::VARCHAR(20)[] WHERE nom_article = %s", (codes, l["nom_article"]))
+                n += cur.rowcount
+        cnx.commit()
+        print(f"   {n} articles renseignés")
+    finally:
+        cnx.close()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--sans-decalage", action="store_true", help="garde les dates d'origine (janvier à juin 2026)")
@@ -158,6 +175,8 @@ def main():
     charger_ml()
     print("4. Séquences d'identifiants")
     creer_sequences()
+    print("5. Allergènes de démonstration (allergenes_demo.csv)")
+    charger_allergenes()
     print("\nDémonstration prête.")
 
 
