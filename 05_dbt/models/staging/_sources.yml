@@ -56,3 +56,7 @@ sources:
         description: "Application, table appels (migrations 004 et 012) : appels des clients et prise en charge, sans le serveur (D-60)."
       - name: application_avis
         description: "Application, table avis (migration 008) : note du client après le service, sans le commentaire libre."
+      - name: application_cartes
+        description: "Application, table cartes (migration 017) : cartes saisonnières programmées par le gérant (dates saisies, D-69)."
+      - name: application_articles_carte
+        description: "Application, table articles_carte (migration 017) : articles de chaque carte saisonnière."

@@ -9,7 +9,7 @@ TEXTE, GRIS, ORANGE = "#0F172A", "#475569", "#F59E0B"
 VIOLET, VIOLET_CLAIR = "#5B21B6", "#EDE9FE"  # servi, à encaisser
 CASES = {  # plan de salle : état -> (libellé, fond, texte), du plus urgent au moins urgent
     "appel": ("Appel", ORANGE, "#422006"), "commande": ("Commande", BLEU, "#FFFFFF"),
-    "encaisser": ("À encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#64748B")}
+    "encaisser": ("À encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#475569")}  # V9 : contraste 7,0 au lieu de 4,34
 
 CSS = f"""
 <style>
@@ -18,7 +18,7 @@ CSS = f"""
 .block-container {{ padding-top: 2.2rem; }}
 [class*="st-key-carte"] [data-testid="stHorizontalBlock"], .st-key-barre [data-testid="stHorizontalBlock"], .st-key-entete [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 8px; }}
 [class*="st-key-carte"] [data-testid="stColumn"], .st-key-barre [data-testid="stColumn"], .st-key-entete [data-testid="stColumn"] {{ min-width: 0 !important; }}
-[class*="st-key-carte"] .stButton button {{ min-height: 38px; padding: 0 6px; }}
+[class*="st-key-carte"] .stButton button {{ min-height: 44px; padding: 0 6px; }}
 [data-testid="stIconMaterial"], .material-symbols-rounded {{ font-family: "Material Symbols Rounded" !important; }}
 h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sans-serif !important; font-weight: 800 !important; color: {TEXTE}; letter-spacing: -0.01em; }}
 .stApp {{ background: {FOND}; }}
@@ -28,10 +28,10 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [data-testid="stSidebar"] [data-testid="stPopoverButton"] {{ background: transparent !important; border: 1px solid rgba(255,255,255,.3) !important; color: #FFFFFF !important; }}
 [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {{ background: rgba(255,255,255,0.16); }}
 [data-testid="stSidebar"] [data-testid="stSelectbox"] input, [data-testid="stSidebar"] [data-testid="stSelectbox"] button, [data-testid="stSidebar"] [data-testid="stSelectbox"] [role="group"] {{ color: {TEXTE} !important; -webkit-text-fill-color: {TEXTE}; background: #FFFFFF; }}
-.st-key-entete .stButton button {{ background: transparent !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px; min-height: 40px; }}
+.st-key-entete .stButton button {{ background: transparent !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px; min-height: 44px; }}
 [data-testid="stButtonGroup"] button[data-selected="true"] {{ background: {BLEU} !important; border-color: {BLEU} !important; }}
 [data-testid="stButtonGroup"] button[data-selected="true"] p {{ color: #FFFFFF !important; }}
-.stButton button, .stFormSubmitButton > button {{ border-radius: 12px; min-height: 42px; font-weight: 600; }}
+.stButton button, .stFormSubmitButton > button, [data-testid="stPopover"] button {{ border-radius: 12px; min-height: 44px; font-weight: 600; }}  /* V8 : 44 px au moins */
 .stButton button[kind="primary"] {{ background: {BLEU}; border-color: {BLEU}; }}
 .stTextInput input, .stTextArea textarea {{ border-radius: 14px; }}
 [class*="st-key-carte"] {{ background: #FFFFFF; border-radius: 18px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
@@ -82,6 +82,8 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .fleche-defil.gauche {{ left: 0; }}
 .fleche-defil.droite {{ right: 0; }}
 .fleche-defil:disabled {{ color: #CBD5E1; cursor: default; }}
+[class*="st-key-carte_parcours"], [class*="st-key-carte_affluence"], .st-key-carte_regarder, .st-key-carte_appels_stats {{ background: #FFFFFF; border-radius: 18px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+.st-key-kpi_tb .kpi .v {{ font-size: 26px !important; white-space: nowrap; }}
 .entete-menu {{ font-size: 14px; font-weight: 600; color: #475569; }}
 [class*="st-key-voile_"] .stButton, [class*="st-key-voile_"] button {{ width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]),
@@ -95,7 +97,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [class*="st-key-a_"] {{ align-self: flex-end !important; }}
 [class*="st-key-a_"] .stButton {{ justify-content: flex-end; }}
 [class*="st-key-p_"] .stButton button, [class*="st-key-m_"] .stButton button,
-[class*="st-key-pp_"] .stButton button, [class*="st-key-pm_"] .stButton button {{ width: 36px !important; height: 36px; min-height: 36px !important; border-radius: 50% !important; padding: 0 !important; }}
+[class*="st-key-pp_"] .stButton button, [class*="st-key-pm_"] .stButton button {{ width: 44px !important; height: 44px; min-height: 44px !important; border-radius: 50% !important; padding: 0 !important; }}
 [class*="st-key-a_"] .stButton button p, [class*="st-key-p_"] .stButton button p, [class*="st-key-pp_"] .stButton button p {{ font-size: 22px; font-weight: 500; line-height: 1; }}
 /* Panier vide : seule la cloche reste, en bas à gauche (les boutons de Streamlit Cloud sont à droite) */
 .st-key-cloche_flottante {{ position: fixed; bottom: 14px; left: 14px; width: auto !important; z-index: 999; }}

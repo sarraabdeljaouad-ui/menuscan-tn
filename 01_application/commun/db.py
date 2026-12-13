@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -391,6 +391,41 @@ def indicateurs(etablissement_id):
     return dict(n_jour=jour["n"], ca_jour=float(jour["ca"]), ca_semaine=float(avant["ca"]), jour_semaine=s7,
                 n_mois=mois["n"], panier=mois["panier"], delai=mois["delai"], sessions=conv["s"], taux=conv["t"], debut_mois=m0,
                 glissante=glissante)
+
+
+def indicateurs_jour(etablissement_id):
+    """Évolutions 2.2 (tâche 10) : chiffres d'aujourd'hui pour la période « Aujourd'hui » du tableau de bord (état en direct,
+    calculé par l'application ; les autres périodes viennent de l'entrepôt, D-57)."""
+    n = maintenant()
+    j0 = datetime.combine(n.date(), datetime.min.time())
+    c = un("""SELECT COUNT(*) AS n, COALESCE(SUM(montant_total_ttc), 0) AS ca, AVG(montant_total_ttc) AS panier,
+                     AVG(EXTRACT(EPOCH FROM date_heure_service - date_heure_commande) / 60) AS delai
+              FROM commandes WHERE etablissement_id = :e AND statut_commande = 'servie' AND date_heure_commande BETWEEN :d AND :f""",
+           e=etablissement_id, d=j0, f=n)
+    s = un("""SELECT COUNT(*) AS s, AVG(CASE WHEN a_commande THEN 1.0 ELSE 0 END) AS t FROM sessions
+              WHERE etablissement_id = :e AND debut_session BETWEEN :d AND :f""", e=etablissement_id, d=j0, f=n)
+    a = un("SELECT COUNT(*) AS n, AVG(note) AS note FROM avis WHERE etablissement_id = :e AND date_heure BETWEEN :d AND :f",
+           e=etablissement_id, d=j0, f=n)
+    return dict(n=c["n"], ca=float(c["ca"]), panier=c["panier"], delai=c["delai"], sessions=s["s"], taux=s["t"],
+                nb_avis=a["n"], note=a["note"])
+
+
+# ---------- Tableau de bord du gérant (évolutions 2.2, migration 018, D-66) : copies des modèles dbt app_tableau_bord_* ----------
+
+def tb_indicateurs(etablissement_id):
+    return lire("SELECT * FROM tb_indicateurs WHERE etablissement_id = :e ORDER BY ordre", e=etablissement_id)
+
+
+def tb_affluence(etablissement_id):
+    return lire("SELECT jour_semaine, heure, commandes_servies FROM tb_affluence WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def tb_appels(etablissement_id):
+    return un("SELECT * FROM tb_appels WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def tb_alertes(etablissement_id):
+    return lire("SELECT rang, type_alerte, texte, lien FROM tb_alertes WHERE etablissement_id = :e ORDER BY rang", e=etablissement_id)
 
 
 def meilleures_ventes(etablissement_id):

@@ -91,7 +91,7 @@ with droite:
           <div style="color:{GRIS};font-size:14px">{action}.</div></div>""", unsafe_allow_html=True)
 
 # Bandeau : coûts estimés, articles sans coût, articles non servis
-non_servis = df[(df.quantite == 0) & (df.statut_article == "propose")]
+non_servis = df[(df.quantite == 0) & (df.statut_article == "propose") & (df.jours_disponibles > 0)]
 sans_cout = df[(df.statut_cout == "sans coût") & (df.quantite > 0)]
 morceaux = []
 if estimes:
@@ -99,6 +99,14 @@ if estimes:
                     "(« estimé », pas un coût réel).")
 if len(sans_cout):
     morceaux.append(f"<b>Sans coût saisi :</b> {e(', '.join(sans_cout.nom_article))}, listés à part.")
+hs = df[(df.jours_hors_saison > 0) & (df.jours_disponibles > 0) & df.classe.notna()]
+hs_tout = df[(df.jours_hors_saison > 0) & (df.jours_disponibles == 0)]
+if len(hs):  # D-69 : la popularité est jugée sur les jours en saison, comme pour les ruptures
+    morceaux.append("<b>Hors saison sur la période :</b> " + e(", ".join(
+        f"{a.nom_article} ({pl(int(a.jours_hors_saison), 'jour')} hors saison)" for a in hs.itertuples()))
+        + ", jugés sur leurs jours en saison.")
+if len(hs_tout):
+    morceaux.append(f"<b>Hors saison toute la période :</b> {e(', '.join(hs_tout.nom_article))} (non classés).")
 if len(non_servis):
     morceaux.append(f"<b>Non servis sur la période :</b> {e(', '.join(non_servis.nom_article))} (non classés).")
 if morceaux:
@@ -115,6 +123,7 @@ tableau = pd.DataFrame({
     "Article": vue.nom_article + vue.statut_article.map(lambda s: " (retiré)" if s == "retire" else ""),
     "Vues fiche": vue.vues_fiche, "Commandes": vue.commandes, "Servis": vue.quantite,
     "Jours en rupture": vue.jours_rupture.map(lambda j: str(j) if j else "–"),
+    "Hors saison": vue.jours_hors_saison.map(lambda j: f"{j} j" if j else "–"),
     "Marge unitaire": vue.marge_unitaire.map(prix), "Coût": vue.statut_cout,
     "Classe": vue.classe, "Action suggérée": vue.classe.map(lambda k: CLASSES[k][2])})
 st.dataframe(tableau.style.apply(lambda col: [f"color:{CLASSES[k][0]};font-weight:600" for k in vue.classe], subset=["Classe"]),
@@ -122,7 +131,7 @@ st.dataframe(tableau.style.apply(lambda col: [f"color:{CLASSES[k][0]};font-weigh
 with st.expander("Comment lire cette page"):
     st.markdown(
         "- **Populaire** : un plat servi au moins à 70 % de la moyenne des plats de votre carte. Un plat en rupture "
-        "est jugé sur ses jours disponibles, pour qu'une rupture ne le fasse pas passer pour impopulaire.\n"
+        "ou hors saison est jugé sur ses jours disponibles, pour qu'une rupture ou une saison ne le fasse pas passer pour impopulaire.\n"
         "- **Rentable** : une marge unitaire au moins égale à la marge moyenne de vos plats, pondérée par les quantités.\n"
         "- **Vues fiche** : ouvertures de la fiche du plat. **Commandes** : commandes contenant le plat ; on peut "
         "commander sans ouvrir la fiche. **Servis** : quantités servies, celles de K22.\n"

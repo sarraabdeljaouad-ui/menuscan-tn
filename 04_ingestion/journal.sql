@@ -67,3 +67,11 @@ CREATE TABLE IF NOT EXISTS raw.application_appels (
 CREATE TABLE IF NOT EXISTS raw.application_avis (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     commande_id TEXT, etablissement_id TEXT, table_id TEXT, note TEXT, date_heure TEXT);
+
+-- Tâche 10 (évolutions 2.2) : cartes saisonnières (migration 017), pour « Hors saison » et « À regarder cette semaine »
+CREATE TABLE IF NOT EXISTS raw.application_cartes (
+    _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
+    carte_id TEXT, etablissement_id TEXT, nom TEXT, date_debut TEXT, date_fin TEXT);
+CREATE TABLE IF NOT EXISTS raw.application_articles_carte (
+    _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
+    carte_id TEXT, article_id TEXT);

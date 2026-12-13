@@ -8,7 +8,8 @@ dans raw, comme les fichiers des systèmes sources, et dbt seul calcule les indi
   couts_revient   coûts de revient saisis par les gérants (009)          -> raw.application_couts_revient
   appels          appels des clients et prise en charge (004, 012)       -> raw.application_appels
   avis            notes des clients après le service (008)               -> raw.application_avis
-Les cartes saisonnières et les règlements s'ajouteront avec leurs migrations.
+  cartes          cartes saisonnières et leurs articles (017)            -> raw.application_cartes, raw.application_articles_carte
+Les règlements s'ajouteront avec leur migration.
 
 Instantané complet : chaque table cible est vidée puis remplie, dans une seule transaction. Tout est copié en texte
 (règle de raw : rien n'est converti ni corrigé). Minimisation : aucun identifiant de compte (auteur, serveur),
@@ -35,7 +36,7 @@ from ingerer import connexion as connexion_entrepot  # noqa: E402
 from charger_base_app import connecter as connexion_application  # noqa: E402
 
 MIGRATIONS = ("004_service_salle", "005_gestion_menu", "008_avis", "009_cout_revient", "012_mode_souhaite",
-              "013_journal_contacts")
+              "013_journal_contacts", "017_menu_saisonnier")
 
 # table cible dans raw : (table source, requête). L'ordre des colonnes suit journal.sql.
 TABLES = {
@@ -52,6 +53,10 @@ TABLES = {
         "date_heure_prise FROM menuscan.appels ORDER BY appel_id"),
     "application_avis": ("avis",
         "SELECT commande_id, etablissement_id, table_id, note, date_heure FROM menuscan.avis ORDER BY commande_id"),
+    "application_cartes": ("cartes",
+        "SELECT carte_id, etablissement_id, nom, date_debut, date_fin FROM menuscan.cartes ORDER BY carte_id"),
+    "application_articles_carte": ("articles_carte",
+        "SELECT carte_id, article_id FROM menuscan.articles_carte ORDER BY carte_id, article_id"),
 }
 
 

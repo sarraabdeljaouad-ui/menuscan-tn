@@ -31,7 +31,7 @@ commande_possible = db.peut_commander(choix)
 
 n = db.maintenant()
 h1, h2 = st.columns([3, 1], vertical_alignment="center")
-h1.markdown(f'<div class="titre" style="font-size:clamp(24px, 6vw, 32px)">Bonjour {e(u["prenom"] if gerant else "l’équipe")}</div>'
+h1.markdown(f'<div class="titre" style="font-size:clamp(24px, 6vw, 32px)">{"Tableau de bord" if gerant else "Bonjour l’équipe"}</div>'
             f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · {JOURS[n.weekday()]} {n.day} {MOIS[n.month - 1]} · {n:%H:%M}</div>',
             unsafe_allow_html=True)
 ouvert_bd = db.commandes_ouvertes(choix)
@@ -206,50 +206,11 @@ def alerter(actives, appels):
     st.html(f"<script>/* {db.maintenant():%H%M%S} */ document.title = {titre!r}; {bip}</script>", unsafe_allow_javascript=True, width=1)
 
 
-def heures():
-    """Commandes servies par heure sur les 30 derniers jours : les heures de pointe, et l'heure actuelle en bleu foncé."""
-    lignes = {l["h"]: l["n"] for l in db.ventes_par_heure(choix)}
-    with st.container(key="carte_heures"):
-        st.markdown('<div class="titre" style="font-size:19px">Affluence par heure</div>'
-                    '<div style="font-size:13px;color:#64748B;margin-bottom:8px">commandes servies sur les 30 derniers jours, aujourd\'hui exclu</div>',
-                    unsafe_allow_html=True)
-        if not lignes:
-            st.caption("Pas encore de commande servie sur les 30 derniers jours.")
-            return
-        h_min, h_max = min(lignes), max(lignes)
-        haut = max(lignes.values())
-        pointe = max(lignes, key=lignes.get)
-        maintenant_h = db.maintenant().hour
-        barres = "".join(
-            f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0">'
-            f'<span style="font-size:11px;color:#64748B">{lignes.get(h, 0) or ""}</span>'
-            f'<div title="{h} h : {pl(lignes.get(h, 0), 'commande')}" style="width:100%;max-width:34px;border-radius:6px 6px 2px 2px;'
-            f'height:{max(3, round(120 * lignes.get(h, 0) / haut))}px;background:{MARINE if h == maintenant_h else "#93B4F5"}"></div>'
-            f'<span style="font-size:11px;color:{MARINE if h == maintenant_h else "#64748B"};font-weight:{700 if h == maintenant_h else 500}">{h}h</span></div>'
-            for h in range(h_min, h_max + 1))
-        st.markdown(f'<div style="display:flex;gap:4px;align-items:flex-end;height:160px">{barres}</div>'
-                    f'<div style="font-size:13px;color:#334155;margin-top:8px">Heure de pointe : <b>{pointe} h</b> '
-                    f'({pl(lignes[pointe], "commande")} en 30 jours). En bleu foncé : l\'heure actuelle.</div>', unsafe_allow_html=True)
-
-
 @st.fragment(run_every="10s")
 def tableau():
     actives = db.commandes_actives(choix)
     glissante = db.debut_periode()[1]
     periode = "sur les 30 derniers jours" if glissante else f"depuis le 1er {MOIS[n.month - 1]}"
-    if gerant:
-        i = db.indicateurs(choix)
-        if i["ca_semaine"]:
-            ecart = round((i["ca_jour"] / i["ca_semaine"] - 1) * 100)
-            comp = (f"{'+' if ecart >= 0 else '−'}{abs(ecart)} % vs {JOURS[i['jour_semaine'].weekday()]} "
-                    f"{i['jour_semaine']:%d/%m}, même heure", "#166534" if ecart >= 0 else "#B45309")
-        else:
-            comp = (f"aucune vente {JOURS[i['jour_semaine'].weekday()]} dernier", None)
-        kpis([("Chiffre servi aujourd'hui", prix(i["ca_jour"]), comp[0], comp[1]),
-              ("Commandes servies", str(i["n_jour"]), f"{len(actives)} en cours", None),
-              ("Panier moyen", prix(i["panier"]) if i["panier"] else "–", periode, None),
-              ("Délai de service", f"{i['delai']:.1f} min".replace(".", ",") if i["delai"] else "–", periode, None),
-              ("Taux de commande", f"{100 * float(i['taux']):.1f} %".replace(".", ",") if i["taux"] is not None else "–", f"des scans, {periode}", None)], 160)
     tables = db.etat_tables(choix)
     if not gerant:
         # Serveur : une ligne de pastilles compactes, pour que les appels et les commandes restent visibles sur téléphone
@@ -348,12 +309,178 @@ def tableau():
         legende = "".join(f'<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:12px;height:12px;border-radius:3px;background:{f}"></span>{l}</span>'
                           for l, f, _ in CASES.values())
         st.markdown(f'<div style="font-size:13px;color:#334155;margin-top:8px">{legende}</div>', unsafe_allow_html=True)
-    if gerant:
-        heures()
+
+
+# ---------- Tableau de bord du gérant (évolutions 2.2, tâche 10, maquette Gérant 2, D-66) ----------
+# « Aujourd'hui » : état en direct calculé par l'application. « 30 jours » et « Ramadan » : copies de l'entrepôt (D-57).
+JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
+
+
+def montant(x):
+    """1 540,700 DT : séparateur de milliers pour les grands montants du tableau de bord."""
+    if abs(float(x)) >= 1000:  # grands montants arrondis au dinar, comme sur la maquette (23 425 DT)
+        return f"{float(x):,.0f} DT".replace(",", " ")
+    return f"{float(x):,.3f} DT".replace(",", " ").replace(".", ",")
+
+
+def ecart_txt(actuel, precedent, unite="%", inverse=False):
+    """Écart avec la période précédente, en vert s'il est favorable (inverse : une baisse est favorable, ex. le délai)."""
+    if actuel is None or not precedent:
+        return None, None
+    if unite == "%":
+        v = round((float(actuel) / float(precedent) - 1) * 100)
+        txt = f"{'+' if v >= 0 else '−'}{abs(v)} % vs période précédente"
+    else:
+        v = float(actuel) - float(precedent)
+        txt = (f"{'+' if v >= 0 else '−'}{abs(v):.1f} min".replace(".", ",") if unite == "min"
+               else f"{'+' if v >= 0 else '−'}{prix(abs(v))}")
+    bon = (v <= 0) if inverse else (v >= 0)
+    return txt, "#166534" if bon else "#B45309"
+
+
+@st.fragment(run_every="10s")
+def bandeau_direct():
+    actives = db.commandes_actives(choix)
+    tables = db.etat_tables(choix)
+    occ = sum(1 for t in tables if t["appel"] or t["commande"] or t["a_encaisser"] or t["ouvert"])
+    cuisine = sum(1 for c in actives if c["statut_commande"] in ("nouvelle", "en_prepa"))
+    jour = db.indicateurs_jour(choix)
+    appels = db.appels_en_attente(choix)
+    prep = f'{jour["delai"]:.0f} min' if jour["delai"] else "–"
+    st.markdown(f"""<div style="background:#0F172A;border-radius:18px;padding:16px 22px;display:flex;flex-wrap:wrap;gap:10px 34px;align-items:center;color:#E2E8F0">
+      <span style="color:#4ADE80;font-weight:800;letter-spacing:.04em">● EN DIRECT</span>
+      <span><b style="font-size:22px;color:#fff">{occ}/{len(tables)}</b> tables occupées</span>
+      <span><b style="font-size:22px;color:#fff">{cuisine}</b> {"commande" if cuisine <= 1 else "commandes"} en cuisine</span>
+      <span><b style="font-size:22px;color:#fff">{prep}</b> préparation moyenne</span>
+      <span style="color:{'#FACC15' if appels else '#E2E8F0'}"><b style="font-size:22px">{len(appels)}</b> {"appel" if len(appels) <= 1 else "appels"} en attente</span>
+    </div>""", unsafe_allow_html=True)
+
+
+@st.fragment(run_every="10s")
+def indicateurs_periode(per, ligne):
+    if per == "Aujourd'hui":
+        j, i = db.indicateurs_jour(choix), db.indicateurs(choix)
+        comp = (None, None)
+        if j["n"]:  # V4 : pas de comparaison avant la première vente du jour
+            if i["ca_semaine"]:
+                v = round((i["ca_jour"] / i["ca_semaine"] - 1) * 100)
+                comp = (f"{'+' if v >= 0 else '−'}{abs(v)} % vs {JOURS[i['jour_semaine'].weekday()]} {i['jour_semaine']:%d/%m}, même heure",
+                        "#166534" if v >= 0 else "#B45309")
+        else:
+            comp = ("pas encore de vente aujourd'hui", None)
+        kpis([("Chiffre d'affaires", montant(j["ca"]), comp[0] or "", comp[1]),
+              ("Commandes", str(j["n"]), "servies aujourd'hui", None),
+              ("Panier moyen (K14)", prix(j["panier"]) if j["panier"] else "–", "aujourd'hui", None),
+              ("Taux de commande (K13)", f"{100 * float(j['taux']):.1f} %".replace(".", ",") if j["taux"] is not None else "–",
+               "sessions avec commande", None),
+              ("Délai de service", f"{j['delai']:.0f} min" if j["delai"] else "–", "aujourd'hui", None),
+              ("Note des clients", f"{float(j['note']):.1f} / 5".replace(".", ",") if j["note"] else "–",
+               pl(j["nb_avis"], "avis"), None)], 150)
+        return
+    r = ligne
+    if r is None:
+        st.info("Les indicateurs de cette période ne sont pas encore calculés : ils sont copiés de l'entrepôt chaque nuit.")
+        return
+    c1 = ecart_txt(r["ca_servi"], r["ca_precedent"])
+    c2 = ecart_txt(r["commandes_servies"], r["commandes_precedentes"])
+    c3 = ecart_txt(r["panier_moyen"], r["panier_precedent"], unite="DT")
+    c5 = ecart_txt(r["delai_service"], r["delai_precedent"], unite="min", inverse=True)
+    kpis([("Chiffre d'affaires", montant(r["ca_servi"]), c1[0] or "", c1[1]),
+          ("Commandes", f'{r["commandes_servies"]:,}'.replace(",", " "), c2[0] or pl(r["articles_servis"], "article servi", "articles servis"), c2[1]),
+          ("Panier moyen (K14)", prix(r["panier_moyen"]) if r["panier_moyen"] else "–", c3[0] or "", c3[1]),
+          ("Taux de commande (K13)", f"{100 * float(r['taux_commande']):.1f} %".replace(".", ",") if r["taux_commande"] is not None else "–",
+           "sessions avec commande", None),
+          ("Délai de service", f"{float(r['delai_service']):.0f} min" if r["delai_service"] is not None else "–", c5[0] or "", c5[1]),
+          ("Note des clients", f"{float(r['note_moyenne']):.1f} / 5".replace(".", ",") if r["note_moyenne"] is not None else "–",
+           pl(r["nb_avis"], "avis") + (" (avis donnés dans l'application)" if not r["nb_avis"] else ""), None)], 150)
+
+
+def analyses(per, lignes):
+    """Parcours client (K20), affluence (TB-7), « À regarder cette semaine » (PO-12) et prise en charge des appels (D-60)."""
+    r = lignes.get("ramadan" if per == "Ramadan" else "30j")
+    g, d = st.columns(2, gap="medium")
+    with g.container(key="carte_parcours"):
+        st.markdown('<div class="titre" style="font-size:20px">Parcours client (K20)</div>', unsafe_allow_html=True)
+        if r is None or not r["sessions"]:
+            st.caption("Pas de session sur la période.")
+        else:
+            etapes = [("Sessions (scan du QR)", r["sessions"]), ("Article consulté", r["sessions_article"])]
+            if r["sessions_avec_commande_possible"]:
+                etapes += [("Panier rempli", r["sessions_panier"]), ("Commande envoyée", r["sessions_commande"])]
+            base = r["sessions"]
+            html = "".join(f"""<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:15px">
+              <b style="font-weight:600">{t}</b><span style="color:{GRIS}">{v:,} · {100 * v / base:.1f} %</span></div>
+              <div style="height:10px;border-radius:5px;background:#E8EEFA;margin-top:4px"><div style="height:10px;border-radius:5px;width:{100 * v / base:.1f}%;background:{BLEU}"></div></div></div>"""
+                           .replace(",", " ").replace(".", ",") for t, v in etapes)
+            pertes = [(etapes[k][0], etapes[k + 1][0], etapes[k][1] - etapes[k + 1][1]) for k in range(len(etapes) - 1)]
+            a, b_, n_ = max(pertes, key=lambda x: x[2])
+            st.markdown(html + f'<div style="background:#FFF7ED;color:#9A3412;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:6px">'
+                        f'Plus grosse perte : entre « {a} » et « {b_} » ({pl(n_, "session")}).</div>', unsafe_allow_html=True)
+            st.caption(f"Du {r['date_debut']:%d/%m/%Y} au {r['date_fin']:%d/%m/%Y}. Taux calculés comme dans Power BI ; "
+                       "le panier et la commande ne concernent que les formules avec commande depuis la table.")
+    with d.container(key="carte_affluence"):
+        st.markdown('<div class="titre" style="font-size:20px">Affluence par jour et heure (TB-7)</div>', unsafe_allow_html=True)
+        aff = db.tb_affluence(choix)
+        if not aff:
+            st.caption("Pas de commande servie sur les 30 derniers jours.")
+        else:
+            m = {(a["jour_semaine"], a["heure"]): a["commandes_servies"] for a in aff}
+            heures_ = range(min(7, min(h for _, h in m)), max(h for _, h in m) + 1)
+            haut = max(m.values())
+            pic = max(m, key=m.get)
+            tete = "".join(f'<div style="font-size:10px;color:{GRIS};text-align:center;white-space:nowrap">{h if h % 2 == 0 else ""}</div>' for h in heures_)
+            cases = "".join(f'<div style="font-size:12px;color:{GRIS};align-self:center">{JOURS_COURTS[j - 1]}</div>' + "".join(
+                f'<div title="{JOURS_COURTS[j - 1]} {h} h : {pl(m.get((j, h), 0), "commande")}" style="height:26px;border-radius:6px;'
+                f'background:{"#F1F5F9" if not m.get((j, h)) else f"rgba(29,78,216,{0.15 + 0.85 * m[(j, h)] / haut:.2f})"}"></div>'
+                for h in heures_) for j in range(1, 8))
+            st.markdown(f'<div style="display:grid;grid-template-columns:34px repeat({len(heures_)}, minmax(0, 1fr));gap:3px">'
+                        f'<div></div>{tete}{cases}</div>', unsafe_allow_html=True)
+            st.caption(f"Heures en haut. Plus foncé = plus de commandes servies (30 derniers jours). Pic : {JOURS[pic[0] - 1]} {pic[1]} h.")
+    g2, d2 = st.columns([1.35, 1], gap="medium")
+    with g2.container(key="carte_regarder"):
+        st.markdown('<div class="titre" style="font-size:20px">À regarder cette semaine</div>', unsafe_allow_html=True)
+        alertes = db.tb_alertes(choix)
+        if not alertes:
+            st.caption("Rien de particulier cette semaine.")
+        for a in alertes:
+            c1, c2 = st.columns([4, 1.4], vertical_alignment="center")
+            c1.markdown(f'<div style="font-size:15px;padding:6px 0;border-bottom:1px solid #EEF2F8">{e(a["texte"])}</div>', unsafe_allow_html=True)
+            if a["lien"] == "ingenierie" and u["nom_formule"] == "Pro":
+                c2.page_link("vues/ingenierie.py", label="Voir", icon=":material/arrow_forward:")
+            elif a["lien"] == "menu":
+                c2.page_link("vues/menu.py", label="Voir", icon=":material/arrow_forward:")
+        st.caption("Calculé chaque nuit sur les 30 derniers jours : plats, délai de préparation, carte saisonnière (3 au plus).")
+    with d2.container(key="carte_appels_stats"):
+        st.markdown('<div class="titre" style="font-size:20px">Prise en charge des appels</div>', unsafe_allow_html=True)
+        ap = db.tb_appels(choix)
+        attente = db.appels_en_attente(choix)
+        lignes_ap = [("Délai moyen avant prise en charge", f'{float(ap["delai_moyen_min"]):.1f} min'.replace(".", ",") if ap and ap["delai_moyen_min"] is not None else "–"),
+                     ("Appels pris en moins de 3 min", f'{100 * float(ap["part_moins_3_min"]):.0f} %' if ap and ap["part_moins_3_min"] is not None else "–"),
+                     ("Appels sur 30 jours", str(ap["appels"]) if ap else "0"),
+                     ("En attente maintenant", str(len(attente)) + (f' (table {attente[0]["numero_table"]})' if len(attente) == 1 else ""))]
+        st.markdown("".join(f'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF2F8;font-size:15px">'
+                            f'<span>{t}</span><b>{v}</b></div>' for t, v in lignes_ap), unsafe_allow_html=True)
+        st.caption("Mesuré sur les appels faits dans l'application, sans détail par serveur (D-60).")
 
 
 if "message" in st.session_state:
     st.toast(st.session_state.pop("message"), icon=":material/check_circle:")
+if gerant:
+    bandeau_direct()
+    lignes_tb = {r["periode"]: r for r in db.tb_indicateurs(choix)}
+    options = ["Aujourd'hui", "30 jours"] + (["Ramadan"] if lignes_tb.get("ramadan") and lignes_tb["ramadan"]["sessions"] else [])
+    p1, p2 = st.columns([1.6, 3], vertical_alignment="center")
+    with p1:
+        per = st.pills("Période", options, default="30 jours", key="periode_tb", label_visibility="collapsed") or "30 jours"
+    r_ = lignes_tb.get("ramadan" if per == "Ramadan" else "30j")
+    if per == "Aujourd'hui":
+        p2.caption("Aujourd'hui, en direct. Le parcours et l'affluence portent sur les 30 derniers jours.")
+    elif r_:
+        p2.caption(f"Du {r_['date_debut']:%d/%m/%Y} au {r_['date_fin']:%d/%m/%Y} · calculé chaque nuit par l'entrepôt"
+                   + (" · le filtre « Ramadan » n'apparaît que s'il a des données (D-61)" if per == "Ramadan" else ""))
+    with st.container(key="kpi_tb"):
+        indicateurs_periode(per, r_)
+    analyses(per, lignes_tb)
 tableau()
 ouverte = st.session_state.get("table_ouverte")
 if ouverte:

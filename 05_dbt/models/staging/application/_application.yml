@@ -61,3 +61,23 @@ models:
       - name: note
         data_tests:
           - accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}
+  - name: stg_app_cartes
+    description: "Cartes saisonnières programmées par le gérant (D-69)."
+    columns:
+      - name: carte_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+  - name: stg_app_articles_carte
+    description: "Articles de chaque carte saisonnière."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "carte_id || '-' || article_id"
+    columns:
+      - name: carte_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_app_cartes'), field: carte_id}}

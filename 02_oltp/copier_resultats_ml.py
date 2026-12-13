@@ -27,8 +27,11 @@ COL_VUE360 = ("etablissement_id, nom_etablissement, ville, formule_actuelle_id, 
               "factures_emises, factures_payees_retard, factures_impayees, k17_taux_retard, k17_taux_retard_parc, "
               "tickets, tickets_resolus, k18_delai_median_h, k18_satisfaction, k18_satisfaction_parc")
 
+COL_TB = ("etablissement_id, periode, ordre, date_debut, date_fin, ca_servi, commandes_servies, articles_servis, panier_moyen, "
+          "taux_commande, delai_service, ca_precedent, commandes_precedentes, panier_precedent, delai_precedent, sessions, "
+          "sessions_article, sessions_avec_commande_possible, sessions_panier, sessions_commande, nb_avis, note_moyenne")
 COL_INGENIERIE = ("etablissement_id, article_id, nom_article, nom_categorie, statut_article, date_debut, date_fin, nb_jours, "
-                  "vues_fiche, commandes, quantite, jours_rupture, jours_disponibles, quantite_ajustee, "
+                  "vues_fiche, commandes, quantite, jours_rupture, jours_hors_saison, jours_disponibles, quantite_ajustee, "
                   "ca_ttc, statut_cout, cout_revient, marge_ttc, marge_unitaire, nb_plats, seuil_popularite, "
                   "seuil_marge_unitaire, classe")
 TABLES = {
@@ -56,6 +59,14 @@ TABLES = {
         "etablissement_id, mois_observe, probabilite, rang, alerte, publie_le"),
     # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
+    # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
+    "tb_indicateurs": (f"SELECT {COL_TB} FROM application.app_tableau_bord", COL_TB),
+    "tb_affluence": ("SELECT etablissement_id, jour_semaine, heure, commandes_servies FROM application.app_tableau_bord_affluence",
+                     "etablissement_id, jour_semaine, heure, commandes_servies"),
+    "tb_appels": ("SELECT etablissement_id, appels, appels_pris, delai_moyen_min, part_moins_3_min FROM application.app_tableau_bord_appels",
+                  "etablissement_id, appels, appels_pris, delai_moyen_min, part_moins_3_min"),
+    "tb_alertes": ("SELECT etablissement_id, rang, type_alerte, texte, lien, ecart FROM application.app_tableau_bord_alertes",
+                   "etablissement_id, rang, type_alerte, texte, lien, ecart"),
     # Vue 360 établissement (évolutions 2.2, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
     "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
     "vue360_usage_mensuel": (
@@ -65,7 +76,7 @@ TABLES = {
         "SELECT etablissement_id, date_evenement, type_evenement, libelle, alerte FROM application.app_vue360_historique",
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
-MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu")
+MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord")
 
 
 def connecter_entrepot():
