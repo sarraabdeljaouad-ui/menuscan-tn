@@ -323,13 +323,22 @@ def montant(x):
     return f"{float(x):,.3f} DT".replace(",", " ").replace(".", ",")
 
 
+def variation(actuel, precedent):
+    """Hausse ou baisse en %, ou multiple (× 34) au-delà de +200 % : un pourcentage à 4 chiffres ne se lit pas."""
+    r = float(actuel) / float(precedent)
+    v = round((r - 1) * 100)
+    if v > 200:
+        return v, f"× {r:.0f}"
+    return v, f"{'+' if v >= 0 else '−'}{abs(v)} %"
+
+
 def ecart_txt(actuel, precedent, unite="%", inverse=False):
     """Écart avec la période précédente, en vert s'il est favorable (inverse : une baisse est favorable, ex. le délai)."""
     if actuel is None or not precedent:
         return None, None
     if unite == "%":
-        v = round((float(actuel) / float(precedent) - 1) * 100)
-        txt = f"{'+' if v >= 0 else '−'}{abs(v)} % vs période précédente"
+        v, t = variation(actuel, precedent)
+        txt = f"{t} vs période précédente"
     else:
         v = float(actuel) - float(precedent)
         txt = (f"{'+' if v >= 0 else '−'}{abs(v):.1f} min".replace(".", ",") if unite == "min"
@@ -347,7 +356,7 @@ def bandeau_direct():
     jour = db.indicateurs_jour(choix)
     appels = db.appels_en_attente(choix)
     prep = f'{jour["delai"]:.0f} min' if jour["delai"] else "–"
-    st.markdown(f"""<div style="background:#0F172A;border-radius:18px;padding:16px 22px;display:flex;flex-wrap:wrap;gap:10px 34px;align-items:center;color:#E2E8F0">
+    st.markdown(f"""<div style="background:#0F172A;border-radius:18px;padding:16px 22px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px 34px;align-items:center;color:#E2E8F0">
       <span style="color:#4ADE80;font-weight:800;letter-spacing:.04em">● EN DIRECT</span>
       <span><b style="font-size:22px;color:#fff">{occ}/{len(tables)}</b> tables occupées</span>
       <span><b style="font-size:22px;color:#fff">{cuisine}</b> {"commande" if cuisine <= 1 else "commandes"} en cuisine</span>
@@ -363,8 +372,8 @@ def indicateurs_periode(per, ligne):
         comp = (None, None)
         if j["n"]:  # V4 : pas de comparaison avant la première vente du jour
             if i["ca_semaine"]:
-                v = round((i["ca_jour"] / i["ca_semaine"] - 1) * 100)
-                comp = (f"{'+' if v >= 0 else '−'}{abs(v)} % vs {JOURS[i['jour_semaine'].weekday()]} {i['jour_semaine']:%d/%m}, même heure",
+                v, t = variation(i["ca_jour"], i["ca_semaine"])
+                comp = (f"{t} vs {JOURS[i['jour_semaine'].weekday()]} {i['jour_semaine']:%d/%m}, même heure",
                         "#166534" if v >= 0 else "#B45309")
         else:
             comp = ("pas encore de vente aujourd'hui", None)
