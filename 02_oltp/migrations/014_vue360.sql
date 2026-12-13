@@ -1,4 +1,4 @@
--- MenuScan TN - migration 014 : indicateurs de la Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, décision D-56)
+-- MenuScan TN - migration 014 : indicateurs de la Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, décision D-57)
 -- Idempotente. Les trois tables sont des copies du schéma application de l'entrepôt (modèles dbt app_vue360_*),
 -- faites par 02_oltp/copier_resultats_ml.py dans la même transaction que les résultats ML : l'application ne lit jamais
 -- l'entrepôt et ne recalcule aucun indicateur (règle R1). Chaque copie est notée dans ml_copie.

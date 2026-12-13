@@ -42,7 +42,7 @@ models:
     qualite:
       +schema: qualite
       +materialized: table
-    application:                     # indicateurs copiés dans l'application (évolutions 2.2, décision D-56)
+    application:                     # indicateurs copiés dans l'application (évolutions 2.2, décision D-57)
       +schema: application
       +materialized: table
 

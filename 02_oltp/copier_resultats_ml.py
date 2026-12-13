@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Copie les résultats de la phase 7 (schéma ml de l'entrepôt) dans la base applicative (T8.1, exigence EF-14),
-et, depuis les évolutions 2.2, les indicateurs de la Vue 360 établissement (schéma application, migration 014, D-56).
+et, depuis les évolutions 2.2, les indicateurs de la Vue 360 établissement (schéma application, migration 014, D-57).
 
 L'application ne lit jamais l'entrepôt : elle lit des copies dans menuscan_app (migration 010).
 La copie se fait en une seule transaction côté application : en cas d'erreur, les anciennes copies restent en place.
@@ -46,7 +46,7 @@ TABLES = {
     "ml_registre_modele": (  # migration 011 (page Pilotage ML)
         "SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le FROM ml.registre_modele",
         "modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le"),
-    # Vue 360 établissement (évolutions 2.2, migration 014, décision D-56) : indicateurs calculés par dbt (schéma application)
+    # Vue 360 établissement (évolutions 2.2, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
     "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
     "vue360_usage_mensuel": (
         "SELECT etablissement_id, mois, sessions, sessions_avec_commande FROM application.app_vue360_usage_mensuel",

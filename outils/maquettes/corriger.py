@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Maquettes corrigées (D-55 : publiées, donc corrigées). Mêmes écrans que les maquettes d'origine, avec les règles R1 à R9
-et les décisions D-59, D-61, D-65 appliquées. Chiffres fictifs, recalculés ici pour rester cohérents entre eux et avec
+"""Maquettes corrigées (D-56 : publiées, donc corrigées). Mêmes écrans que les maquettes d'origine, avec les règles R1 à R9
+et les décisions D-60, D-62, D-66 appliquées. Chiffres fictifs, recalculés ici pour rester cohérents entre eux et avec
 les cinq maquettes complémentaires (même café, même période de 30 jours, mêmes prix)."""
 from generer import GERANT, SUCCES, dt, fr, kpis, rendre
 
-# ---------------------------------------------------------------- Gérant 2 · Tableau de bord (D-65)
+# ---------------------------------------------------------------- Gérant 2 · Tableau de bord (D-66)
 CA, CMD, SESS = 23425.0, 1446, 2410
 ETAPES = [("Sessions (scan du QR)", SESS), ("Article consulté", 2087), ("Panier rempli", 1639), ("Commande envoyée", CMD)]
 assert round(100 * CMD / SESS, 1) == 60.0
@@ -24,14 +24,14 @@ entonnoir = "".join(
 perte = 2087 - 1639
 tdb = (
     '<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1>Tableau de bord</h1>'
-    '<div class="meta">Remplace la page « Vue 360 restaurant » (D-65) : ses éléments vont dans le tableau de bord existant. '
+    '<div class="meta">Remplace la page « Vue 360 restaurant » (D-66) : ses éléments vont dans le tableau de bord existant. '
     'Café El Medina · samedi 12 décembre · 20:14</div></div><span class="btn" style="background:#DCFCE7;border-color:#DCFCE7;color:#166534">● Commandes ouvertes</span></div>'
     '<div style="background:#0F172A;color:#fff;border-radius:18px;padding:18px 24px;margin-top:20px;display:flex;gap:40px;font-size:17px">'
     '<span style="color:#86EFAC;font-weight:700">● EN DIRECT</span><span><b style="font-size:22px">9/14</b> tables occupées</span>'
     '<span><b style="font-size:22px">6</b> commandes en cuisine</span><span><b style="font-size:22px">14 min</b> préparation moyenne</span>'
     '<span style="color:#FCD34D"><b style="font-size:22px">1</b> appel en attente</span></div>'
     '<div style="margin-top:18px"><span class="pill">Aujourd\'hui</span><span class="pill on">30 jours</span><span class="pill">Ramadan</span>'
-    '<span class="meta" style="margin-left:10px">du 13/11 au 12/12/2026 · le filtre « Été » n\'apparaît que s\'il a des données (D-60)</span></div>'
+    '<span class="meta" style="margin-left:10px">du 13/11 au 12/12/2026 · le filtre « Été » n\'apparaît que s\'il a des données (D-61)</span></div>'
     + kpis([("Chiffre d'affaires", f"{fr(CA)} DT", "+6 % vs période précédente", "#15803D"), ("Commandes", fr(CMD), "+4 %", "#15803D"),
             ("Panier moyen (K14)", dt(CA / CMD), "+0,800 DT", "#15803D"), ("Taux de commande (K13)", f"{fr(100 * CMD / SESS, 1)} %", "sessions avec commande", None),
             ("Délai de service", "14 min", "+2 min", "#B91C1C"), ("Note des clients", "4,4 / 5", "212 avis", None)], 6).replace('<div class="kpis"', '<div class="kpis k6"')
@@ -44,15 +44,15 @@ tdb = (
         f'<div style="padding:12px 0;border-bottom:1px solid #EEF2F8;font-size:15px">{x}</div>' for x in [
             'Kafteji : en rupture 9 jours sur 30 ; hors rupture, il reste peu commandé. <span class="lien">Voir l\'ingénierie de menu</span>',
             'Samedi soir : préparation à 22 min, contre 14 min en moyenne.',
-            'Ramadan 2027 : aucune carte ftour programmée. Les dates se saisissent dans Menu (D-68).'])
+            'Ramadan 2027 : aucune carte ftour programmée. Les dates se saisissent dans Menu (D-69).'])
     + '</div><div class="carte"><div class="h2">Prise en charge des appels</div>' + "".join(
         f'<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EEF2F8;font-size:15px"><span>{a}</span><b>{b}</b></div>'
         for a, b in [("Délai moyen avant prise en charge", "1 min 50"), ("Appels pris en moins de 3 min", "91 %"), ("Appels sur 30 jours", "350"),
                      ("En attente maintenant", "1 (table 7)")])
-    + '<div class="note">Mesuré sur les appels faits dans l\'application, sans détail par serveur (D-59).</div></div></div>'
+    + '<div class="note">Mesuré sur les appels faits dans l\'application, sans détail par serveur (D-60).</div></div></div>'
     '<div class="note" style="margin-top:16px">Plus bas, inchangés : commandes en direct, meilleures ventes et plan de salle.</div>')
 
-# ---------------------------------------------------------------- Gérant 3 · Ingénierie de menu (règle exacte de K22, D-61)
+# ---------------------------------------------------------------- Gérant 3 · Ingénierie de menu (règle exacte de K22, D-62)
 JOURS = 30
 ART = [("Ojja merguez", 1900, 290, 0, 7.8), ("Lablabi", 1600, 310, 0, 4.6), ("Kafteji", 1480, 60, 9, 4.9), ("Capucin", 2000, 610, 0, 1.9),
        ("Thé aux pignons", 1500, 350, 0, 2.9), ("Brik à l'œuf", 1200, 280, 0, 2.4), ("Makroudh", 700, 90, 0, 2.1)]
@@ -88,7 +88,7 @@ svg = (f'<svg width="{W}" height="{H}"><line x1="{X0}" x2="{X0}" y1="{Y0}" y2="{
        + points + "</svg>")
 ing = (
     '<h1>Ingénierie de menu <span class="badge" style="background:#EDE9FE;color:#5B21B6;font-size:14px;vertical-align:middle">Formule Pro</span></h1>'
-    '<div class="meta">Nouveau dans l\'app. Règle exacte de K22 (Power BI TB-6), calculée par dbt avec le coût saisi par le gérant (D-61, D-66).</div>'
+    '<div class="meta">Nouveau dans l\'app. Règle exacte de K22 (Power BI TB-6), calculée par dbt avec le coût saisi par le gérant (D-62, D-67).</div>'
     '<div class="grille2" style="grid-template-columns:1fr 300px"><div class="carte">' + svg
     + f'<div class="note">Lignes pointillées : 70 % de la popularité moyenne ({fr(seuil_pop)} commandes) et marge moyenne pondérée ({dt(seuil_marge)}), '
     'comme K22. Popularité du Kafteji calculée sur ses 21 jours disponibles.</div></div><div style="display:flex;flex-direction:column;gap:12px">' + "".join(
@@ -153,7 +153,7 @@ v360 = (
     '<tr><td>07/12/2026 10:12</td><td>Téléphone</td><td>non</td><td>Message laissé au café, rappel prévu</td><td>–</td><td>14/12/2026</td><td class="n">18,0 %</td></tr>'
     '</table></div>')
 
-# ---------------------------------------------------------------- Serveur 1 · Service (R5, D-58)
+# ---------------------------------------------------------------- Serveur 1 · Service (R5, D-59)
 SERVEUR = ("Café El Medina", "Serveur · Équipe", [("Service", ["Service", "Menu"])])
 ETATS = {"appel": ("#F59E0B", "#422006"), "commande": ("#1D4ED8", "#FFFFFF"), "encaisser": ("#EDE9FE", "#5B21B6"),
          "menu": ("#DBE7FF", "#1E3A8A"), "libre": ("#F1F5F9", "#475569")}
@@ -189,7 +189,7 @@ srv = (
     f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start">{cases}</div>'
     '<div class="carte" style="background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
     '<div class="h2" style="margin:0">À faire maintenant</div><span style="background:#EA580C;color:#fff;border-radius:999px;padding:3px 11px;font-weight:700">5</span></div>'
-    + fil + '<div class="note">« À vérifier » : table servie et non encaissée depuis plus de 20 minutes (seuil réglable par le gérant, D-58). '
+    + fil + '<div class="note">« À vérifier » : table servie et non encaissée depuis plus de 20 minutes (seuil réglable par le gérant, D-59). '
     'T1 est servie depuis 9 minutes : elle n\'y est pas encore.</div></div></div>')
 
 # ---------------------------------------------------------------- Serveur 2 · Table (R5, R6)

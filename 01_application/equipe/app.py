@@ -66,7 +66,7 @@ accueil = st.Page("vues/accueil.py", title="Accueil", icon=":material/home:", de
 if u is None:
     pages = [accueil, st.Page("vues/connexion.py", title="Se connecter", icon=":material/login:", url_path="connexion")]
 elif u["role"] == "menuscan":  # équipe MenuScan : aucun établissement, seulement l'espace Succès client
-    # Menu latéral en sections, comme les maquettes des évolutions 2.2 (D-55)
+    # Menu latéral en sections, comme les maquettes des évolutions 2.2 (D-56)
     pages = {"Suivi des établissements": [st.Page("vues/risques.py", title="Établissements à risque", icon=":material/monitor_heart:", url_path="risques",
                      default=True),
              st.Page("vues/vue360_etablissement.py", title="Vue 360 établissement", icon=":material/contact_page:",

@@ -1017,7 +1017,7 @@ def historique_copies(limite=30):
 
 
 # ---------- Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, migrations 013 et 014) ----------
-# Indicateurs : copies du schéma application de l'entrepôt (règle R1, décision D-56), aucun recalcul ici.
+# Indicateurs : copies du schéma application de l'entrepôt (règle R1, décision D-57), aucun recalcul ici.
 # Journal des contacts : lu et écrit en direct (procédure MS-DATA-PRC-001, section 6).
 
 CANAUX_CONTACT = {"telephone": "Téléphone", "message": "Message", "visite": "Visite"}

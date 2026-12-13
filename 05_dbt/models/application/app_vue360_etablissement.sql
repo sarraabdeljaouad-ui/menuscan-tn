@@ -1,4 +1,4 @@
--- Vue 360 établissement (évolutions 2.2, écran E1, décision D-56) : une ligne par établissement en service pendant
+-- Vue 360 établissement (évolutions 2.2, écran E1, décision D-57) : une ligne par établissement en service pendant
 -- la période, avec les indicateurs K12, K13, K17 et K18 de l'établissement et du parc, calculés comme dans Power BI.
 -- Copié dans l'application par 02_oltp/copier_resultats_ml.py (table vue360_etablissement, migration 014).
 -- L'application ne recalcule rien (règle R1).
