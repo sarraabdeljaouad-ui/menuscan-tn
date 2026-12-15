@@ -48,6 +48,18 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .st-key-autre_chose .stButton button {{ background: #FFFFFF; border: 1px solid #CBD5E1; color: {BLEU}; font-weight: 700; min-height: 60px; }}
 [class*="st-key-cloche_suivi"] button {{ background: #FEF3C7 !important; border: 1px solid #FCD34D !important; color: #422006 !important; min-height: 60px; font-weight: 700; }}
 .st-key-b_demande_add .stButton button {{ background: {MARINE}; border-color: {MARINE}; min-height: 52px; font-weight: 700; }}
+/* Tableaux des maquettes (tâche 12 bis) */
+.st-key-bandeau_encaisser {{ background: #EDE9FE; border-radius: 14px; padding: 6px 16px; color: #4C1D95; }}
+.st-key-bandeau_encaisser .stButton button {{ color: #5B21B6; font-weight: 700; }}
+.tab-maquette {{ overflow-x: auto; }}
+.tab-maquette table {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
+.tab-maquette table, .tab-maquette th, .tab-maquette td, .tab-maquette tr {{ border-left: none !important; border-right: none !important; border-top: none !important; }}
+.tab-maquette table {{ border: none !important; }}
+.grille {{ margin-bottom: 14px; }}
+.tab-maquette th {{ background: #F8FAFD; color: #475569; font-weight: 600; font-size: 13px; padding: 10px 12px; border-bottom: 1px solid #E2E8F5 !important; white-space: nowrap; }}
+.tab-maquette td {{ padding: 10px 12px; border-bottom: 1px solid #EEF2F8 !important; color: #0F172A; }}
+.tab-maquette tr.total td {{ border-bottom: none !important; border-top: 1px solid #E2E8F5 !important; }}
+.tab-maquette tbody tr:hover td {{ background: #F8FAFF; }}
 .espace-bas {{ height: 96px; }}
 .badge {{ display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }}
 .kpi {{ background: #FFFFFF; border-radius: 20px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); height: 100%; }}
@@ -295,3 +307,25 @@ def pills_defilantes(label, options, key, default=None, format_func=str):
         choix = st.pills(label, options, default=default, key=key, format_func=format_func, label_visibility="collapsed")
     components.html(_SCRIPT_DEFIL, height=0)
     return choix
+
+
+# ---------- Tableaux et pastilles des maquettes (tâche 12 bis, passe visuelle Gérant 4 à 7 et Succès client 2) ----------
+def badge(texte, fond="#F1F5F9", couleur="#334155"):
+    return (f'<span style="display:inline-block;background:{fond};color:{couleur};border-radius:999px;padding:2px 10px;'
+            f'font-size:12px;font-weight:700;white-space:nowrap">{texte}</span>')
+
+
+def tableau_html(entetes, lignes, droite=(), total=None, gras=(), note=None):
+    """Tableau HTML au style des maquettes : en-tête gris clair, lignes fines, colonnes numériques à droite.
+    entetes : libellés ; lignes : listes de cellules déjà formatées (HTML permis) ; droite : indices alignés à droite ;
+    total : ligne finale en gras ; gras : indices de colonnes en gras ; note : texte gris sous le tableau."""
+    def cellule(i, v, balise="td", fort=False):
+        al = "right" if i in droite else "left"
+        poids = "font-weight:700;" if (fort or i in gras) else ""
+        return f'<{balise} style="text-align:{al};{poids}">{v}</{balise}>'
+    tete = "".join(cellule(i, h, "th") for i, h in enumerate(entetes))
+    corps = "".join("<tr>" + "".join(cellule(i, v) for i, v in enumerate(l)) + "</tr>" for l in lignes)
+    if total:
+        corps += '<tr class="total">' + "".join(cellule(i, v, fort=True) for i, v in enumerate(total)) + "</tr>"
+    bas = f'<div style="font-size:13px;color:#475569;margin-top:8px">{note}</div>' if note else ""
+    return f'<div class="tab-maquette"><table><thead><tr>{tete}</tr></thead><tbody>{corps}</tbody></table></div>{bas}'

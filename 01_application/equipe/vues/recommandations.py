@@ -5,16 +5,19 @@ import pandas as pd
 import streamlit as st
 
 from commun import db
-from commun.theme import GRIS, e, kpis, pl
+from commun.theme import GRIS, badge, e, kpis, pl, tableau_html
 
 u = st.session_state.get("utilisateur")
 if not u or u["role"] != "gerant":
     st.warning("Page réservée au gérant.")
     st.stop()
 
-st.markdown('<div class="titre" style="font-size:32px">Plats recommandés</div>'
-            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · plats que vos clients commandent souvent ensemble</div>',
-            unsafe_allow_html=True)
+# Maquette Gérant 7 (tâche 12 bis) : titre avec la pastille de la formule
+st.markdown('<div class="titre" style="font-size:32px">Plats recommandés '
+            '<span style="vertical-align:middle;display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:999px;'
+            'padding:3px 10px;font-size:13px;font-weight:700;font-family:Inter,sans-serif">Formule Pro</span></div>'
+            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · pour le gérant seulement : rien n\'est montré aux clients '
+            'sans test A/B (amélioration B5)</div>', unsafe_allow_html=True)
 if u["nom_formule"] != "Pro":
     # Pas d'exemple tiré d'un autre établissement : ses données ne doivent pas être montrées à un autre client.
     st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-top:14px;max-width:760px">
@@ -38,25 +41,34 @@ if not copie or copie["publie_le"] is None or reco.empty:
     st.stop()
 
 reco["rang"] = reco.groupby("plat").cumcount() + 1  # rangs continus après retrait des plats qui ne sont plus à la carte
-mis_en_avant = reco.plat_recommande.value_counts().head(5)
+# Plats à mettre en avant : nombre de plats différents pour lesquels chacun est suggéré
+mis_en_avant = reco.groupby("plat_recommande").plat.nunique().sort_values(ascending=False, kind="stable").head(5)
 kpis([("Plats avec une suggestion", str(reco.plat.nunique()), "plats de votre carte", None),
       ("Suggestions", str(len(reco)), "jusqu'à 3 par plat", None),
-      ("Plat le plus suggéré", mis_en_avant.index[0], f"proposé avec {pl(int(mis_en_avant.iloc[0]), 'plat')}", None)])
+      ("Dernière publication", f"{copie['publie_le']:%d/%m/%Y}", "analyse 2024-2025, vérifiée sur 2026", None)])
 
-st.markdown("### Plats à mettre en avant")
-st.caption("Les plats qui reviennent le plus souvent comme accompagnement : à placer en évidence sur la carte ou à proposer par le serveur.")
-st.markdown(" ".join(f'<span style="display:inline-block;background:#DBE7FF;color:#1E3A8A;border-radius:999px;padding:6px 12px;'
-                     f'margin:0 6px 6px 0;font-weight:600">{e(p)} · {n}</span>' for p, n in mis_en_avant.items()),
-            unsafe_allow_html=True)
+with st.container(key="carte_avant"):
+    st.markdown('<div class="titre" style="font-size:21px">Plats à mettre en avant</div>'
+                '<div style="color:#475569;margin:4px 0 10px">Ceux qui reviennent le plus souvent comme accompagnement : '
+                'à placer en évidence ou à proposer au moment de la commande.</div>'
+                + " ".join(f'<span style="display:inline-block;background:#DBE7FF;color:#1E3A8A;border-radius:999px;padding:6px 14px;'
+                           f'margin:0 6px 6px 0;font-weight:700">{e(p)} · {pl(int(n), "plat")}</span>' for p, n in mis_en_avant.items()),
+                unsafe_allow_html=True)
 
-st.markdown("### Souvent pris avec")
-plats = sorted(reco.plat.unique())
-choix = st.selectbox("Plat", ["Tous les plats"] + plats)
-vue = reco if choix == "Tous les plats" else reco[reco.plat == choix]
-MOTIFS = {"règle plat": "Ces deux plats sont souvent commandés ensemble",
-          "règle catégorie": "Leurs catégories sont souvent commandées ensemble"}
-st.dataframe(pd.DataFrame({"Plat": vue.plat, "Rang": vue.rang, "Souvent pris avec": vue.plat_recommande,
-                           "Catégorie": vue.categorie_recommandee, "Pourquoi": vue.motif.map(MOTIFS).fillna(vue.motif)}),
-             hide_index=True, width="stretch")
-st.caption(f"Analyse des commandes de 2024 et 2025, vérifiée sur 2026 · publiée le {copie['publie_le']:%d/%m/%Y}. "
-           "Une suggestion signale une habitude des clients, pas une garantie de vente. Données simulées.")
+ORIGINE = {"règle plat": badge("Paire de plats confirmée", "#DCFCE7", "#166534"),
+           "règle catégorie": badge("Paire de catégories", "#F1F5F9", "#334155")}
+with st.container(key="carte_souvent"):
+    t1, t2 = st.columns([3, 1.2], vertical_alignment="center")
+    t1.markdown('<div class="titre" style="font-size:21px">Souvent pris avec</div>', unsafe_allow_html=True)
+    choix = t2.selectbox("Plat", ["Tous les plats"] + sorted(reco.plat.unique()), label_visibility="collapsed")
+    vue = reco if choix == "Tous les plats" else reco[reco.plat == choix]
+    lignes, prec = [], None
+    for r in vue.itertuples():
+        lignes.append([f"<b>{e(r.plat)}</b>" if r.plat != prec else "", r.rang, e(r.plat_recommande),
+                       ORIGINE.get(r.motif, badge(e(r.motif)))])
+        prec = r.plat
+    st.markdown(tableau_html(["Plat", "Rang", "Souvent pris avec", "Origine"], lignes, droite=(1,),
+                             note="Paire de plats : association retrouvée en 2024-2025 et confirmée en 2026. Paire de catégories : "
+                                  "suggestion tirée de la catégorie quand le plat seul a trop peu de commandes. Plats retirés de la "
+                                  f"carte exclus. Publiée le {copie['publie_le']:%d/%m/%Y}. Données simulées."),
+                unsafe_allow_html=True)

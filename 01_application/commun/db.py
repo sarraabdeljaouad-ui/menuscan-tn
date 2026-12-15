@@ -1269,11 +1269,14 @@ def cloture(etablissement_id, jour):
                                   AVG(EXTRACT(EPOCH FROM date_heure_service - date_heure_commande) / 60)
                                       FILTER (WHERE statut_commande = 'servie') AS delai
                            FROM commandes WHERE etablissement_id = :e AND date_heure_commande BETWEEN :d AND :f""", **p)
-    r["a_encaisser"] = lire("""SELECT t.numero_table, COUNT(*) AS n, SUM(c.montant_total_ttc) AS montant FROM commandes c
-                               JOIN tables_salle t USING (table_id)
+    r["a_encaisser"] = lire("""SELECT t.table_id, t.numero_table, COUNT(*) AS n,
+                                      SUM(c.montant_total_ttc) - COALESCE(SUM((SELECT SUM(g.montant) FROM reglements g
+                                                                               WHERE g.commande_id = c.commande_id)), 0) AS montant,
+                                      MIN(COALESCE(c.date_heure_service, c.date_heure_commande)) AS servie_a
+                               FROM commandes c JOIN tables_salle t USING (table_id)
                                WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL
                                  AND c.date_heure_commande <= :f
-                               GROUP BY t.numero_table ORDER BY t.numero_table""", **p)
+                               GROUP BY t.table_id, t.numero_table ORDER BY t.numero_table""", **p)
     r["annulations"] = lire("""SELECT COALESCE(motif_annulation, 'non précisé') AS motif, COUNT(*) AS n FROM commandes
                                WHERE etablissement_id = :e AND statut_commande = 'annulee' AND date_heure_commande BETWEEN :d AND :f
                                GROUP BY 1 ORDER BY 2 DESC""", **p)
