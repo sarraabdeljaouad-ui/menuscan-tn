@@ -72,7 +72,8 @@ ML = ["ml_score_resiliation", "ml_score_historique", "ml_candidat_commande", "ml
       "vue360_etablissement", "vue360_usage_mensuel", "vue360_historique", "ingenierie_menu",
       "tb_indicateurs", "tb_affluence", "tb_appels", "tb_alertes", "ml_suivi_derive", "ml_derive_variables",
       "ml_groupe_temoin", "ml_mesure_temoin",
-      "ingenierie_historique", "ml_elasticite_categorie", "ml_mesure_ab"]
+      "ingenierie_historique", "ml_elasticite_categorie", "ml_mesure_ab",
+      "tb_saisons", "suggestion_carte", "prevision_affluence", "prevision_evaluation"]
 
 
 def convertir(dossier, jours):

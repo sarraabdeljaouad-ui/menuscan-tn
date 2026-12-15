@@ -14,8 +14,12 @@ menuscan-tn/
 ├── requirements.txt              ← bibliothèques Python
 ├── docker-compose.yml            ← PostgreSQL, puis Airflow (phase 5)
 ├── .env.example                  ← modèle des variables d'environnement (sans mot de passe réel)
-├── .github/workflows/            ← remise à zéro nocturne de la démonstration en ligne (version 2)
-├── outils/verifier_poste.py      ← vérification du poste de travail (réserve RV-02)
+├── .github/workflows/            ← intégration continue et remise à zéro nocturne de la démonstration en ligne
+├── outils/                       ← scripts d'appoint
+│   ├── verifier_poste.py         (vérification du poste de travail, réserve RV-02)
+│   ├── scenario_service.py, scenario_cout_ancien.py  (scénarios de test de l'application, version 2.2)
+│   ├── signaler_echec.py         (alerte d'échec de la chaîne Airflow, ajout AJ-1)
+│   └── dictionnaire_kpi.py       (génère et contrôle le dictionnaire des KPI, ajout AJ-2)
 │
 ├── 00_cadrage/                   ← phase 0
 │   ├── 1-Cadrage et besoins métier/        (6 documents Word)

@@ -87,6 +87,35 @@ if gerant:
                         st.rerun()
                     except ValueError as err:
                         st.error(str(err))
+        # C2 (évolutions 2.2) : suggestion tirée de K23, calculée par l'entrepôt (migration 025). Rien n'est programmé
+        # sans le gérant : il choisit les dates (D-69) et peut retirer des plats avant de valider.
+        sugg = [x for x in db.suggestion_carte(etab) if x["a_la_carte"]]
+        if sugg:
+            x0 = sugg[0]
+            s1, s2 = st.columns([4, 1.3], vertical_alignment="center")
+            s1.markdown(f'<div style="background:#F5F3FF;border-radius:12px;padding:10px 14px;font-size:14px;color:#4C1D95">'
+                        f'<b>Suggestion :</b> pendant le Ramadan {x0["annee_ramadan"]}, {100 * float(x0["part_soir_ramadan"]):.0f} % de vos '
+                        f'commandes étaient servies le soir (19 h à 2 h), contre {100 * float(x0["part_soir_hors"]):.0f} % le reste de l\'année. '
+                        f'Une carte du soir pour le prochain Ramadan pourrait reprendre vos plats les plus servis le soir : '
+                        f'{e(", ".join(x["nom_article"] for x in sugg))}.</div>', unsafe_allow_html=True)
+            with s2.popover("Préparer cette carte", icon=":material/lightbulb:", width="stretch"):
+                with st.form("prog_suggestion", clear_on_submit=True, border=False):
+                    nom_s = st.text_input("Nom de la carte", value="Ramadan soir", max_chars=40)
+                    d1, d2 = st.columns(2)
+                    deb_s = d1.date_input("Du", value=db.maintenant().date(), format="DD/MM/YYYY", key="sugg_du")
+                    fin_s = d2.date_input("Au", value=db.maintenant().date(), format="DD/MM/YYYY", key="sugg_au")
+                    ids_actifs = {a["article_id"] for a in actifs}
+                    choix_s = st.multiselect("Articles", [a["article_id"] for a in actifs],
+                                             default=[x["article_id"] for x in sugg if x["article_id"] in ids_actifs],
+                                             format_func=lambda i: next(a["nom_article"] for a in actifs if a["article_id"] == i))
+                    st.caption("Saisissez les dates du prochain Ramadan : elles ne sont jamais calculées (D-69).")
+                    if st.form_submit_button("Programmer", type="primary", width="stretch"):
+                        try:
+                            db.programmer_carte(etab, nom_s, deb_s, fin_s, choix_s)
+                            st.session_state.message_menu = f"Carte « {nom_s.strip()} » programmée du {deb_s:%d/%m} au {fin_s:%d/%m}"
+                            st.rerun()
+                        except ValueError as err:
+                            st.error(str(err))
         for k in cartes:
             k1, k2 = st.columns([4, 1.3], vertical_alignment="center")
             k1.markdown(f'<div style="font-size:14px"><b>{e(k["nom"])}</b> · du {k["date_debut"]:%d/%m/%Y} au {k["date_fin"]:%d/%m/%Y}'

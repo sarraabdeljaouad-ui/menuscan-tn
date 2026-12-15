@@ -1367,22 +1367,54 @@ def registre_modeles():
                 "FROM ml_registre_modele ORDER BY modele, mesure")
 
 
+# Indicateur K24 du référentiel des KPI (AJ-2).
 def suivi_derive():
     """Suivi de la dérive du modèle de résiliation (migration 022, tâche 13) : une ligne par mois de test."""
     return lire("""SELECT mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante,
                           bas_95, haut_95, statut, seuil, version_modele FROM ml_suivi_derive ORDER BY mois_observe""")
 
 
+# Indicateur K25 du référentiel des KPI (AJ-2).
 def derive_variables():
     """PSI de chaque variable du modèle, mois par mois, contre l'apprentissage (migration 022, tâche 13)."""
     return lire("SELECT mois_observe, variable, psi, niveau FROM ml_derive_variables ORDER BY mois_observe, variable")
 
 
+# Indicateur K26 du référentiel des KPI (AJ-2).
 def mesure_temoin():
     """Mesure du groupe témoin (migration 023, amélioration A4) : une ligne par mois et une ligne « Ensemble »."""
     return lire("""SELECT periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin,
                           taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne
                    FROM ml_mesure_temoin ORDER BY mois_observe NULLS LAST""")
+
+
+def tb_saisons(etablissement_id):
+    """Chaque Ramadan des données comparé au précédent (C3, migration 025), le plus récent d'abord."""
+    return lire("SELECT * FROM tb_saisons WHERE etablissement_id = :e ORDER BY annee DESC", e=etablissement_id)
+
+
+def suggestion_carte(etablissement_id):
+    """Plats suggérés pour une carte du soir pendant le Ramadan (C2, migration 025), avec leur disponibilité actuelle."""
+    return lire("""SELECT s.*, a.date_retrait IS NULL OR a.date_retrait > CAST(:j AS DATE) AS a_la_carte
+                   FROM suggestion_carte s LEFT JOIN articles a USING (article_id)
+                   WHERE s.etablissement_id = :e ORDER BY s.rang""", e=etablissement_id, j=maintenant().date())
+
+
+def prevision_affluence(etablissement_id):
+    """Commandes attendues par jour de la semaine et par heure (C4, migration 025), calculées par dbt."""
+    return lire("SELECT jour_semaine, heure, commandes_prevues FROM prevision_affluence WHERE etablissement_id = :e",
+                e=etablissement_id)
+
+
+# Indicateur K28 du référentiel des KPI (AJ-2).
+def prevision_evaluation(etablissement_id):
+    """Erreur de la prévision sur les 4 dernières semaines, contre la prévision naïve (C4, migration 025)."""
+    return un("SELECT * FROM prevision_evaluation WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def journal_chaine(limite=10):
+    """Échecs de la chaîne de nuit signalés par Airflow (AJ-1, migration 025), les plus récents d'abord."""
+    return lire("SELECT * FROM journal_chaine ORDER BY date_heure DESC LIMIT :n", n=limite)
 
 
 def historique_copies(limite=30):
@@ -1516,6 +1548,7 @@ def elasticites():
     return {r["categorie"]: r for r in lire("SELECT * FROM ml_elasticite_categorie")}
 
 
+# Indicateur K27 du référentiel des KPI (AJ-2).
 def mesure_ab():
     """Test A/B de « Souvent pris avec » (B5, migration 024) : une ligne par groupe de tables."""
     return lire("SELECT * FROM ml_mesure_ab ORDER BY groupe")

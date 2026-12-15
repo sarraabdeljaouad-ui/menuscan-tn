@@ -1,0 +1,73 @@
+etablissement_id,annee_ramadan,rang,article_id,nom_article,nom_categorie,quantite_soir,commandes_ramadan,part_soir_ramadan,part_soir_hors
+ETB0005,2026,1,ART000139,Chicha menthe,Chicha,24,48,0.8958,0.2551
+ETB0005,2026,2,ART000136,Gaufre chocolat,Crêpes et gaufres,19,48,0.8958,0.2551
+ETB0005,2026,3,ART000114,Chocolat chaud,Boissons chaudes,16,48,0.8958,0.2551
+ETB0005,2026,4,ART000113,Capucin,Boissons chaudes,12,48,0.8958,0.2551
+ETB0005,2026,5,ART000116,Café crème,Boissons chaudes,7,48,0.8958,0.2551
+ETB0005,2026,6,ART000111,Thé aux pignons,Boissons chaudes,7,48,0.8958,0.2551
+ETB0005,2026,7,ART000140,Chicha pomme,Chicha,6,48,0.8958,0.2551
+ETB0005,2026,8,ART000138,Chicha raisin,Chicha,6,48,0.8958,0.2551
+ETB0019,2026,1,ART000528,Chicha pomme,Chicha,37,60,0.9333,0.2592
+ETB0019,2026,2,ART000509,Thé aux pignons,Boissons chaudes,26,60,0.9333,0.2592
+ETB0019,2026,3,ART000529,Chicha raisin,Chicha,20,60,0.9333,0.2592
+ETB0019,2026,4,ART000527,Pancakes,Crêpes et gaufres,15,60,0.9333,0.2592
+ETB0019,2026,5,ART000510,Citronnade,Boissons fraîches,11,60,0.9333,0.2592
+ETB0019,2026,6,ART000525,Crêpe Nutella,Crêpes et gaufres,11,60,0.9333,0.2592
+ETB0019,2026,7,ART000506,Express,Boissons chaudes,10,60,0.9333,0.2592
+ETB0019,2026,8,ART000508,Cappuccino,Boissons chaudes,9,60,0.9333,0.2592
+ETB0133,2026,1,ART003680,Crêpe fromage,Crêpes et gaufres,32,88,0.9545,0.2536
+ETB0133,2026,2,ART003659,Citronnade,Boissons fraîches,23,88,0.9545,0.2536
+ETB0133,2026,3,ART003650,Café turc,Boissons chaudes,19,88,0.9545,0.2536
+ETB0133,2026,4,ART003662,"Eau minérale 0,5 L",Boissons fraîches,19,88,0.9545,0.2536
+ETB0133,2026,5,ART003653,Café crème,Boissons chaudes,17,88,0.9545,0.2536
+ETB0133,2026,6,ART003664,Jus de fraise,Jus frais,14,88,0.9545,0.2536
+ETB0133,2026,7,ART003656,Express,Boissons chaudes,13,88,0.9545,0.2536
+ETB0133,2026,8,ART003677,Gaufre chocolat,Crêpes et gaufres,13,88,0.9545,0.2536
+ETB0173,2026,1,ART004769,Thé glacé,Boissons fraîches,29,55,0.9455,0.2341
+ETB0173,2026,2,ART004757,Capucin,Boissons chaudes,23,55,0.9455,0.2341
+ETB0173,2026,3,ART004764,"Eau minérale 0,5 L",Boissons fraîches,14,55,0.9455,0.2341
+ETB0173,2026,4,ART004763,Café crème,Boissons chaudes,10,55,0.9455,0.2341
+ETB0173,2026,5,ART004780,Crêpe Nutella,Crêpes et gaufres,9,55,0.9455,0.2341
+ETB0173,2026,6,ART004756,Thé à la menthe,Boissons chaudes,8,55,0.9455,0.2341
+ETB0173,2026,7,ART004758,Cappuccino,Boissons chaudes,7,55,0.9455,0.2341
+ETB0173,2026,8,ART004779,Crêpe fromage,Crêpes et gaufres,7,55,0.9455,0.2341
+ETB0184,2026,1,ART005076,Mille-feuille,Pâtisseries,13,51,0.9608,0.3551
+ETB0184,2026,2,ART005080,Sorbet citron,Glaces,9,51,0.9608,0.3551
+ETB0184,2026,3,ART005077,Cheesecake,Pâtisseries,8,51,0.9608,0.3551
+ETB0184,2026,4,ART005082,Coupe glacée,Glaces,8,51,0.9608,0.3551
+ETB0184,2026,5,ART005068,Infusion verveine,Thés et infusions,8,51,0.9608,0.3551
+ETB0184,2026,6,ART005073,Jus d'orange,Jus frais,8,51,0.9608,0.3551
+ETB0184,2026,7,ART005089,Thé glacé,Boissons fraîches,8,51,0.9608,0.3551
+ETB0184,2026,8,ART005070,Thé rouge,Thés et infusions,8,51,0.9608,0.3551
+ETB0185,2026,1,ART005097,Infusion verveine,Thés et infusions,28,35,0.9143,0.3287
+ETB0185,2026,2,ART005110,Crêpe Nutella,Crêpes et gaufres,13,35,0.9143,0.3287
+ETB0185,2026,3,ART005096,Thé vert,Thés et infusions,13,35,0.9143,0.3287
+ETB0185,2026,4,ART005090,Café crème,Boissons chaudes,9,35,0.9143,0.3287
+ETB0185,2026,5,ART005112,"Eau minérale 0,5 L",Boissons fraîches,9,35,0.9143,0.3287
+ETB0185,2026,6,ART005099,Jus d'orange,Jus frais,7,35,0.9143,0.3287
+ETB0185,2026,7,ART005093,Latte macchiato,Boissons chaudes,6,35,0.9143,0.3287
+ETB0185,2026,8,ART005104,Baklawa,Pâtisseries,4,35,0.9143,0.3287
+ETB0193,2026,1,ART005320,Cappuccino,Boissons chaudes,19,63,0.8889,0.2506
+ETB0193,2026,2,ART005330,Soda canette,Boissons fraîches,19,63,0.8889,0.2506
+ETB0193,2026,3,ART005319,Thé à la menthe,Boissons chaudes,18,63,0.8889,0.2506
+ETB0193,2026,4,ART005331,Citronnade,Boissons fraîches,15,63,0.8889,0.2506
+ETB0193,2026,5,ART005328,Eau minérale 1 L,Boissons fraîches,14,63,0.8889,0.2506
+ETB0193,2026,6,ART005335,Smoothie,Jus frais,13,63,0.8889,0.2506
+ETB0193,2026,7,ART005345,Crêpe Nutella,Crêpes et gaufres,10,63,0.8889,0.2506
+ETB0193,2026,8,ART005324,Express,Boissons chaudes,9,63,0.8889,0.2506
+ETB0205,2026,1,ART005665,Pancakes,Crêpes et gaufres,32,66,0.9545,0.2477
+ETB0205,2026,2,ART005664,Gaufre chocolat,Crêpes et gaufres,21,66,0.9545,0.2477
+ETB0205,2026,3,ART005642,Cappuccino,Boissons chaudes,20,66,0.9545,0.2477
+ETB0205,2026,4,ART005651,Eau minérale 1 L,Boissons fraîches,17,66,0.9545,0.2477
+ETB0205,2026,5,ART005652,Mojito sans alcool,Boissons fraîches,15,66,0.9545,0.2477
+ETB0205,2026,6,ART005644,Café crème,Boissons chaudes,14,66,0.9545,0.2477
+ETB0205,2026,7,ART005641,Capucin,Boissons chaudes,13,66,0.9545,0.2477
+ETB0205,2026,8,ART005667,Crêpe Nutella,Crêpes et gaufres,11,66,0.9545,0.2477
+ETB0216,2026,1,ART005948,Frites fromage,Accompagnements,19,42,0.8333,0.3902
+ETB0216,2026,2,ART005946,Frites,Accompagnements,17,42,0.8333,0.3902
+ETB0216,2026,3,ART005950,Eau minérale 1 L,Boissons fraîches,13,42,0.8333,0.3902
+ETB0216,2026,4,ART005954,Crème caramel,Desserts,12,42,0.8333,0.3902
+ETB0216,2026,5,ART005951,Soda canette,Boissons fraîches,10,42,0.8333,0.3902
+ETB0216,2026,6,ART005949,Mojito sans alcool,Boissons fraîches,7,42,0.8333,0.3902
+ETB0216,2026,7,ART005937,Chapati,Sandwichs,6,42,0.8333,0.3902
+ETB0216,2026,8,ART005942,Pizza 4 fromages,Pizzas,6,42,0.8333,0.3902

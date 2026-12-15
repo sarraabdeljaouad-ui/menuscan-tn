@@ -85,6 +85,40 @@ models:
           - accepted_values:
               arguments:
                 values: ['Vedette', 'Cheval de labour', 'Énigme', 'Poids mort']
+  - name: app_tableau_bord_saisons
+    description: "Comparaison d'une saison à l'autre (évolutions 2.2, C3) : chaque Ramadan des données par établissement, avec le Ramadan précédent ; part du soir comme K23."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "etablissement_id || '|' || annee"
+    columns:
+      - name: part_soir
+        data_tests: [not_null]
+  - name: app_suggestion_carte
+    description: "Suggestion de carte tirée de K23 (évolutions 2.2, C2) : 8 plats les plus servis le soir pendant le dernier Ramadan, pour les établissements dont la part du soir y monte d'au moins 20 points."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "etablissement_id || '|' || rang"
+    columns:
+      - name: article_id
+        data_tests: [not_null]
+  - name: app_prevision_affluence
+    description: "Prévision d'affluence (évolutions 2.2, C4) : commandes servies attendues par jour de la semaine et par heure, moyenne des 8 dernières semaines hors Ramadan."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "etablissement_id || '|' || jour_semaine || '|' || heure"
+    columns:
+      - name: commandes_prevues
+        data_tests: [not_null]
+  - name: app_prevision_evaluation
+    description: "Évaluation de la prévision d'affluence (évolutions 2.2, C4) : erreur moyenne par jour sur les 4 dernières semaines, contre la prévision naïve (même jour de la semaine précédente)."
+    columns:
+      - name: etablissement_id
+        data_tests: [unique, not_null]
+      - name: erreur_moyenne
+        data_tests: [not_null]
   - name: app_tableau_bord_periodes
     description: "Tableau de bord du gérant (tâche 10) : périodes du filtre (30 derniers jours, dernier Ramadan des données)."
     columns:

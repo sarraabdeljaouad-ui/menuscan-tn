@@ -12,7 +12,7 @@ from decimal import ROUND_HALF_UP, Decimal
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, VIOLET, e, kpis, pl, prix
+from commun.theme import tableau_html, BLEU, CASES, CLAIR, GRIS, MARINE, VIOLET, e, kpis, pl, prix
 
 MODES = {"Espèces": "especes", "Carte bancaire": "carte_bancaire", "Ticket restaurant": "ticket_restaurant"}
 MODES_LIB = {v: k.lower() for k, v in MODES.items()}  # mode annoncé par le client : « espèces », « carte bancaire »…
@@ -721,6 +721,77 @@ def analyses(per, lignes):
         st.caption("Mesuré sur les appels faits dans l'application, sans détail par serveur (D-60).")
 
 
+def saison_precedente():
+    """C3 (évolutions 2.2) : le dernier Ramadan comparé au précédent, calculé par l'entrepôt (migration 025)."""
+    saisons = db.tb_saisons(choix)
+    if not saisons:
+        return
+    s_ = saisons[0]
+    with st.container(key="carte_saisons"):
+        st.markdown(f'<div class="titre" style="font-size:20px">Ramadan {s_["annee"]} comparé au Ramadan '
+                    f'{s_["annee_precedente"] or "précédent"}</div>', unsafe_allow_html=True)
+        if s_["annee_precedente"] is None:
+            st.caption("Pas de Ramadan précédent dans les données de l'établissement : pas de comparaison possible.")
+            return
+        def pct(x):
+            return f"{100 * float(x):.1f} %".replace(".", ",")
+        def ev(a, b, unite="%"):
+            if a is None or b is None or not float(b):
+                return "–"
+            if unite == "pts":
+                return f"{100 * (float(a) - float(b)):+.1f} pts".replace(".", ",")
+            return f"{100 * (float(a) / float(b) - 1):+.1f} %".replace(".", ",")
+        lignes = [["Commandes par jour", f'{float(s_["commandes_par_jour_precedentes"]):.1f}'.replace(".", ","),
+                   f'{float(s_["commandes_par_jour"]):.1f}'.replace(".", ","), ev(s_["commandes_par_jour"], s_["commandes_par_jour_precedentes"])],
+                  ["Chiffre d'affaires", montant(s_["ca_precedent"]), montant(s_["ca_servi"]), ev(s_["ca_servi"], s_["ca_precedent"])],
+                  ["Panier moyen (K14)", prix(s_["panier_precedent"]), prix(s_["panier_moyen"]), ev(s_["panier_moyen"], s_["panier_precedent"])],
+                  ["Part des commandes du soir (K23)", pct(s_["part_soir_precedente"]), pct(s_["part_soir"]),
+                   ev(s_["part_soir"], s_["part_soir_precedente"], "pts")],
+                  ["Plats en tête", e(s_["plats_en_tete_precedents"] or "–"), e(s_["plats_en_tete"] or "–"), ""]]
+        st.markdown(tableau_html(["", f'Ramadan {s_["annee_precedente"]}', f'Ramadan {s_["annee"]}', "Écart"], lignes, droite=(3,),
+                                 note=f'Du {s_["date_debut"]:%d/%m} au {s_["date_fin"]:%d/%m/%Y} ({s_["jours"]} jours). Les Ramadans n\'ont '
+                                      'pas la même durée ni les mêmes dates : comparer les commandes par jour plutôt que les totaux. '
+                                      'Soir : de 19 h à 2 h, comme K23 dans Power BI.'), unsafe_allow_html=True)
+
+
+# Indicateur K28 du référentiel des KPI (AJ-2) : erreur de la prévision.
+def prevision():
+    """C4 (évolutions 2.2) : affluence attendue la semaine prochaine, moyenne des 8 dernières semaines hors Ramadan, calculée
+    par l'entrepôt (migration 025), avec son erreur mesurée sur les 4 dernières semaines contre la prévision naïve."""
+    prev = db.prevision_affluence(choix)
+    ev_ = db.prevision_evaluation(choix)
+    with st.container(key="carte_prevision"):
+        st.markdown('<div class="titre" style="font-size:20px">Affluence prévue la semaine prochaine</div>', unsafe_allow_html=True)
+        if not prev:
+            st.caption("Pas assez d'historique pour prévoir l'affluence.")
+            return
+        m = {(a["jour_semaine"], a["heure"]): float(a["commandes_prevues"]) for a in prev}
+        heures_ = range(min(7, min(h for _, h in m)), max(h for _, h in m) + 1)
+        haut = max(m.values())
+        par_jour = {j: sum(v for (jj, _), v in m.items() if jj == j) for j in range(1, 8)}
+        tete = "".join(f'<div style="font-size:10px;color:{GRIS};text-align:center">{h if h % 2 == 0 else ""}</div>' for h in heures_)
+        cases = "".join(f'<div style="font-size:12px;color:{GRIS};align-self:center">{JOURS_COURTS[j - 1]}</div>' + "".join(
+            f'<div title="{JOURS_COURTS[j - 1]} {h} h : {m.get((j, h), 0):.1f} commande(s) attendue(s)" style="height:22px;border-radius:6px;'
+            f'background:{"#F1F5F9" if not m.get((j, h)) else f"rgba(124,58,237,{0.15 + 0.85 * m[(j, h)] / haut:.2f})"}"></div>'
+            for h in heures_) + f'<div style="font-size:12px;color:{GRIS};align-self:center;text-align:right">{par_jour[j]:.1f}</div>'
+            for j in range(1, 8))
+        st.markdown(f'<div style="display:grid;grid-template-columns:34px repeat({len(heures_)}, minmax(0, 1fr)) 38px;gap:3px">'
+                    f'<div></div>{tete}<div style="font-size:10px;color:{GRIS};text-align:right">/ jour</div>{cases}</div>',
+                    unsafe_allow_html=True)
+        if ev_:
+            mieux = float(ev_["erreur_moyenne"]) < float(ev_["erreur_naive"]) if ev_["erreur_naive"] is not None else None
+            f2 = lambda x: f"{float(x):.1f}".replace(".", ",")
+            verdict = ("meilleure que" if mieux else "pas meilleure que") if mieux is not None else "non comparée à"
+            st.markdown(f'<div style="background:{"#ECFDF5" if mieux else "#FFF7ED"};color:{"#166534" if mieux else "#9A3412"};'
+                        f'border-radius:12px;padding:10px 14px;font-size:14px;margin-top:8px">Sur les 4 dernières semaines '
+                        f'({ev_["date_debut"]:%d/%m} au {ev_["date_fin"]:%d/%m}), la prévision s\'est trompée de <b>{f2(ev_["erreur_moyenne"])} '
+                        f'commande(s) par jour</b> en moyenne, pour {f2(ev_["commandes_par_jour"])} servies par jour : {verdict} '
+                        f'« comme la semaine dernière » ({f2(ev_["erreur_naive"]) if ev_["erreur_naive"] is not None else "–"}).</div>',
+                        unsafe_allow_html=True)
+        st.caption("Moyenne des mêmes jour et heure sur les 8 dernières semaines, jours de Ramadan exclus. Plus foncé = plus de "
+                   "commandes attendues ; à droite, le total attendu par jour. Une estimation pour préparer le service, pas une promesse.")
+
+
 if "message" in st.session_state:
     st.toast(st.session_state.pop("message"), icon=":material/check_circle:")
 if gerant:
@@ -738,7 +809,10 @@ if gerant:
                    + (" · le filtre « Ramadan » n'apparaît que s'il a des données (D-61)" if per == "Ramadan" else ""))
     with st.container(key="kpi_tb"):
         indicateurs_periode(per, r_)
+    if per == "Ramadan":
+        saison_precedente()
     analyses(per, lignes_tb)
+    prevision()
 tableau()
 ouverte = st.session_state.get("table_ouverte")
 if ouverte:

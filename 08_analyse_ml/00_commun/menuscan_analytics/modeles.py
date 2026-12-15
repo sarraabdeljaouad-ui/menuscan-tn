@@ -252,6 +252,7 @@ def auc_bootstrap_rangs(y, score, groupes, n: int = 1000, graine: int = 42):
     return auc_rangs(y, score), float(np.percentile(valeurs, 2.5)), float(np.percentile(valeurs, 97.5))
 
 
+# Indicateur K24 du référentiel des KPI (AJ-2).
 def suivi_derive(params: dict, panel: pd.DataFrame, n_bootstrap: int = 1000) -> pd.DataFrame:
     """AUC du modèle mois par mois sur la période de test, et AUC glissante sur FENETRE_AUC mois avec son intervalle.
 
@@ -329,6 +330,7 @@ def niveau_psi(valeur: float) -> str:
     return "stable" if valeur < SEUILS_PSI[0] else ("modérée" if valeur <= SEUILS_PSI[1] else "forte")
 
 
+# Indicateur K25 du référentiel des KPI (AJ-2).
 def derive_variables(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
     """PSI de chaque variable du modèle, mois par mois de la période de test au mois d'arrêté, contre l'apprentissage.
 
@@ -381,6 +383,7 @@ def groupes_temoin(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
     return a
 
 
+# Indicateur K26 du référentiel des KPI (AJ-2).
 def mesure_temoin(groupes: pd.DataFrame, panel: pd.DataFrame, n_bootstrap: int = 1000, graine: int = 42) -> pd.DataFrame:
     """Taux de résiliation le mois suivant, alertes contactées contre groupe témoin, mois par mois et sur l'ensemble.
 
@@ -428,6 +431,7 @@ def groupe_ab(table_id: str) -> str:
     return "B" if int(h[:15], 16) / 16 ** 15 < 0.5 else "A"
 
 
+# Indicateur K27 du référentiel des KPI (AJ-2).
 def mesure_ab(lignes: pd.DataFrame, recommandations: pd.DataFrame, n_bootstrap: int = 1000, graine: int = 42) -> pd.DataFrame:
     """Taux de prise de la suggestion par groupe : parmi les commandes qui contiennent un plat ayant des suggestions,
     part de celles qui contiennent aussi au moins un plat suggéré pour lui.

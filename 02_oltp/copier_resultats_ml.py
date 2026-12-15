@@ -34,6 +34,9 @@ COL_INGENIERIE = ("etablissement_id, article_id, nom_article, nom_categorie, sta
                   "vues_fiche, commandes, quantite, jours_rupture, jours_hors_saison, jours_disponibles, quantite_ajustee, "
                   "ca_ttc, statut_cout, cout_revient, marge_ttc, marge_unitaire, nb_plats, seuil_popularite, "
                   "seuil_marge_unitaire, classe")
+COL_SAISONS = ("etablissement_id, annee, date_debut, date_fin, jours, commandes_servies, ca_servi, panier_moyen, part_soir, "
+               "commandes_par_jour, plats_en_tete, annee_precedente, ca_precedent, commandes_precedentes, panier_precedent, "
+               "part_soir_precedente, commandes_par_jour_precedentes, plats_en_tete_precedents")
 TABLES = {
     # table de l'application : (requête sur l'entrepôt, colonnes)
     "ml_score_resiliation": (
@@ -88,6 +91,19 @@ TABLES = {
     "ml_mesure_ab": (
         "SELECT groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_ab",
         "groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le"),
+    # Améliorations C2 à C4 (évolutions 2.2, migration 025) : modèles dbt du schéma application (D-57)
+    "tb_saisons": (f"SELECT {COL_SAISONS} FROM application.app_tableau_bord_saisons", COL_SAISONS),
+    "suggestion_carte": (
+        """SELECT etablissement_id, annee_ramadan, rang, article_id, nom_article, nom_categorie, quantite_soir, commandes_ramadan,
+                  part_soir_ramadan, part_soir_hors FROM application.app_suggestion_carte""",
+        "etablissement_id, annee_ramadan, rang, article_id, nom_article, nom_categorie, quantite_soir, commandes_ramadan, "
+        "part_soir_ramadan, part_soir_hors"),
+    "prevision_affluence": ("SELECT etablissement_id, jour_semaine, heure, commandes_prevues FROM application.app_prevision_affluence",
+                            "etablissement_id, jour_semaine, heure, commandes_prevues"),
+    "prevision_evaluation": (
+        """SELECT etablissement_id, date_debut, date_fin, jours, commandes_par_jour, erreur_moyenne, erreur_naive
+           FROM application.app_prevision_evaluation""",
+        "etablissement_id, date_debut, date_fin, jours, commandes_par_jour, erreur_moyenne, erreur_naive"),
     # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
     # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
@@ -108,7 +124,8 @@ TABLES = {
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
 MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord",
-              "022_suivi_derive", "023_groupe_temoin", "024_menu_apres_mesure")
+              "022_suivi_derive", "023_groupe_temoin", "024_menu_apres_mesure",
+              "025_saisons_prevision_alertes")
 
 
 def connecter_entrepot():

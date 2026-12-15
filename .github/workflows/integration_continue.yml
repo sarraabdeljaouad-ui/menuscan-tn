@@ -29,10 +29,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Dépendances
-        run: pip install numpy pandas scikit-learn statsmodels mlxtend sqlalchemy psycopg2-binary pytest
-      - name: Tests (16 attendus)
+        run: pip install numpy pandas scikit-learn statsmodels mlxtend sqlalchemy psycopg2-binary pytest openpyxl
+      - name: Tests (26 attendus)
         working-directory: 08_analyse_ml
         run: python -m pytest -q tests
+      - name: Dictionnaire des KPI à jour et cohérent avec le code (ajout AJ-2)
+        run: python outils/dictionnaire_kpi.py --verifier
 
   chaine-complete:
     name: Chaîne complète sur base neuve
@@ -106,6 +108,11 @@ jobs:
           POSTGRES_DB: menuscan_demo
           POSTGRES_SSLMODE: disable
         run: python 02_oltp/demo_en_ligne/charger_demo_en_ligne.py
+      - name: Contrôle de la démonstration chargée (ajout AJ-1, aucune table vide)
+        env:
+          POSTGRES_DB: menuscan_demo
+          POSTGRES_SSLMODE: disable
+        run: python 02_oltp/demo_en_ligne/controler_demo.py
 
       - name: Rapports
         if: always()

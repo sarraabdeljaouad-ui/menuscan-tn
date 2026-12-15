@@ -30,3 +30,14 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.DEMO_POSTGRES_PASSWORD }}
           POSTGRES_DB: menuscan_app
           POSTGRES_SSLMODE: require
+      # Ajout AJ-1 (évolutions 2.2) : aucune table clé vide après le rechargement ; sinon le workflow échoue,
+      # GitHub prévient le propriétaire du dépôt et le badge du README passe au rouge.
+      - name: Contrôle de la démonstration (aucune table vide)
+        run: python 02_oltp/demo_en_ligne/controler_demo.py
+        env:
+          POSTGRES_HOST: ${{ secrets.DEMO_POSTGRES_HOST }}
+          POSTGRES_PORT: "5432"
+          POSTGRES_USER: ${{ secrets.DEMO_POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DEMO_POSTGRES_PASSWORD }}
+          POSTGRES_DB: menuscan_app
+          POSTGRES_SSLMODE: require

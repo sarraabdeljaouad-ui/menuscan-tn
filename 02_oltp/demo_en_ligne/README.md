@@ -6,6 +6,7 @@ L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud,
 |---|---|
 | `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, 12 migrations, 23 contrôles), puis charge les résultats ML |
 | `extraire_ml_demo.py` | Extrait du schéma `ml` de l'entrepôt local les résultats des 20 établissements de la démo (à relancer seulement si les modèles changent) |
+| `controler_demo.py` | Ajout AJ-1 : compte 14 tables clés de la base chargée et sort en erreur si l'une est vide ; lancé après chaque chargement par les deux workflows. `--simuler-table-vide` ajoute une table vide temporaire pour voir l'échec |
 | `ml/` | Résultats ML de la démo : scores, candidats, recommandations, registre des modèles |
 | `../../.github/workflows/demo_remise_a_zero.yml` | Remise à zéro programmée deux fois par nuit, vers 3 h 17 et 5 h 47 (heure de Tunis), et à la demande depuis l'onglet Actions |
 
@@ -38,6 +39,8 @@ Résultat attendu : 20 tables conformes, 23 contrôles à 0, 4 tables ML chargé
 ### 3. Remise à zéro nocturne
 
 Dans le dépôt GitHub, **Settings › Secrets and variables › Actions**, créer trois secrets : `DEMO_POSTGRES_HOST`, `DEMO_POSTGRES_USER`, `DEMO_POSTGRES_PASSWORD`. Puis **Actions › Remise à zéro de la démo › Run workflow** pour la tester une fois.
+
+Le workflow se termine par « Contrôle de la démonstration (aucune table vide) » : si une table clé est vide, il échoue, GitHub envoie son avis d'échec habituel et le badge « Remise à zéro de la démo » du README passe au rouge (ajout AJ-1).
 
 GitHub suspend les actions planifiées d'un dépôt sans activité pendant 60 jours : il suffit alors de les réactiver dans l'onglet Actions.
 

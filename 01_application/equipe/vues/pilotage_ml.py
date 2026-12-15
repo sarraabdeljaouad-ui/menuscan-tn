@@ -72,6 +72,7 @@ STATUTS = {"Conforme": ("#DCFCE7", "#166534"), "À surveiller": ("#FEF3C7", "#92
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 suivi = pd.DataFrame(db.suivi_derive())
 gauche, droite = st.columns([1.6, 1], gap="medium")
+# Indicateur K24 du référentiel des KPI (AJ-2).
 with gauche, st.container(key="carte_auc"):
     if suivi.empty:
         st.markdown('<div class="titre" style="font-size:21px">AUC glissante sur 3 mois</div>', unsafe_allow_html=True)
@@ -119,6 +120,7 @@ with droite, st.container(key="carte_copies"):
                              note="La chaîne Airflow rescore chaque nuit avec le modèle validé, recalcule la dérive, puis copie "
                                   "les résultats dans l'application."), unsafe_allow_html=True)
 
+# Indicateur K25 du référentiel des KPI (AJ-2).
 # Dérive des variables (PSI) : pas dans la maquette, ajoutée pour expliquer une baisse de l'AUC le jour où elle arrive
 LIBELLES = {"sessions_table_jour_1m": "Sessions par table et par jour (1 mois)", "sessions_table_jour_3m": "Sessions par table et par jour (3 mois)",
             "log_tendance_usage": "Tendance de l'usage (3 mois contre les 3 précédents)", "taux_commande_3m": "Taux de commande (3 mois)",
@@ -153,6 +155,7 @@ if not derive.empty:
                                       "Les 8 variables les plus décalées. Une dérive forte n'est pas une panne : l'ancienneté augmente "
                                       "mécaniquement avec l'âge du parc. Elle dit où regarder si l'AUC baisse."), unsafe_allow_html=True)
 
+# Indicateur K26 du référentiel des KPI (AJ-2).
 # Groupe témoin (amélioration A4, PO-13) : 20 % des alertes tirées chaque mois, à ne pas appeler (migration 023)
 mesure = pd.DataFrame(db.mesure_temoin())
 if not mesure.empty:
@@ -181,6 +184,7 @@ if not mesure.empty:
                                         "La méthode est prête pour de vrais contacts ; avec environ 5 témoins par mois, il faudra "
                                         "plusieurs mois pour conclure."), unsafe_allow_html=True)
 
+# Indicateur K27 du référentiel des KPI (AJ-2).
 # Test A/B de « Souvent pris avec » côté client (amélioration B5, migration 024)
 ab = pd.DataFrame(db.mesure_ab())
 if not ab.empty:
@@ -205,3 +209,20 @@ if not ab.empty:
                                       + "Campagne simulée : aucune table n'a vu de suggestion dans l'historique, l'écart reflète le seul "
                                         "hasard du tirage. La même mesure s'appliquera aux commandes passées après la mise en service du test."),
                     unsafe_allow_html=True)
+
+# Ajout AJ-1 (PO-A1) : échecs de la chaîne de nuit signalés par Airflow (outils/signaler_echec.py, migration 025)
+echecs = db.journal_chaine(10)
+with st.container(key="carte_chaine"):
+    st.markdown('<div style="display:flex;justify-content:space-between;align-items:center">'
+                '<div class="titre" style="font-size:21px">Chaîne de nuit : échecs signalés</div>'
+                + (badge("Aucun échec", "#DCFCE7", "#166534") if not echecs else badge(f"{len(echecs)} échec(s)", "#FEE2E2", "#B91C1C"))
+                + '</div>', unsafe_allow_html=True)
+    if echecs:
+        lignes = [[f"{x['date_heure']:%d/%m/%Y %H:%M}", e(x["tache"]), e(x["execution"] or "–"), e(x["message"][:160])] for x in echecs]
+        st.markdown(tableau_html(["Date", "Tâche", "Exécution", "Message"], lignes,
+                                 note="Écrit par Airflow à l'échec définitif d'une tâche, après ses reprises ; aussi dans "
+                                      "06_orchestration/logs/echecs_chaine.log. La remise à zéro de la démo en ligne a son propre "
+                                      "contrôle (badge du README)."), unsafe_allow_html=True)
+    else:
+        st.caption("Aucun échec signalé par la chaîne Airflow. Combiné à la date de la dernière copie (en haut de page), "
+                   "cela dit si la chaîne de nuit a bien tourné.")

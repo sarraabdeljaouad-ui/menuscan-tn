@@ -1,7 +1,7 @@
 """MenuScan TN - chaîne complète, de la couche brute à l'application (phase 5, complétée en phase 8 : T8.2).
 
 Ordre des tâches (chacune attend la réussite de la précédente) :
-    verifier_sources -> ingerer -> controler_volumes -> ingerer_application -> dbt_build -> controler_entrepot
+    controle_demarrage -> verifier_sources -> ingerer -> controler_volumes -> ingerer_application -> dbt_build -> controler_entrepot
         -> scorer_resiliation -> copier_application
 
 ingerer_application (évolutions 2.2, D-63) copie dans raw les tables de l'application utiles à l'analyse
@@ -12,10 +12,15 @@ publient les scores dans le schéma ml de l'entrepôt, puis les copient dans la 
 
 Chaque tâche lance le même script que celui qu'on lance à la main depuis la racine du dépôt :
 le DAG n'ajoute aucune logique de traitement, il enchaîne, journalise et s'arrête à la première erreur.
+Alerte en cas d'échec (évolutions 2.2, ajout AJ-1, PO-A1) : à l'échec définitif d'une tâche (après ses reprises),
+alerter_echec lance outils/signaler_echec.py, qui écrit dans 06_orchestration/logs/echecs_chaine.log et dans la table
+journal_chaine de l'application, affichée dans Pilotage ML. Pour l'essayer sans rien casser : déclencher le DAG avec la
+configuration {"simuler_echec": true} ; la première tâche, controle_demarrage, échoue alors exprès.
 Planification : tous les jours à minuit, heure de Tunis (la chaîne TuniShop tourne à 22 h sous SQL Server Agent). Un DAG est en pause à sa création : l'activer dans l'interface.
 Auteure : Sarra Abdeljaouad.
 """
 import os
+import subprocess
 from datetime import timedelta
 
 import pendulum
@@ -31,6 +36,19 @@ def commande(script, *arguments):
     return f'cd "{RACINE}" && "{PYTHON}" {script} {" ".join(arguments)}'.strip()
 
 
+def alerter_echec(context):
+    """Rappel d'échec (AJ-1) : signale la tâche en échec, sans jamais faire échouer autre chose."""
+    ti = context.get("task_instance") or context.get("ti")
+    dag_run = context.get("dag_run")
+    message = str(context.get("exception") or "échec sans message")
+    try:
+        subprocess.run([PYTHON, f"{RACINE}/outils/signaler_echec.py", "menuscan_chaine_complete",
+                        getattr(ti, "task_id", "inconnue"), getattr(dag_run, "run_id", ""), message],
+                       cwd=RACINE, timeout=60, check=False)
+    except Exception as err:  # noqa: BLE001
+        print(f"Alerte non envoyée : {err}")
+
+
 with DAG(
     dag_id="menuscan_chaine_complete",
     description="Ingestion, contrôle des volumes, dbt build, contrôle de l'entrepôt, scores K19, copie dans l'application",
@@ -38,10 +56,17 @@ with DAG(
     start_date=pendulum.datetime(2026, 11, 1, tz="Africa/Tunis"),
     catchup=False,                     # pas de rattrapage des jours passés
     max_active_runs=1,                 # jamais deux chaînes en même temps sur la même base
-    default_args={"retries": 1, "retry_delay": timedelta(minutes=2)},
+    default_args={"retries": 1, "retry_delay": timedelta(minutes=2), "on_failure_callback": alerter_echec},
     tags=["menuscan", "phase5", "phase8"],
     doc_md=__doc__,
 ) as dag:
+    controle_demarrage = BashOperator(
+        task_id="controle_demarrage",
+        bash_command='if [ "{{ (dag_run.conf or {}).get(\'simuler_echec\', False) }}" = "True" ]; then '
+                     'echo "Échec simulé pour essayer l\'alerte (AJ-1)"; exit 1; fi; echo "Démarrage normal"',
+        retries=0,
+        doc_md="Ajout AJ-1 : échoue exprès si le DAG est déclenché avec {\"simuler_echec\": true}, pour essayer l'alerte.",
+    )
     verifier_sources = BashOperator(
         task_id="verifier_sources",
         bash_command=f'test -d "{RACINE}/menuscan_dataset/donnees_brutes" '
@@ -92,5 +117,5 @@ with DAG(
         doc_md="Copie les résultats du schéma ml dans la base de l'application (migrations 010 et 011), en une transaction.",
     )
 
-    (verifier_sources >> ingerer >> controler_volumes >> ingerer_application >> dbt_build >> controler_entrepot
+    (controle_demarrage >> verifier_sources >> ingerer >> controler_volumes >> ingerer_application >> dbt_build >> controler_entrepot
      >> scorer_resiliation >> copier_application)

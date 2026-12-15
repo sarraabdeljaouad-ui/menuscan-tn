@@ -1,6 +1,6 @@
 # MenuScan TN : projet data et BI de bout en bout
 
-[![Intégration continue](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml)
+[![Intégration continue](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml) [![Remise à zéro de la démo](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/demo_remise_a_zero.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/demo_remise_a_zero.yml)
 
 Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data complète, de la donnée brute aux tableaux de bord et au machine learning, pour une startup tunisienne fictive qui vend un **menu numérique à QR code** avec **commande depuis la table** aux cafés et restaurants.
 
@@ -100,7 +100,7 @@ L'entreprise, les données, les dix phases et les outils sont expliqués dans [d
 
 ## Arborescence
 
-Voir [docs/2-Guides techniques/Arborescence du depot.md](docs/2-Guides%20techniques/Arborescence%20du%20depot.md). Conventions de nommage et de codage : [docs/2-Guides techniques/Conventions de nommage et de codage.md](docs/2-Guides%20techniques/Conventions%20de%20nommage%20et%20de%20codage.md).
+Voir [docs/2-Guides techniques/Arborescence du depot.md](docs/2-Guides%20techniques/Arborescence%20du%20depot.md). Conventions de nommage et de codage : [docs/2-Guides techniques/Conventions de nommage et de codage.md](docs/2-Guides%20techniques/Conventions%20de%20nommage%20et%20de%20codage.md). Définition, grain et emplacement de chaque indicateur : [docs/2-Guides techniques/Dictionnaire des KPI.md](docs/2-Guides%20techniques/Dictionnaire%20des%20KPI.md).
 
 ## Autres projets
 
