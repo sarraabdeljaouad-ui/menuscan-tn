@@ -8,6 +8,7 @@
 - 21 tests (5 nouveaux : AUC par les rangs égale à scikit-learn, bootstrap identique, statuts, PSI continu et catégoriel).
 - Limite : le jeu de données ne contient aucune résiliation en décembre 2026 ; l'AUC du mois de novembre 2026 n'est pas calculable.
 - Amélioration A4 (PO-13) : groupe témoin, 20 % des alertes tirées chaque mois (tirage reproductible par empreinte SHA-256), tables `ml.groupe_temoin` et `ml.mesure_temoin`. Mesure sur une campagne simulée (toutes les alertes hors témoin comptées comme appelées) : écart témoin − contactées et intervalle à 95 % par bootstrap par établissement. Contrôle P11. 24 tests (3 nouveaux).
+- Amélioration B5 : test A/B de « Souvent pris avec » côté client. Tables tirées en deux groupes (empreinte SHA-256, même tirage que l'application), mesure du taux de prise de la suggestion sur les commandes de 2026 des établissements Pro, campagne simulée, table `ml.mesure_ab`, contrôle P12. `features.lignes_test_ab`. 26 tests (2 nouveaux).
 
 ## 0.6 (29/11/2026)
 

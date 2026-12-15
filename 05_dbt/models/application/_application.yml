@@ -63,6 +63,28 @@ models:
           - accepted_values:
               arguments:
                 values: ['Vedette', 'Cheval de labour', 'Énigme', 'Poids mort']
+  - name: app_ingenierie_menu_historique
+    description: "Historique des classes de l'ingénierie de menu (évolutions 2.2, B2) : classe K22 de chaque article des établissements Pro actifs, mois par mois sur les 6 derniers mois complets, mêmes règles que app_ingenierie_menu."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "article_id || '|' || mois"
+    columns:
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: mois
+        data_tests: [not_null]
+      - name: classe
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Vedette', 'Cheval de labour', 'Énigme', 'Poids mort']
   - name: app_tableau_bord_periodes
     description: "Tableau de bord du gérant (tâche 10) : périodes du filtre (30 derniers jours, dernier Ramadan des données)."
     columns:

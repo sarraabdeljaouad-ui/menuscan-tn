@@ -101,6 +101,23 @@ def panel(avec_mois_a_scorer: bool = False):
 # ---------------------------------------------------------------------------------------------------------------
 # Data mining (T7.3)
 # ---------------------------------------------------------------------------------------------------------------
+# Test A/B de « Souvent pris avec » (évolutions 2.2, B5) : commandes servies de 2026 des établissements qui ont des
+# suggestions publiées (formule Pro), avec la table, pour comparer les deux groupes de tables
+SQL_LIGNES_TEST_AB = """
+select l.commande_id, l.etablissement_id, l.table_id, a.nom_article
+from marts.fait_ligne_commande l
+join marts.dim_date d using (date_id)
+join marts.dim_article a on a.prix_id = l.prix_id
+where l.est_servie and d.date between '2026-01-01' and %(fin)s
+  and l.etablissement_id in (select distinct etablissement_id from ml.recommandation_plat)
+"""
+
+
+def lignes_test_ab():
+    """Lignes servies de 2026, jusqu'à la fin des données, des établissements qui ont des suggestions (B5)."""
+    return chargement.lire(SQL_LIGNES_TEST_AB, fin=temporal_split.FIN_DONNEES.date())
+
+
 SQL_LIGNES_SERVIES = """
 select l.commande_id, l.etablissement_id, d.date, l.article_id, a.nom_article, a.nom_categorie, l.quantite
 from marts.fait_ligne_commande l

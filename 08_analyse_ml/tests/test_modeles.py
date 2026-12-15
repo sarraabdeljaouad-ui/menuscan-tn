@@ -162,3 +162,26 @@ def test_mesure_temoin_taux_et_ecart():
     assert (ens.alertes_temoin, ens.resiliations_temoin, ens.alertes_contact, ens.resiliations_contact) == (2, 1, 8, 1)
     assert np.isclose(ens.ecart_points, 100 * (0.5 - 0.125))
     assert ens.bas_95 <= ens.ecart_points <= ens.haut_95
+
+
+# --- Test A/B de « Souvent pris avec » (évolutions 2.2, amélioration B5) ---
+def test_groupe_ab_reproductible_et_equilibre():
+    tables = [f"TBL{i:05d}" for i in range(2000)]
+    g = [modeles.groupe_ab(t) for t in tables]
+    assert g == [modeles.groupe_ab(t) for t in tables]
+    assert 0.45 < g.count("B") / len(g) < 0.55
+
+
+def test_mesure_ab_prise_de_la_suggestion():
+    a_table = next(t for t in (f"T{i}" for i in range(100)) if modeles.groupe_ab(t) == "A")
+    b_table = next(t for t in (f"T{i}" for i in range(100)) if modeles.groupe_ab(t) == "B")
+    rec = pd.DataFrame({"etablissement_id": ["E"], "plat": ["Café"], "plat_recommande": ["Croissant"]})
+    lignes = pd.DataFrame({
+        "commande_id": ["c1", "c1", "c2", "c3", "c3", "c4", "c5"],
+        "etablissement_id": "E",
+        "table_id": [a_table, a_table, a_table, b_table, b_table, b_table, b_table],
+        "nom_article": ["Café", "Croissant", "Café", "Café", "Croissant", "Café", "Thé"]})
+    m = modeles.mesure_ab(lignes, rec, n_bootstrap=50).set_index("groupe")
+    assert (m.loc["A", "commandes"], m.loc["A", "prises"]) == (2, 1)      # c5 sans plat déclencheur : hors mesure
+    assert (m.loc["B", "commandes"], m.loc["B", "prises"]) == (2, 1)
+    assert np.isclose(m.loc["A", "ecart_points"], 0.0)

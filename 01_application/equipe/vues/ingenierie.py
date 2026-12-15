@@ -5,13 +5,15 @@ Classe de chaque article selon la règle exacte de K22 (page Power BI TB-6) : po
 au moins égale à 70 % de la moyenne) et marge unitaire (au moins égale à la marge moyenne pondérée).
 Calculée par dbt (application.app_ingenierie_menu) et copiée chaque nuit (migration 016) : l'application ne recalcule
 rien (D-57). Jours de rupture exclus de la popularité (D-62). Coût saisi par le gérant, sinon taux estimé de la
-catégorie, toujours affiché « estimé » (D-67, R9)."""
+catégorie, toujours affiché « estimé » (D-67, R9).
+Améliorations après mesure (jalon 4) : B2 historique des classes sur 6 mois (dbt, migration 024), B3 alerte sur un coût
+saisi il y a plus de 6 mois, B4 simulation de prix avec l'élasticité de la catégorie (phase 7), en fourchette."""
 import altair as alt
 import pandas as pd
 import streamlit as st
 
 from commun import db
-from commun.theme import GRIS, e, pl, prix
+from commun.theme import GRIS, e, pl, prix, tableau_html
 
 u = st.session_state.get("utilisateur")
 if not u or u["role"] != "gerant":
@@ -49,7 +51,7 @@ if df.empty or df["classe"].isna().all():
             "sur les 30 derniers jours.")
     st.stop()
 
-for c in ["quantite_ajustee", "marge_unitaire", "seuil_popularite", "seuil_marge_unitaire", "cout_revient"]:
+for c in ["quantite_ajustee", "marge_unitaire", "seuil_popularite", "seuil_marge_unitaire", "cout_revient", "prix_actuel", "ca_ttc"]:
     df[c] = pd.to_numeric(df[c], errors="coerce")
 p = df.iloc[0]
 classes = df[df.classe.notna()].copy()
@@ -109,12 +111,42 @@ if len(hs_tout):
     morceaux.append(f"<b>Hors saison toute la période :</b> {e(', '.join(hs_tout.nom_article))} (non classés).")
 if len(non_servis):
     morceaux.append(f"<b>Non servis sur la période :</b> {e(', '.join(non_servis.nom_article))} (non classés).")
+# B3 : un coût saisi il y a plus de 6 mois peut ne plus refléter les prix d'achat, la marge devient douteuse
+limite_cout = db.maintenant().date() - pd.Timedelta(days=183)
+anciens = df[df.cout_actuel.notna() & df.date_maj_cout.notna() & (pd.to_datetime(df.date_maj_cout).dt.date < limite_cout)]
+if len(anciens):
+    morceaux.append("<b>Coûts à vérifier :</b> " + e(", ".join(f"{a.nom_article} (saisi le {pd.Timestamp(a.date_maj_cout):%d/%m/%Y})"
+                                                              for a in anciens.itertuples()))
+                    + " : saisis il y a plus de 6 mois, la marge peut ne plus être juste.")
 if morceaux:
     c1, c2 = st.columns([4, 1], vertical_alignment="center")
     c1.markdown('<div style="background:#fff;border-radius:16px;padding:12px 18px;line-height:1.6">'
                 + "<br>".join(morceaux) + "</div>", unsafe_allow_html=True)
-    if estimes or len(sans_cout):
+    if estimes or len(sans_cout) or len(anciens):
         c2.page_link("vues/menu.py", label="Saisir les coûts", icon=":material/arrow_forward:")
+
+# B2 : classe des 6 derniers mois complets, un carré par mois aux couleurs des classes (calculée par dbt, migration 024)
+CARRES = {"Vedette": "🟦", "Cheval de labour": "🟩", "Énigme": "🟪", "Poids mort": "🟧"}
+hist = pd.DataFrame(db.ingenierie_historique(u["etablissement_id"]))
+mois_hist = sorted(hist.mois.unique()) if not hist.empty else []
+def suite(aid):
+    if hist.empty:
+        return "–"
+    h = hist[hist.article_id == aid].set_index("mois")["classe"]
+    return "".join(CARRES.get(h.get(m), "⬜") for m in mois_hist)
+def changements(aid):
+    h = hist[hist.article_id == aid].sort_values("mois")["classe"].tolist() if not hist.empty else []
+    return sum(1 for x, y in zip(h, h[1:]) if x != y)
+if mois_hist:
+    dernier, avant = mois_hist[-1], (mois_hist[-2] if len(mois_hist) > 1 else None)
+    hd = hist[hist.mois == dernier].set_index("article_id")["classe"]
+    ha = hist[hist.mois == avant].set_index("article_id")["classe"] if avant is not None else pd.Series(dtype=str)
+    communs = hd.index.intersection(ha.index)
+    bouge = int((hd[communs] != ha[communs]).sum())
+    st.markdown(f'<div style="color:{GRIS};font-size:14px;margin:6px 0">Historique (6 derniers mois complets) : '
+                f'{pl(bouge, "plat a changé", "plats ont changé")} de classe entre {pd.Timestamp(avant):%m/%Y} et '
+                f'{pd.Timestamp(dernier):%m/%Y}. Carrés : 🟦 vedette · 🟩 cheval de labour · 🟪 énigme · 🟧 poids mort · '
+                '⬜ non classé ce mois-là.</div>' if avant is not None else "", unsafe_allow_html=True)
 
 # Tableau détaillé
 filtre = st.segmented_control("Classe", ["Toutes"] + list(CLASSES), default="Toutes", key="ingenierie_classe")
@@ -124,10 +156,59 @@ tableau = pd.DataFrame({
     "Vues fiche": vue.vues_fiche, "Commandes": vue.commandes, "Servis": vue.quantite,
     "Jours en rupture": vue.jours_rupture.map(lambda j: str(j) if j else "–"),
     "Hors saison": vue.jours_hors_saison.map(lambda j: f"{j} j" if j else "–"),
-    "Marge unitaire": vue.marge_unitaire.map(prix), "Coût": vue.statut_cout,
+    "Marge unitaire": vue.marge_unitaire.map(prix),
+    "Coût": [("saisi, à vérifier" if a in set(anciens.article_id) else c) for a, c in zip(vue.article_id, vue.statut_cout)],
+    "6 derniers mois": vue.article_id.map(suite), "Changements": vue.article_id.map(changements),
     "Classe": vue.classe, "Action suggérée": vue.classe.map(lambda k: CLASSES[k][2])})
 st.dataframe(tableau.style.apply(lambda col: [f"color:{CLASSES[k][0]};font-weight:600" for k in vue.classe], subset=["Classe"]),
-             hide_index=True, width="stretch", height=min(38 + 35 * max(len(tableau), 1), 600))
+             hide_index=True, width="stretch", height=min(38 + 35 * max(len(tableau), 1), 600),
+             column_config={c: st.column_config.Column(width=w) for c, w in
+                            [("Vues fiche", 70), ("Commandes", 80), ("Servis", 60), ("Jours en rupture", 70), ("Hors saison", 70),
+                             ("Changements", 90), ("6 derniers mois", 130), ("Coût", 110), ("Marge unitaire", 95)]})
+# B4 : simulation de prix, avec l'élasticité de la catégorie (phase 7), toujours en fourchette
+ELAST = db.elasticites()
+with st.container(key="carte_simulation"):
+    st.markdown('<div class="titre" style="font-size:21px">Simuler un changement de prix</div>'
+                f'<div style="color:{GRIS};font-size:14px;margin-bottom:6px">Effet estimé sur les 30 derniers jours si le prix '
+                'avait été différent, avec la sensibilité au prix de la catégorie mesurée sur toute la base (2024-2026).</div>',
+                unsafe_allow_html=True)
+    simulables = classes[classes.statut_article == "propose"].sort_values("nom_article")
+    if simulables.empty or not ELAST:
+        st.info("Simulation indisponible : aucune élasticité copiée ou aucun plat classé.")
+    else:
+        s1, s2 = st.columns([2, 1], vertical_alignment="bottom")
+        nom = s1.selectbox("Plat", simulables.nom_article.tolist(), key="simu_plat")
+        a = simulables[simulables.nom_article == nom].iloc[0]
+        p0 = float(a.prix_actuel) if pd.notna(a.prix_actuel) else float(a.ca_ttc) / max(int(a.quantite), 1)
+        p1 = s2.number_input("Nouveau prix (DT)", min_value=0.1, value=round(p0 * 1.05, 1), step=0.1, format="%.3f", key=f"simu_prix_{a.article_id}")
+        el = ELAST.get(a.nom_categorie)
+        if el is None or el["lecture"] == "non concluant":
+            st.markdown(f'<div style="background:#F1F5F9;border-radius:12px;padding:10px 14px;color:#334155">Catégorie '
+                        f'<b>{e(a.nom_categorie)}</b> : effet du prix <b>non estimable</b>. Les changements de prix observés '
+                        'ne permettent pas de conclure (intervalle trop large ou de signe incertain). Aucune estimation n\'est affichée '
+                        'plutôt qu\'un chiffre trompeur.</div>', unsafe_allow_html=True)
+        else:
+            q0, mu0 = float(a.quantite), float(a.marge_unitaire)
+            def scenario(ela):
+                q1 = q0 * (p1 / p0) ** float(ela)
+                return q1, q1 * p1, q1 * (mu0 + (p1 - p0))
+            def q_txt(x):
+                return f"{x:.1f}".replace(".", ",")
+            lignes = [["Actuel", q_txt(q0), prix(q0 * p0), prix(q0 * mu0)]]
+            for lib, ela in (("Si la clientèle réagit fort", el["bas_95"]), ("Estimation centrale", el["elasticite"]),
+                             ("Si elle réagit peu", el["haut_95"])):
+                q1, ca1, m1 = scenario(ela)
+                lignes.append([lib, q_txt(q1), prix(ca1), prix(m1)])
+            def fr2(x):
+                return f"{float(x):.2f}".replace(".", ",")
+            note = (f"Prix actuel {prix(p0)}, simulé {prix(p1)} ({100 * (p1 / p0 - 1):+.1f} %). ".replace(".", ",", 1)
+                    + f"Élasticité de la catégorie {e(a.nom_categorie)} : {fr2(el['elasticite'])}, intervalle à 95 % de "
+                    f"{fr2(el['bas_95'])} à {fr2(el['haut_95'])} ({e(el['lecture'])}). Quantités = quantités servies × "
+                    "(nouveau prix / prix actuel) puissance élasticité. Estimation, pas une prévision : la concurrence, la saison "
+                    "et le reste de la carte ne sont pas pris en compte.")
+            st.markdown(tableau_html(["Scénario", "Plats servis (30 j)", "Chiffre TTC", "Marge TTC"], lignes, droite=(1, 2, 3), note=note),
+                        unsafe_allow_html=True)
+
 with st.expander("Comment lire cette page"):
     st.markdown(
         "- **Populaire** : un plat servi au moins à 70 % de la moyenne des plats de votre carte. Un plat en rupture "
@@ -137,4 +218,7 @@ with st.expander("Comment lire cette page"):
         "commander sans ouvrir la fiche. **Servis** : quantités servies, celles de K22.\n"
         "- **Coût** : « saisi » quand vous l'avez entré dans Menu, sinon « estimé » avec le taux de coût de la catégorie "
         "(hypothèse documentée). Saisir vos coûts rend la marge exacte.\n"
+        "- **6 derniers mois** : la classe du plat chaque mois complet, calculée avec les mêmes règles ; le coût saisi actuel "
+        "s'applique à tous les mois. **Changements** : nombre de fois où la classe a changé.\n"
+        "- **Coût à vérifier** : coût saisi il y a plus de 6 mois ; les prix d'achat ont pu bouger.\n"
         "- Les classes sont recalculées chaque nuit sur les 30 derniers jours. Données simulées.")

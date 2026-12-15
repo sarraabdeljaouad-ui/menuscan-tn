@@ -59,7 +59,7 @@ T = {
                        "annulee": "Commande annulée"},
                regle_titre="Merci, c'est réglé !", regle_txt="{montant} réglés, {mode}.", avis_cmd="Votre commande de {h}",
                encore="Envie d'autre chose ?", encore_txt="Vous êtes toujours à table : commandez à nouveau ou appelez le serveur.",
-               populaires_ici="Populaires ici", allergenes="Allergènes",
+               populaires_ici="Populaires ici", souvent_avec="Souvent pris avec", allergenes="Allergènes",
                allerg_inconnu="Allergènes non renseignés par l'établissement : demandez au serveur avant de commander.",
                allerg_aucun="Aucun des 14 allergènes majeurs, selon l'établissement.",
                allerg_note="Information donnée par l'établissement. En cas d'allergie, confirmez avec le serveur.",
@@ -101,7 +101,7 @@ T = {
                        "annulee": "أُلغي الطلب"},
                regle_titre="شكرًا، تم الدفع!", regle_txt="تم دفع {montant}، {mode}.", avis_cmd="طلبك الساعة {h}",
                encore="هل ترغب في شيء آخر؟", encore_txt="ما زلت على الطاولة: اطلب من جديد أو نادِ النادل.",
-               populaires_ici="الأكثر طلبًا هنا", allergenes="مسببات الحساسية",
+               populaires_ici="الأكثر طلبًا هنا", souvent_avec="يُطلب غالبًا مع", allergenes="مسببات الحساسية",
                allerg_inconnu="لم يحدد المحل مسببات الحساسية: اسأل النادل قبل الطلب.",
                allerg_aucun="لا يحتوي على أي من مسببات الحساسية الأربعة عشر الرئيسية، حسب المحل.",
                allerg_note="معلومة يقدمها المحل. في حالة الحساسية، تأكد مع النادل.",
@@ -321,6 +321,7 @@ with st.container(key="entete"):
 
 articles = db.menu(etab)
 noms = {a["article_id"]: a for a in articles}
+recos = db.recommandations(etab) if db.groupe_ab(table_id) == "B" else []   # test A/B « Souvent pris avec » (B5)
 nb = sum(etat.panier.values())
 total = sum(q * noms[a]["prix_ttc"] for a, q in etat.panier.items() if a in noms)
 
@@ -682,6 +683,17 @@ def fiche(a):
                     f'<div style="font-size:12px;color:#64748B">'
                     f'{L["allerg_demo"] if db.demo_en_ligne() and a["allergenes"] is not None else L["allerg_note"]}</div></div>',
                     unsafe_allow_html=True)
+        # Test A/B (évolutions 2.2, B5) : seules les tables du groupe B voient « Souvent pris avec » (plats recommandés de
+        # la phase 7, formule Pro). Le groupe est tiré une fois pour toutes par table (db.groupe_ab) ; la mesure est dans Pilotage ML.
+        if db.groupe_ab(table_id) == "B":
+            par_nom = {x["nom_article"]: x for x in noms.values()}
+            suggeres = [par_nom[r["plat_recommande"]] for r in recos if r["plat"] == a["nom_article"] and r["plat_recommande"] in par_nom]
+            if suggeres:
+                st.markdown(f'<div style="font-weight:700;font-size:14px;margin:6px 0 2px">{L["souvent_avec"]}</div>', unsafe_allow_html=True)
+                cols_s = st.columns(len(suggeres))
+                for col, x in zip(cols_s, suggeres):
+                    col.button(x["nom_article"], key=f"sugg_{aid}_{x['article_id']}", on_click=ouvrir_fiche, args=(x["article_id"],),
+                               width="stretch")
         if not ouvert:
             st.caption(L["essentiel"] if not peut_commander else L["ferme"])
             return

@@ -16,10 +16,10 @@ from . import chargement, config
 SCRIPT_DDL = config.RACINE / "00_commun" / "sql" / "01_schema_ml.sql"
 ORDRE = ["score_resiliation", "score_historique", "candidat_commande", "regle_association", "recommandation_plat",
          "elasticite_categorie", "registre_modele", "suivi_derive", "derive_variables",
-         "groupe_temoin", "mesure_temoin"]
+         "groupe_temoin", "mesure_temoin", "mesure_ab"]
 # Tables publiées seulement par la chaîne de nuit (scorer_resiliation.py, évolutions 2.2 tâche 13) : hors du contrôle P8,
 # qui suit aussi la publication complète du notebook 04
-NUIT = ["suivi_derive", "derive_variables", "groupe_temoin", "mesure_temoin"]
+NUIT = ["suivi_derive", "derive_variables", "groupe_temoin", "mesure_temoin", "mesure_ab"]
 
 
 def creer_schema() -> None:
@@ -86,6 +86,8 @@ CONTROLES = [
     ("P11", "Groupe témoin : mois où les témoins ne font pas 20 % des alertes (arrondi au plus proche)",
      "select count(*) from (select mois_observe, count(*) filter (where groupe = 'temoin') t, count(*) n "
      "from ml.groupe_temoin group by mois_observe) g where t <> floor(0.20 * n + 0.5)"),
+    ("P12", "Test A/B : taux hors de 0 à 1, ou prises plus nombreuses que les commandes",
+     "select count(*) from ml.mesure_ab where taux not between 0 and 1 or prises > commandes"),
 ]
 
 

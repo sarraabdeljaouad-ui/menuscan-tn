@@ -16,8 +16,9 @@ if not u or u["role"] != "gerant":
 st.markdown('<div class="titre" style="font-size:32px">Plats recommandés '
             '<span style="vertical-align:middle;display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:999px;'
             'padding:3px 10px;font-size:13px;font-weight:700;font-family:Inter,sans-serif">Formule Pro</span></div>'
-            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · pour le gérant seulement : rien n\'est montré aux clients '
-            'sans test A/B (amélioration B5)</div>', unsafe_allow_html=True)
+            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · test A/B en cours (amélioration B5) : la moitié des tables, '
+            'tirées au hasard, voit « Souvent pris avec » sur la fiche du plat ; l\'autre moitié sert de témoin</div>',
+            unsafe_allow_html=True)
 if u["nom_formule"] != "Pro":
     # Pas d'exemple tiré d'un autre établissement : ses données ne doivent pas être montrées à un autre client.
     st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-top:14px;max-width:760px">

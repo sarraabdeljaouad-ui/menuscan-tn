@@ -1495,6 +1495,35 @@ def evolution_score(p, p_prec, alerte, alerte_prec):
 
 def ingenierie_menu(etablissement_id):
     """Ingénierie de menu (évolutions 2.2, migration 016) : classe K22 de chaque article, calculée par dbt (D-57).
-    La copie est faite chaque nuit par 02_oltp/copier_resultats_ml.py ; l'application ne recalcule rien."""
-    return lire("""SELECT * FROM ingenierie_menu WHERE etablissement_id = :e
-                   ORDER BY classe IS NULL, quantite_ajustee DESC, nom_article""", e=etablissement_id)
+    La copie est faite chaque nuit par 02_oltp/copier_resultats_ml.py ; l'application ne recalcule rien.
+    date_maj_cout (B3) et prix_actuel (B4) viennent de la base de l'application : état du jour, pas un indicateur."""
+    return lire("""SELECT i.*, a.date_maj_cout, a.cout_revient AS cout_actuel,
+                          (SELECT p.prix_ttc FROM articles_prix_historique p WHERE p.article_id = i.article_id
+                             AND CAST(:j AS DATE) BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '2099-12-31')) AS prix_actuel
+                   FROM ingenierie_menu i LEFT JOIN articles a USING (article_id)
+                   WHERE i.etablissement_id = :e
+                   ORDER BY i.classe IS NULL, i.quantite_ajustee DESC, i.nom_article""", e=etablissement_id, j=maintenant().date())
+
+
+def ingenierie_historique(etablissement_id):
+    """Classe de chaque plat mois par mois sur les 6 derniers mois complets (B2, migration 024), calculée par dbt."""
+    return lire("SELECT article_id, mois, classe FROM ingenierie_historique WHERE etablissement_id = :e ORDER BY mois",
+                e=etablissement_id)
+
+
+def elasticites():
+    """Élasticités prix par catégorie de la phase 7 (migration 024), pour la simulation de prix (B4)."""
+    return {r["categorie"]: r for r in lire("SELECT * FROM ml_elasticite_categorie")}
+
+
+def mesure_ab():
+    """Test A/B de « Souvent pris avec » (B5, migration 024) : une ligne par groupe de tables."""
+    return lire("SELECT * FROM ml_mesure_ab ORDER BY groupe")
+
+
+def groupe_ab(table_id):
+    """Groupe d'une table pour le test A/B (B5) : « B » voit « Souvent pris avec » sur la fiche plat, « A » ne le voit pas.
+    Même tirage que 08_analyse_ml (modeles.groupe_ab) : empreinte SHA-256 du code de la table, une table garde son groupe."""
+    import hashlib
+    h = hashlib.sha256(f"menuscan-b5|{table_id}".encode()).hexdigest()
+    return "B" if int(h[:15], 16) / 16 ** 15 < 0.5 else "A"

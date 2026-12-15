@@ -1,0 +1,763 @@
+etablissement_id,article_id,nom_article,nom_categorie,mois,quantite,quantite_ajustee,marge_unitaire,statut_cout,classe
+ETB0019,ART000506,Express,Boissons chaudes,2026-06-01,13,13.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-06-01,2,2.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-06-01,12,12.00,5.680,estimé,Cheval de labour
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-06-01,24,24.00,6.960,estimé,Cheval de labour
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-06-01,10,10.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-06-01,9,9.00,1.920,estimé,Cheval de labour
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-06-01,1,1.00,5.600,estimé,Poids mort
+ETB0019,ART000514,Milk-shake,Jus frais,2026-06-01,6,6.00,6.640,estimé,Poids mort
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-06-01,2,2.00,3.440,estimé,Poids mort
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-06-01,9,9.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-06-01,3,3.00,1.360,estimé,Poids mort
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-06-01,11,11.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-06-01,8,8.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-06-01,3,3.00,11.137,estimé,Énigme
+ETB0019,ART000523,Petit-déjeuner tunisien,Petit-déjeuner,2026-06-01,1,1.00,9.787,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-06-01,16,16.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-06-01,6,6.00,7.000,saisi,Poids mort
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-06-01,5,5.00,6.880,estimé,Poids mort
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-06-01,18,18.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-06-01,18,18.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-06-01,21,21.00,11.250,estimé,Vedette
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-06-01,3,3.00,6.080,estimé,Énigme
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-06-01,17,17.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-06-01,11,11.00,4.640,estimé,Vedette
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-06-01,8,8.00,5.440,estimé,Vedette
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-06-01,14,14.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-06-01,5,5.00,3.440,estimé,Poids mort
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-06-01,5,5.00,1.600,estimé,Poids mort
+ETB0133,ART003656,Express,Boissons chaudes,2026-06-01,5,5.00,2.080,estimé,Poids mort
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-06-01,5,5.00,2.400,estimé,Poids mort
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-06-01,20,20.00,2.240,estimé,Cheval de labour
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-06-01,33,33.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-06-01,9,9.00,2.000,estimé,Cheval de labour
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-06-01,25,25.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-06-01,13,13.00,6.080,estimé,Vedette
+ETB0133,ART003666,Milk-shake,Jus frais,2026-06-01,4,4.00,6.080,estimé,Énigme
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-06-01,12,12.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-06-01,3,3.00,3.120,estimé,Poids mort
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-06-01,7,7.00,1.440,estimé,Poids mort
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-06-01,13,13.00,1.920,estimé,Cheval de labour
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-06-01,13,13.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-06-01,7,7.00,2.240,estimé,Poids mort
+ETB0133,ART003673,Croissant,Viennoiseries,2026-06-01,1,1.00,2.720,estimé,Poids mort
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-06-01,7,7.00,6.750,estimé,Énigme
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-06-01,15,15.00,9.900,estimé,Vedette
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-06-01,15,15.00,6.240,estimé,Vedette
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-06-01,9,9.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-06-01,15,15.00,8.400,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-06-01,6,6.00,2.400,estimé,Cheval de labour
+ETB0184,ART005060,Capucin,Boissons chaudes,2026-06-01,4,4.00,1.760,estimé,Cheval de labour
+ETB0184,ART005061,Express,Boissons chaudes,2026-06-01,1,1.00,1.440,estimé,Poids mort
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-06-01,1,1.00,3.840,estimé,Énigme
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-06-01,5,5.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-06-01,1,1.00,2.320,estimé,Poids mort
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-06-01,6,6.00,3.040,estimé,Cheval de labour
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-06-01,3,3.00,3.440,estimé,Poids mort
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-06-01,8,8.00,2.640,estimé,Cheval de labour
+ETB0184,ART005069,Thé vert,Thés et infusions,2026-06-01,20,20.00,2.720,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-06-01,9,9.00,1.840,estimé,Cheval de labour
+ETB0184,ART005071,Jus de citron,Jus frais,2026-06-01,9,9.00,2.800,estimé,Cheval de labour
+ETB0184,ART005072,Smoothie,Jus frais,2026-06-01,5,5.00,7.920,estimé,Vedette
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-06-01,6,6.00,2.880,estimé,Cheval de labour
+ETB0184,ART005074,Milk-shake,Jus frais,2026-06-01,1,1.00,7.040,estimé,Énigme
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-06-01,5,5.00,3.520,estimé,Vedette
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-06-01,11,11.00,5.760,estimé,Vedette
+ETB0184,ART005078,Baklawa,Pâtisseries,2026-06-01,1,1.00,2.960,estimé,Poids mort
+ETB0184,ART005080,Sorbet citron,Glaces,2026-06-01,13,13.00,3.200,estimé,Cheval de labour
+ETB0184,ART005082,Coupe glacée,Glaces,2026-06-01,2,2.00,4.880,estimé,Énigme
+ETB0184,ART005083,Crêpe fromage,Crêpes et gaufres,2026-06-01,1,1.00,7.040,estimé,Énigme
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-06-01,4,4.00,6.240,estimé,Vedette
+ETB0184,ART005085,Crêpe Nutella,Crêpes et gaufres,2026-06-01,1,1.00,8.400,estimé,Énigme
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-06-01,5,5.00,6.640,estimé,Vedette
+ETB0184,ART005087,Café glacé,Boissons fraîches,2026-06-01,9,9.00,4.960,estimé,Vedette
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-06-01,12,12.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-06-01,2,2.00,2.640,estimé,Poids mort
+ETB0216,ART005936,Fricassé,Sandwichs,2026-06-01,1,1.00,0.748,estimé,Poids mort
+ETB0216,ART005937,Chapati,Sandwichs,2026-06-01,2,2.00,3.400,estimé,Poids mort
+ETB0216,ART005938,Cheeseburger,Burgers,2026-06-01,3,3.00,7.140,estimé,Énigme
+ETB0216,ART005939,Burger poulet,Burgers,2026-06-01,5,5.00,8.160,estimé,Énigme
+ETB0216,ART005940,Burger classique,Burgers,2026-06-01,9,9.00,7.480,estimé,Vedette
+ETB0216,ART005941,Pizza thon,Pizzas,2026-06-01,6,6.00,11.200,estimé,Vedette
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-06-01,10,10.00,10.800,estimé,Vedette
+ETB0216,ART005945,Tacos poulet,Tacos,2026-06-01,5,5.00,6.392,estimé,Énigme
+ETB0216,ART005946,Frites,Accompagnements,2026-06-01,27,27.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-06-01,5,5.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-06-01,17,17.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-06-01,6,6.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-06-01,16,16.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-06-01,2,2.00,2.240,estimé,Poids mort
+ETB0216,ART005952,Fruits de saison,Desserts,2026-06-01,2,2.00,5.120,estimé,Énigme
+ETB0216,ART005953,Assida zgougou,Desserts,2026-06-01,1,1.00,4.880,estimé,Énigme
+ETB0216,ART005954,Crème caramel,Desserts,2026-06-01,13,13.00,3.040,estimé,Cheval de labour
+ETB0240,ART006586,Chorba,Entrées,2026-06-01,2,2.00,3.975,estimé,Cheval de labour
+ETB0240,ART006588,Ojja fruits de mer,Plats,2026-06-01,1,1.00,15.862,estimé,Énigme
+ETB0240,ART006589,Mloukhia,Plats,2026-06-01,1,1.00,13.837,estimé,Énigme
+ETB0240,ART006592,Kafteji,Plats,2026-06-01,2,2.00,6.142,estimé,Cheval de labour
+ETB0240,ART006593,Poisson du jour,Plats,2026-06-01,3,3.00,19.575,estimé,Vedette
+ETB0240,ART006596,Côtelettes d'agneau,Grillades,2026-06-01,2,2.00,17.550,estimé,Vedette
+ETB0240,ART006603,"Eau minérale 0,5 L",Boissons fraîches,2026-06-01,2,2.00,0.960,estimé,Cheval de labour
+ETB0240,ART006604,Citronnade,Boissons fraîches,2026-06-01,1,1.00,3.600,estimé,Poids mort
+ETB0240,ART006605,Mojito sans alcool,Boissons fraîches,2026-06-01,2,2.00,5.600,estimé,Cheval de labour
+ETB0240,ART006606,Café glacé,Boissons fraîches,2026-06-01,2,2.00,5.440,estimé,Cheval de labour
+ETB0240,ART006609,Thé glacé,Boissons fraîches,2026-06-01,3,3.00,3.920,estimé,Cheval de labour
+ETB0240,ART006611,Thé à la menthe,Boissons chaudes,2026-06-01,1,1.00,1.280,estimé,Poids mort
+ETB0240,ART006615,Capucin,Boissons chaudes,2026-06-01,1,1.00,2.000,estimé,Poids mort
+ETB0240,ART006616,Express,Boissons chaudes,2026-06-01,2,2.00,1.600,estimé,Cheval de labour
+ETB0240,ART006617,Cappuccino,Boissons chaudes,2026-06-01,3,3.00,2.560,estimé,Cheval de labour
+ETB0260,ART007131,Capucin,Boissons chaudes,2026-06-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-06-01,8,8.00,3.360,estimé,Cheval de labour
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-06-01,5,5.00,2.080,estimé,Cheval de labour
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-06-01,8,8.00,3.120,estimé,Cheval de labour
+ETB0260,ART007139,Milk-shake,Jus frais,2026-06-01,1,1.00,5.440,estimé,Énigme
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-06-01,7,7.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-06-01,7,7.00,3.760,estimé,Vedette
+ETB0260,ART007142,Jus de citron,Jus frais,2026-06-01,3,3.00,2.800,estimé,Poids mort
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-06-01,4,4.00,2.960,estimé,Cheval de labour
+ETB0260,ART007145,Cheesecake,Pâtisseries,2026-06-01,6,6.00,6.960,estimé,Vedette
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-06-01,8,8.00,3.360,estimé,Cheval de labour
+ETB0260,ART007147,Baklawa,Pâtisseries,2026-06-01,2,2.00,2.000,estimé,Poids mort
+ETB0260,ART007148,Bouza,Glaces,2026-06-01,5,5.00,3.120,estimé,Cheval de labour
+ETB0260,ART007151,Crêpe fromage,Crêpes et gaufres,2026-06-01,4,4.00,4.640,estimé,Vedette
+ETB0260,ART007152,Pancakes,Crêpes et gaufres,2026-06-01,3,3.00,6.400,estimé,Énigme
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-06-01,6,6.00,4.560,estimé,Vedette
+ETB0260,ART007155,Citronnade,Boissons fraîches,2026-06-01,4,4.00,3.360,estimé,Cheval de labour
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-06-01,6,6.00,1.760,estimé,Cheval de labour
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-06-01,10,10.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-06-01,6,6.00,4.800,estimé,Vedette
+ETB0260,ART007159,Eau minérale 1 L,Boissons fraîches,2026-06-01,1,1.00,1.520,estimé,Poids mort
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-06-01,5,5.00,3.600,estimé,Vedette
+ETB0019,ART000506,Express,Boissons chaudes,2026-07-01,21,21.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-07-01,4,4.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-07-01,11,11.00,5.680,estimé,Cheval de labour
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-07-01,20,20.00,6.960,estimé,Vedette
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-07-01,13,13.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-07-01,8,8.00,1.920,estimé,Cheval de labour
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-07-01,1,1.00,5.600,estimé,Poids mort
+ETB0019,ART000513,Soda canette,Boissons fraîches,2026-07-01,2,2.00,2.240,estimé,Poids mort
+ETB0019,ART000514,Milk-shake,Jus frais,2026-07-01,6,6.00,6.640,estimé,Énigme
+ETB0019,ART000515,Jus de citron,Jus frais,2026-07-01,1,1.00,4.720,estimé,Poids mort
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-07-01,10,10.00,3.440,estimé,Cheval de labour
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-07-01,9,9.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-07-01,5,5.00,1.360,estimé,Poids mort
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-07-01,18,18.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-07-01,18,18.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-07-01,4,4.00,11.137,estimé,Énigme
+ETB0019,ART000523,Petit-déjeuner tunisien,Petit-déjeuner,2026-07-01,1,1.00,9.787,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-07-01,18,18.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-07-01,2,2.00,7.000,saisi,Énigme
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-07-01,6,6.00,6.880,estimé,Énigme
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-07-01,8,8.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-07-01,8,8.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-07-01,11,11.00,11.250,estimé,Vedette
+ETB0019,ART000530,Chicha menthe,Chicha,2026-07-01,3,3.00,9.375,estimé,Énigme
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-07-01,6,6.00,6.080,estimé,Énigme
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-07-01,27,27.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-07-01,13,13.00,4.640,estimé,Vedette
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-07-01,9,9.00,5.440,estimé,Énigme
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-07-01,18,18.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-07-01,5,5.00,3.440,estimé,Poids mort
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-07-01,4,4.00,1.600,estimé,Poids mort
+ETB0133,ART003656,Express,Boissons chaudes,2026-07-01,10,10.00,2.080,estimé,Poids mort
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-07-01,4,4.00,2.400,estimé,Poids mort
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-07-01,22,22.00,2.240,estimé,Cheval de labour
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-07-01,43,43.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-07-01,13,13.00,2.000,estimé,Cheval de labour
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-07-01,30,30.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-07-01,26,26.00,6.080,estimé,Vedette
+ETB0133,ART003666,Milk-shake,Jus frais,2026-07-01,9,9.00,6.080,estimé,Énigme
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-07-01,24,24.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-07-01,11,11.00,3.120,estimé,Cheval de labour
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-07-01,14,14.00,1.440,estimé,Cheval de labour
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-07-01,11,11.00,1.920,estimé,Cheval de labour
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-07-01,14,14.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-07-01,18,18.00,2.240,estimé,Cheval de labour
+ETB0133,ART003673,Croissant,Viennoiseries,2026-07-01,5,5.00,2.720,estimé,Poids mort
+ETB0133,ART003674,Ojja merguez,Petit-déjeuner,2026-07-01,4,4.00,8.775,estimé,Énigme
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-07-01,4,4.00,6.750,estimé,Énigme
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-07-01,8,8.00,10.800,estimé,Énigme
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-07-01,24,24.00,6.240,estimé,Vedette
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-07-01,12,12.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-07-01,25,25.00,8.400,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-07-01,8,8.00,2.400,estimé,Cheval de labour
+ETB0184,ART005060,Capucin,Boissons chaudes,2026-07-01,1,1.00,1.760,estimé,Poids mort
+ETB0184,ART005061,Express,Boissons chaudes,2026-07-01,1,1.00,1.440,estimé,Poids mort
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-07-01,4,4.00,3.840,estimé,Vedette
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-07-01,7,7.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-07-01,3,3.00,2.320,estimé,Poids mort
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-07-01,2,2.00,3.040,estimé,Poids mort
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-07-01,4,4.00,3.440,estimé,Vedette
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-07-01,6,6.00,2.640,estimé,Cheval de labour
+ETB0184,ART005069,Thé vert,Thés et infusions,2026-07-01,8,8.00,2.720,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-07-01,1,1.00,1.840,estimé,Poids mort
+ETB0184,ART005071,Jus de citron,Jus frais,2026-07-01,4,4.00,2.800,estimé,Cheval de labour
+ETB0184,ART005072,Smoothie,Jus frais,2026-07-01,5,5.00,7.920,estimé,Vedette
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-07-01,9,9.00,2.880,estimé,Cheval de labour
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-07-01,5,5.00,3.520,estimé,Vedette
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-07-01,4,4.00,5.760,estimé,Vedette
+ETB0184,ART005078,Baklawa,Pâtisseries,2026-07-01,3,3.00,2.960,estimé,Poids mort
+ETB0184,ART005080,Sorbet citron,Glaces,2026-07-01,2,2.00,3.200,estimé,Poids mort
+ETB0184,ART005082,Coupe glacée,Glaces,2026-07-01,2,2.00,4.880,estimé,Énigme
+ETB0184,ART005083,Crêpe fromage,Crêpes et gaufres,2026-07-01,6,6.00,7.040,estimé,Vedette
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-07-01,1,1.00,6.240,estimé,Énigme
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-07-01,1,1.00,6.640,estimé,Énigme
+ETB0184,ART005087,Café glacé,Boissons fraîches,2026-07-01,3,3.00,4.960,estimé,Énigme
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-07-01,11,11.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-07-01,7,7.00,2.640,estimé,Cheval de labour
+ETB0216,ART005934,Libanais,Sandwichs,2026-07-01,13,13.00,5.372,estimé,Vedette
+ETB0216,ART005935,Baguette farcie,Sandwichs,2026-07-01,2,2.00,3.128,estimé,Poids mort
+ETB0216,ART005936,Fricassé,Sandwichs,2026-07-01,4,4.00,0.748,estimé,Poids mort
+ETB0216,ART005937,Chapati,Sandwichs,2026-07-01,5,5.00,3.400,estimé,Poids mort
+ETB0216,ART005938,Cheeseburger,Burgers,2026-07-01,4,4.00,7.140,estimé,Énigme
+ETB0216,ART005940,Burger classique,Burgers,2026-07-01,8,8.00,7.480,estimé,Vedette
+ETB0216,ART005941,Pizza thon,Pizzas,2026-07-01,7,7.00,11.200,estimé,Vedette
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-07-01,17,17.00,10.800,estimé,Vedette
+ETB0216,ART005945,Tacos poulet,Tacos,2026-07-01,2,2.00,6.392,estimé,Énigme
+ETB0216,ART005946,Frites,Accompagnements,2026-07-01,12,12.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-07-01,3,3.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-07-01,6,6.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-07-01,9,9.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-07-01,6,6.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-07-01,12,12.00,2.240,estimé,Cheval de labour
+ETB0216,ART005952,Fruits de saison,Desserts,2026-07-01,2,2.00,5.120,estimé,Poids mort
+ETB0216,ART005953,Assida zgougou,Desserts,2026-07-01,5,5.00,4.880,estimé,Poids mort
+ETB0216,ART005954,Crème caramel,Desserts,2026-07-01,18,18.00,3.040,estimé,Cheval de labour
+ETB0240,ART006583,Salade tunisienne,Entrées,2026-07-01,1,1.00,4.350,estimé,Cheval de labour
+ETB0240,ART006586,Chorba,Entrées,2026-07-01,1,1.00,3.975,estimé,Cheval de labour
+ETB0240,ART006587,Lablabi,Entrées,2026-07-01,2,2.00,3.750,estimé,Cheval de labour
+ETB0240,ART006588,Ojja fruits de mer,Plats,2026-07-01,1,1.00,15.862,estimé,Vedette
+ETB0240,ART006589,Mloukhia,Plats,2026-07-01,1,1.00,13.837,estimé,Vedette
+ETB0240,ART006596,Côtelettes d'agneau,Grillades,2026-07-01,1,1.00,17.550,estimé,Vedette
+ETB0240,ART006605,Mojito sans alcool,Boissons fraîches,2026-07-01,1,1.00,5.600,estimé,Cheval de labour
+ETB0240,ART006606,Café glacé,Boissons fraîches,2026-07-01,1,1.00,5.440,estimé,Cheval de labour
+ETB0240,ART006611,Thé à la menthe,Boissons chaudes,2026-07-01,1,1.00,1.280,estimé,Cheval de labour
+ETB0240,ART006616,Express,Boissons chaudes,2026-07-01,2,2.00,1.600,estimé,Cheval de labour
+ETB0260,ART007131,Capucin,Boissons chaudes,2026-07-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-07-01,1,1.00,3.360,estimé,Énigme
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-07-01,5,5.00,2.080,estimé,Cheval de labour
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-07-01,12,12.00,3.120,estimé,Cheval de labour
+ETB0260,ART007139,Milk-shake,Jus frais,2026-07-01,1,1.00,5.440,estimé,Énigme
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-07-01,8,8.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-07-01,3,3.00,3.760,estimé,Vedette
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-07-01,4,4.00,2.960,estimé,Cheval de labour
+ETB0260,ART007145,Cheesecake,Pâtisseries,2026-07-01,2,2.00,6.960,estimé,Énigme
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-07-01,6,6.00,3.360,estimé,Vedette
+ETB0260,ART007148,Bouza,Glaces,2026-07-01,3,3.00,3.120,estimé,Cheval de labour
+ETB0260,ART007151,Crêpe fromage,Crêpes et gaufres,2026-07-01,1,1.00,4.640,estimé,Énigme
+ETB0260,ART007152,Pancakes,Crêpes et gaufres,2026-07-01,3,3.00,6.400,estimé,Vedette
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-07-01,2,2.00,4.560,estimé,Énigme
+ETB0260,ART007155,Citronnade,Boissons fraîches,2026-07-01,2,2.00,3.360,estimé,Énigme
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-07-01,2,2.00,1.760,estimé,Poids mort
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-07-01,8,8.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-07-01,5,5.00,4.800,estimé,Vedette
+ETB0260,ART007159,Eau minérale 1 L,Boissons fraîches,2026-07-01,5,5.00,1.520,estimé,Cheval de labour
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-07-01,8,8.00,3.600,estimé,Vedette
+ETB0019,ART000506,Express,Boissons chaudes,2026-08-01,12,12.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-08-01,2,2.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-08-01,5,5.00,5.680,estimé,Poids mort
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-08-01,13,13.00,6.960,estimé,Vedette
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-08-01,8,8.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-08-01,4,4.00,1.920,estimé,Poids mort
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-08-01,1,1.00,5.600,estimé,Poids mort
+ETB0019,ART000513,Soda canette,Boissons fraîches,2026-08-01,7,7.00,2.240,estimé,Cheval de labour
+ETB0019,ART000514,Milk-shake,Jus frais,2026-08-01,5,5.00,6.640,estimé,Énigme
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-08-01,5,5.00,3.440,estimé,Poids mort
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-08-01,9,9.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-08-01,7,7.00,1.360,estimé,Cheval de labour
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-08-01,9,9.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-08-01,13,13.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-08-01,1,1.00,11.137,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-08-01,20,20.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-08-01,4,4.00,7.000,saisi,Énigme
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-08-01,7,7.00,6.880,estimé,Vedette
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-08-01,10,10.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-08-01,13,13.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-08-01,13,13.00,11.250,estimé,Vedette
+ETB0019,ART000530,Chicha menthe,Chicha,2026-08-01,3,3.00,9.375,estimé,Énigme
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-08-01,3,3.00,6.080,estimé,Énigme
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-08-01,20,20.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-08-01,6,6.00,4.640,estimé,Énigme
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-08-01,3,3.00,5.440,estimé,Énigme
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-08-01,15,15.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-08-01,2,2.00,3.440,estimé,Poids mort
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-08-01,8,8.00,1.600,estimé,Cheval de labour
+ETB0133,ART003656,Express,Boissons chaudes,2026-08-01,5,5.00,2.080,estimé,Poids mort
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-08-01,7,7.00,2.400,estimé,Poids mort
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-08-01,27,27.00,2.240,estimé,Cheval de labour
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-08-01,29,29.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-08-01,8,8.00,2.000,estimé,Cheval de labour
+ETB0133,ART003661,Café glacé,Boissons fraîches,2026-08-01,1,1.00,4.160,estimé,Poids mort
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-08-01,26,26.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-08-01,15,15.00,6.080,estimé,Vedette
+ETB0133,ART003665,Smoothie,Jus frais,2026-08-01,3,3.00,10.000,estimé,Énigme
+ETB0133,ART003666,Milk-shake,Jus frais,2026-08-01,6,6.00,6.080,estimé,Énigme
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-08-01,15,15.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-08-01,6,6.00,3.120,estimé,Poids mort
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-08-01,3,3.00,1.440,estimé,Poids mort
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-08-01,16,16.00,1.920,estimé,Cheval de labour
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-08-01,9,9.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-08-01,7,7.00,2.240,estimé,Poids mort
+ETB0133,ART003673,Croissant,Viennoiseries,2026-08-01,4,4.00,2.720,estimé,Poids mort
+ETB0133,ART003674,Ojja merguez,Petit-déjeuner,2026-08-01,2,2.00,8.775,estimé,Énigme
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-08-01,6,6.00,6.750,estimé,Énigme
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-08-01,16,16.00,10.800,estimé,Vedette
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-08-01,23,23.00,6.240,estimé,Vedette
+ETB0133,ART003678,Pancakes,Crêpes et gaufres,2026-08-01,3,3.00,10.400,estimé,Énigme
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-08-01,12,12.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-08-01,15,15.00,8.400,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-08-01,9,9.00,2.400,estimé,Cheval de labour
+ETB0184,ART005060,Capucin,Boissons chaudes,2026-08-01,3,3.00,1.760,estimé,Poids mort
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-08-01,2,2.00,3.840,estimé,Énigme
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-08-01,6,6.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-08-01,6,6.00,2.320,estimé,Cheval de labour
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-08-01,5,5.00,3.040,estimé,Cheval de labour
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-08-01,4,4.00,3.440,estimé,Poids mort
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-08-01,7,7.00,2.640,estimé,Cheval de labour
+ETB0184,ART005069,Thé vert,Thés et infusions,2026-08-01,24,24.00,2.720,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-08-01,6,6.00,1.840,estimé,Cheval de labour
+ETB0184,ART005071,Jus de citron,Jus frais,2026-08-01,4,4.00,2.800,estimé,Poids mort
+ETB0184,ART005072,Smoothie,Jus frais,2026-08-01,4,4.00,7.440,estimé,Énigme
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-08-01,9,9.00,2.880,estimé,Cheval de labour
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-08-01,4,4.00,3.520,estimé,Poids mort
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-08-01,4,4.00,5.760,estimé,Énigme
+ETB0184,ART005080,Sorbet citron,Glaces,2026-08-01,9,9.00,3.200,estimé,Cheval de labour
+ETB0184,ART005082,Coupe glacée,Glaces,2026-08-01,5,5.00,4.880,estimé,Vedette
+ETB0184,ART005083,Crêpe fromage,Crêpes et gaufres,2026-08-01,5,5.00,7.040,estimé,Vedette
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-08-01,3,3.00,6.240,estimé,Énigme
+ETB0184,ART005085,Crêpe Nutella,Crêpes et gaufres,2026-08-01,6,6.00,8.400,estimé,Vedette
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-08-01,4,4.00,6.640,estimé,Énigme
+ETB0184,ART005087,Café glacé,Boissons fraîches,2026-08-01,7,7.00,4.960,estimé,Vedette
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-08-01,8,8.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-08-01,5,5.00,2.640,estimé,Cheval de labour
+ETB0216,ART005934,Libanais,Sandwichs,2026-08-01,11,11.00,5.372,estimé,Vedette
+ETB0216,ART005935,Baguette farcie,Sandwichs,2026-08-01,2,2.00,3.128,estimé,Poids mort
+ETB0216,ART005936,Fricassé,Sandwichs,2026-08-01,5,5.00,0.748,estimé,Cheval de labour
+ETB0216,ART005937,Chapati,Sandwichs,2026-08-01,2,2.00,3.400,estimé,Poids mort
+ETB0216,ART005938,Cheeseburger,Burgers,2026-08-01,4,4.00,7.140,estimé,Énigme
+ETB0216,ART005939,Burger poulet,Burgers,2026-08-01,3,3.00,8.160,estimé,Énigme
+ETB0216,ART005940,Burger classique,Burgers,2026-08-01,3,3.00,7.480,estimé,Énigme
+ETB0216,ART005941,Pizza thon,Pizzas,2026-08-01,4,4.00,11.200,estimé,Énigme
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-08-01,9,9.00,10.800,estimé,Vedette
+ETB0216,ART005943,Pizza margherita,Pizzas,2026-08-01,1,1.00,7.600,estimé,Énigme
+ETB0216,ART005945,Tacos poulet,Tacos,2026-08-01,3,3.00,6.392,estimé,Énigme
+ETB0216,ART005946,Frites,Accompagnements,2026-08-01,17,17.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-08-01,3,3.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-08-01,12,12.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-08-01,8,8.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-08-01,17,17.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-08-01,17,17.00,2.240,estimé,Cheval de labour
+ETB0216,ART005952,Fruits de saison,Desserts,2026-08-01,1,1.00,5.120,estimé,Énigme
+ETB0216,ART005953,Assida zgougou,Desserts,2026-08-01,6,6.00,4.880,estimé,Vedette
+ETB0216,ART005954,Crème caramel,Desserts,2026-08-01,12,12.00,3.040,estimé,Cheval de labour
+ETB0240,ART006587,Lablabi,Entrées,2026-08-01,3,3.00,3.750,estimé,Cheval de labour
+ETB0240,ART006591,Couscous poisson,Plats,2026-08-01,1,1.00,18.225,estimé,Énigme
+ETB0240,ART006592,Kafteji,Plats,2026-08-01,2,2.00,6.143,estimé,Vedette
+ETB0240,ART006602,Fruits de saison,Desserts,2026-08-01,2,2.00,5.360,estimé,Vedette
+ETB0240,ART006604,Citronnade,Boissons fraîches,2026-08-01,1,1.00,3.600,estimé,Poids mort
+ETB0240,ART006605,Mojito sans alcool,Boissons fraîches,2026-08-01,1,1.00,5.600,estimé,Énigme
+ETB0240,ART006609,Thé glacé,Boissons fraîches,2026-08-01,1,1.00,3.920,estimé,Poids mort
+ETB0240,ART006614,Chocolat chaud,Boissons chaudes,2026-08-01,2,2.00,2.880,estimé,Cheval de labour
+ETB0240,ART006615,Capucin,Boissons chaudes,2026-08-01,2,2.00,2.000,estimé,Cheval de labour
+ETB0240,ART006616,Express,Boissons chaudes,2026-08-01,1,1.00,1.600,estimé,Poids mort
+ETB0240,ART006617,Cappuccino,Boissons chaudes,2026-08-01,1,1.00,2.560,estimé,Poids mort
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-08-01,1,1.00,3.360,estimé,Énigme
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-08-01,1,1.00,2.080,estimé,Poids mort
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-08-01,11,11.00,3.120,estimé,Vedette
+ETB0260,ART007139,Milk-shake,Jus frais,2026-08-01,3,3.00,5.440,estimé,Vedette
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-08-01,4,4.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-08-01,1,1.00,3.760,estimé,Énigme
+ETB0260,ART007143,Kaak warka,Pâtisseries,2026-08-01,4,4.00,1.200,estimé,Cheval de labour
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-08-01,2,2.00,2.960,estimé,Poids mort
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-08-01,7,7.00,3.360,estimé,Vedette
+ETB0260,ART007147,Baklawa,Pâtisseries,2026-08-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007148,Bouza,Glaces,2026-08-01,5,5.00,3.120,estimé,Vedette
+ETB0260,ART007151,Crêpe fromage,Crêpes et gaufres,2026-08-01,1,1.00,4.640,estimé,Énigme
+ETB0260,ART007152,Pancakes,Crêpes et gaufres,2026-08-01,3,3.00,6.400,estimé,Vedette
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-08-01,7,7.00,4.560,estimé,Vedette
+ETB0260,ART007155,Citronnade,Boissons fraîches,2026-08-01,2,2.00,3.360,estimé,Énigme
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-08-01,2,2.00,1.760,estimé,Poids mort
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-08-01,10,10.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-08-01,1,1.00,4.800,estimé,Énigme
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-08-01,1,1.00,3.600,estimé,Énigme
+ETB0019,ART000506,Express,Boissons chaudes,2026-09-01,15,15.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-09-01,4,4.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-09-01,17,17.00,5.680,estimé,Cheval de labour
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-09-01,15,15.00,6.960,estimé,Vedette
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-09-01,11,11.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-09-01,1,1.00,1.920,estimé,Poids mort
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-09-01,9,9.00,5.600,estimé,Cheval de labour
+ETB0019,ART000513,Soda canette,Boissons fraîches,2026-09-01,1,1.00,2.240,estimé,Poids mort
+ETB0019,ART000514,Milk-shake,Jus frais,2026-09-01,5,5.00,6.640,estimé,Énigme
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-09-01,11,11.00,3.440,estimé,Cheval de labour
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-09-01,11,11.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-09-01,5,5.00,1.360,estimé,Poids mort
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-09-01,11,11.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-09-01,13,13.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-09-01,3,3.00,11.137,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-09-01,20,20.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-09-01,7,7.00,7.000,saisi,Vedette
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-09-01,3,3.00,6.880,estimé,Énigme
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-09-01,13,13.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-09-01,9,9.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-09-01,11,11.00,11.250,estimé,Vedette
+ETB0019,ART000530,Chicha menthe,Chicha,2026-09-01,4,4.00,9.375,estimé,Énigme
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-09-01,7,7.00,6.080,estimé,Énigme
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-09-01,18,18.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-09-01,9,9.00,4.640,estimé,Vedette
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-09-01,7,7.00,5.440,estimé,Énigme
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-09-01,15,15.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-09-01,9,9.00,3.440,estimé,Cheval de labour
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-09-01,1,1.00,1.600,estimé,Poids mort
+ETB0133,ART003656,Express,Boissons chaudes,2026-09-01,12,12.00,2.080,estimé,Cheval de labour
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-09-01,3,3.00,2.400,estimé,Poids mort
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-09-01,7,7.00,2.240,estimé,Poids mort
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-09-01,33,33.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-09-01,15,15.00,2.000,estimé,Cheval de labour
+ETB0133,ART003661,Café glacé,Boissons fraîches,2026-09-01,3,3.00,4.160,estimé,Poids mort
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-09-01,37,37.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-09-01,21,21.00,6.080,estimé,Vedette
+ETB0133,ART003665,Smoothie,Jus frais,2026-09-01,2,2.00,10.000,estimé,Énigme
+ETB0133,ART003666,Milk-shake,Jus frais,2026-09-01,16,16.00,6.080,estimé,Vedette
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-09-01,9,9.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-09-01,10,10.00,3.120,estimé,Cheval de labour
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-09-01,8,8.00,1.440,estimé,Cheval de labour
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-09-01,4,4.00,1.920,estimé,Poids mort
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-09-01,9,9.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-09-01,17,17.00,2.240,estimé,Cheval de labour
+ETB0133,ART003673,Croissant,Viennoiseries,2026-09-01,3,3.00,2.720,estimé,Poids mort
+ETB0133,ART003674,Ojja merguez,Petit-déjeuner,2026-09-01,3,3.00,8.775,estimé,Énigme
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-09-01,8,8.00,6.750,estimé,Vedette
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-09-01,19,19.00,10.800,estimé,Vedette
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-09-01,21,21.00,6.240,estimé,Vedette
+ETB0133,ART003678,Pancakes,Crêpes et gaufres,2026-09-01,1,1.00,10.400,estimé,Énigme
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-09-01,9,9.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-09-01,18,18.00,8.400,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-09-01,4,4.00,2.400,estimé,Cheval de labour
+ETB0184,ART005060,Capucin,Boissons chaudes,2026-09-01,3,3.00,1.760,estimé,Poids mort
+ETB0184,ART005061,Express,Boissons chaudes,2026-09-01,2,2.00,1.440,estimé,Poids mort
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-09-01,4,4.00,3.840,estimé,Vedette
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-09-01,5,5.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-09-01,6,6.00,2.320,estimé,Cheval de labour
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-09-01,2,2.00,3.040,estimé,Poids mort
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-09-01,4,4.00,3.440,estimé,Vedette
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-09-01,13,13.00,2.640,estimé,Cheval de labour
+ETB0184,ART005069,Thé vert,Thés et infusions,2026-09-01,6,6.00,2.720,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-09-01,4,4.00,1.840,estimé,Cheval de labour
+ETB0184,ART005071,Jus de citron,Jus frais,2026-09-01,4,4.00,2.800,estimé,Cheval de labour
+ETB0184,ART005072,Smoothie,Jus frais,2026-09-01,1,1.00,7.440,estimé,Énigme
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-09-01,8,8.00,2.880,estimé,Cheval de labour
+ETB0184,ART005074,Milk-shake,Jus frais,2026-09-01,2,2.00,7.040,estimé,Énigme
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-09-01,4,4.00,3.520,estimé,Vedette
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-09-01,6,6.00,5.760,estimé,Vedette
+ETB0184,ART005078,Baklawa,Pâtisseries,2026-09-01,3,3.00,2.960,estimé,Poids mort
+ETB0184,ART005080,Sorbet citron,Glaces,2026-09-01,8,8.00,3.200,estimé,Cheval de labour
+ETB0184,ART005082,Coupe glacée,Glaces,2026-09-01,5,5.00,4.880,estimé,Vedette
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-09-01,3,3.00,6.240,estimé,Énigme
+ETB0184,ART005085,Crêpe Nutella,Crêpes et gaufres,2026-09-01,3,3.00,8.400,estimé,Énigme
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-09-01,2,2.00,6.640,estimé,Énigme
+ETB0184,ART005087,Café glacé,Boissons fraîches,2026-09-01,8,8.00,4.960,estimé,Vedette
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-09-01,19,19.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-09-01,3,3.00,2.640,estimé,Poids mort
+ETB0216,ART005934,Libanais,Sandwichs,2026-09-01,13,13.00,5.372,estimé,Vedette
+ETB0216,ART005936,Fricassé,Sandwichs,2026-09-01,4,4.00,0.748,estimé,Poids mort
+ETB0216,ART005937,Chapati,Sandwichs,2026-09-01,2,2.00,3.400,estimé,Poids mort
+ETB0216,ART005938,Cheeseburger,Burgers,2026-09-01,2,2.00,7.140,estimé,Énigme
+ETB0216,ART005939,Burger poulet,Burgers,2026-09-01,8,8.00,8.160,estimé,Vedette
+ETB0216,ART005940,Burger classique,Burgers,2026-09-01,2,2.00,7.480,estimé,Énigme
+ETB0216,ART005941,Pizza thon,Pizzas,2026-09-01,7,7.00,11.200,estimé,Vedette
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-09-01,9,9.00,10.800,estimé,Vedette
+ETB0216,ART005945,Tacos poulet,Tacos,2026-09-01,2,2.00,6.392,estimé,Énigme
+ETB0216,ART005946,Frites,Accompagnements,2026-09-01,20,20.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-09-01,4,4.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-09-01,13,13.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-09-01,6,6.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-09-01,12,12.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-09-01,12,12.00,2.240,estimé,Cheval de labour
+ETB0216,ART005953,Assida zgougou,Desserts,2026-09-01,2,2.00,4.880,estimé,Énigme
+ETB0216,ART005954,Crème caramel,Desserts,2026-09-01,4,4.00,3.040,estimé,Poids mort
+ETB0240,ART006583,Salade tunisienne,Entrées,2026-09-01,1,1.00,4.350,estimé,Poids mort
+ETB0240,ART006586,Chorba,Entrées,2026-09-01,8,8.00,3.975,estimé,Cheval de labour
+ETB0240,ART006587,Lablabi,Entrées,2026-09-01,5,5.00,3.750,estimé,Cheval de labour
+ETB0240,ART006589,Mloukhia,Plats,2026-09-01,1,1.00,13.837,estimé,Énigme
+ETB0240,ART006591,Couscous poisson,Plats,2026-09-01,1,1.00,18.225,estimé,Énigme
+ETB0240,ART006593,Poisson du jour,Plats,2026-09-01,3,3.00,19.575,estimé,Vedette
+ETB0240,ART006595,Merguez grillées,Grillades,2026-09-01,1,1.00,11.812,estimé,Énigme
+ETB0240,ART006596,Côtelettes d'agneau,Grillades,2026-09-01,2,2.00,17.550,estimé,Vedette
+ETB0240,ART006601,Tiramisu,Desserts,2026-09-01,2,2.00,6.000,estimé,Cheval de labour
+ETB0240,ART006602,Fruits de saison,Desserts,2026-09-01,1,1.00,5.360,estimé,Poids mort
+ETB0240,ART006606,Café glacé,Boissons fraîches,2026-09-01,1,1.00,5.440,estimé,Poids mort
+ETB0240,ART006609,Thé glacé,Boissons fraîches,2026-09-01,2,2.00,3.920,estimé,Cheval de labour
+ETB0240,ART006611,Thé à la menthe,Boissons chaudes,2026-09-01,1,1.00,1.280,estimé,Poids mort
+ETB0240,ART006614,Chocolat chaud,Boissons chaudes,2026-09-01,1,1.00,2.880,estimé,Poids mort
+ETB0240,ART006617,Cappuccino,Boissons chaudes,2026-09-01,2,2.00,2.560,estimé,Cheval de labour
+ETB0240,ART006618,Café crème,Boissons chaudes,2026-09-01,1,1.00,1.680,estimé,Poids mort
+ETB0260,ART007131,Capucin,Boissons chaudes,2026-09-01,8,8.00,2.000,estimé,Cheval de labour
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-09-01,2,2.00,3.360,estimé,Énigme
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-09-01,8,8.00,2.080,estimé,Cheval de labour
+ETB0260,ART007135,Latte macchiato,Boissons chaudes,2026-09-01,1,1.00,3.840,estimé,Énigme
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-09-01,14,14.00,3.120,estimé,Vedette
+ETB0260,ART007139,Milk-shake,Jus frais,2026-09-01,3,3.00,5.440,estimé,Énigme
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-09-01,9,9.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-09-01,2,2.00,3.760,estimé,Énigme
+ETB0260,ART007143,Kaak warka,Pâtisseries,2026-09-01,1,1.00,1.200,estimé,Poids mort
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-09-01,4,4.00,2.960,estimé,Cheval de labour
+ETB0260,ART007145,Cheesecake,Pâtisseries,2026-09-01,5,5.00,6.960,estimé,Vedette
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-09-01,9,9.00,3.360,estimé,Vedette
+ETB0260,ART007147,Baklawa,Pâtisseries,2026-09-01,2,2.00,2.000,estimé,Poids mort
+ETB0260,ART007148,Bouza,Glaces,2026-09-01,1,1.00,3.120,estimé,Énigme
+ETB0260,ART007151,Crêpe fromage,Crêpes et gaufres,2026-09-01,3,3.00,4.640,estimé,Énigme
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-09-01,5,5.00,4.560,estimé,Vedette
+ETB0260,ART007155,Citronnade,Boissons fraîches,2026-09-01,5,5.00,3.360,estimé,Vedette
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-09-01,4,4.00,1.760,estimé,Cheval de labour
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-09-01,12,12.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-09-01,4,4.00,4.800,estimé,Vedette
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-09-01,3,3.00,3.600,estimé,Énigme
+ETB0019,ART000506,Express,Boissons chaudes,2026-10-01,15,15.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-10-01,3,3.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-10-01,13,13.00,5.680,estimé,Cheval de labour
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-10-01,11,11.00,6.960,estimé,Vedette
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-10-01,6,6.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-10-01,1,1.00,1.920,estimé,Poids mort
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-10-01,5,5.00,5.600,estimé,Poids mort
+ETB0019,ART000513,Soda canette,Boissons fraîches,2026-10-01,2,2.00,2.240,estimé,Poids mort
+ETB0019,ART000514,Milk-shake,Jus frais,2026-10-01,3,3.00,6.640,estimé,Énigme
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-10-01,16,16.00,3.440,estimé,Cheval de labour
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-10-01,14,14.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-10-01,1,1.00,1.360,estimé,Poids mort
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-10-01,6,6.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-10-01,13,13.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-10-01,5,5.00,11.137,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-10-01,13,13.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-10-01,9,9.00,7.000,saisi,Vedette
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-10-01,6,6.00,6.880,estimé,Vedette
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-10-01,9,9.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-10-01,9,9.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-10-01,17,17.00,11.250,estimé,Vedette
+ETB0019,ART000530,Chicha menthe,Chicha,2026-10-01,5,5.00,9.375,estimé,Énigme
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-10-01,3,3.00,6.080,estimé,Énigme
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-10-01,13,13.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-10-01,17,17.00,4.640,estimé,Vedette
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-10-01,11,11.00,5.440,estimé,Vedette
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-10-01,19,19.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-10-01,3,3.00,3.440,estimé,Poids mort
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-10-01,6,6.00,1.600,estimé,Poids mort
+ETB0133,ART003656,Express,Boissons chaudes,2026-10-01,17,17.00,2.080,estimé,Cheval de labour
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-10-01,13,13.00,2.400,estimé,Cheval de labour
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-10-01,10,10.00,2.240,estimé,Cheval de labour
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-10-01,32,32.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-10-01,7,7.00,2.000,estimé,Poids mort
+ETB0133,ART003661,Café glacé,Boissons fraîches,2026-10-01,1,1.00,4.160,estimé,Poids mort
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-10-01,28,28.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-10-01,16,16.00,6.080,estimé,Vedette
+ETB0133,ART003665,Smoothie,Jus frais,2026-10-01,4,4.00,10.000,estimé,Énigme
+ETB0133,ART003666,Milk-shake,Jus frais,2026-10-01,4,4.00,6.080,estimé,Énigme
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-10-01,14,14.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-10-01,13,13.00,3.120,estimé,Cheval de labour
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-10-01,9,9.00,1.440,estimé,Cheval de labour
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-10-01,9,9.00,1.920,estimé,Cheval de labour
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-10-01,13,13.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-10-01,13,13.00,2.240,estimé,Cheval de labour
+ETB0133,ART003673,Croissant,Viennoiseries,2026-10-01,6,6.00,2.720,estimé,Poids mort
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-10-01,17,17.00,6.750,estimé,Vedette
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-10-01,7,7.00,10.800,estimé,Énigme
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-10-01,17,17.00,6.240,estimé,Vedette
+ETB0133,ART003678,Pancakes,Crêpes et gaufres,2026-10-01,3,3.00,10.400,estimé,Énigme
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-10-01,12,12.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-10-01,21,21.00,8.629,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-10-01,5,5.00,2.400,estimé,Poids mort
+ETB0184,ART005060,Capucin,Boissons chaudes,2026-10-01,5,5.00,1.760,estimé,Poids mort
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-10-01,1,1.00,3.840,estimé,Énigme
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-10-01,12,12.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-10-01,9,9.00,2.320,estimé,Cheval de labour
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-10-01,1,1.00,3.040,estimé,Poids mort
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-10-01,13,13.00,3.440,estimé,Vedette
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-10-01,16,16.00,2.640,estimé,Cheval de labour
+ETB0184,ART005069,Thé vert,Thés et infusions,2026-10-01,29,29.00,2.720,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-10-01,12,12.00,1.840,estimé,Cheval de labour
+ETB0184,ART005071,Jus de citron,Jus frais,2026-10-01,9,9.00,2.800,estimé,Cheval de labour
+ETB0184,ART005072,Smoothie,Jus frais,2026-10-01,4,4.00,7.440,estimé,Énigme
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-10-01,9,9.00,2.880,estimé,Cheval de labour
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-10-01,12,12.00,3.520,estimé,Vedette
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-10-01,5,5.00,5.760,estimé,Énigme
+ETB0184,ART005078,Baklawa,Pâtisseries,2026-10-01,5,5.00,2.960,estimé,Poids mort
+ETB0184,ART005080,Sorbet citron,Glaces,2026-10-01,10,10.00,3.200,estimé,Vedette
+ETB0184,ART005082,Coupe glacée,Glaces,2026-10-01,2,2.00,4.880,estimé,Énigme
+ETB0184,ART005083,Crêpe fromage,Crêpes et gaufres,2026-10-01,7,7.00,7.040,estimé,Vedette
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-10-01,2,2.00,6.240,estimé,Énigme
+ETB0184,ART005085,Crêpe Nutella,Crêpes et gaufres,2026-10-01,1,1.00,8.400,estimé,Énigme
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-10-01,4,4.00,6.640,estimé,Énigme
+ETB0184,ART005087,Café glacé,Boissons fraîches,2026-10-01,1,1.00,4.960,estimé,Énigme
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-10-01,10,10.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-10-01,10,10.00,2.640,estimé,Cheval de labour
+ETB0216,ART005934,Libanais,Sandwichs,2026-10-01,5,5.00,5.372,estimé,Énigme
+ETB0216,ART005936,Fricassé,Sandwichs,2026-10-01,6,6.00,0.748,estimé,Cheval de labour
+ETB0216,ART005937,Chapati,Sandwichs,2026-10-01,8,8.00,3.400,estimé,Cheval de labour
+ETB0216,ART005938,Cheeseburger,Burgers,2026-10-01,7,7.00,7.140,estimé,Vedette
+ETB0216,ART005939,Burger poulet,Burgers,2026-10-01,4,4.00,8.160,estimé,Énigme
+ETB0216,ART005940,Burger classique,Burgers,2026-10-01,1,1.00,7.480,estimé,Énigme
+ETB0216,ART005941,Pizza thon,Pizzas,2026-10-01,3,3.00,11.200,estimé,Énigme
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-10-01,14,14.00,10.800,estimé,Vedette
+ETB0216,ART005943,Pizza margherita,Pizzas,2026-10-01,1,1.00,7.600,estimé,Énigme
+ETB0216,ART005944,Tacos viande hachée,Tacos,2026-10-01,1,1.00,8.500,estimé,Énigme
+ETB0216,ART005945,Tacos poulet,Tacos,2026-10-01,4,4.00,6.392,estimé,Énigme
+ETB0216,ART005946,Frites,Accompagnements,2026-10-01,19,19.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-10-01,1,1.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-10-01,17,17.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-10-01,9,9.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-10-01,9,9.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-10-01,18,18.00,2.240,estimé,Cheval de labour
+ETB0216,ART005952,Fruits de saison,Desserts,2026-10-01,3,3.00,5.120,estimé,Énigme
+ETB0216,ART005953,Assida zgougou,Desserts,2026-10-01,2,2.00,4.880,estimé,Énigme
+ETB0216,ART005954,Crème caramel,Desserts,2026-10-01,11,11.00,3.040,estimé,Cheval de labour
+ETB0240,ART006586,Chorba,Entrées,2026-10-01,5,5.00,3.975,estimé,Cheval de labour
+ETB0240,ART006587,Lablabi,Entrées,2026-10-01,1,1.00,3.750,estimé,Poids mort
+ETB0240,ART006592,Kafteji,Plats,2026-10-01,1,1.00,6.142,estimé,Poids mort
+ETB0240,ART006593,Poisson du jour,Plats,2026-10-01,1,1.00,19.575,estimé,Énigme
+ETB0240,ART006595,Merguez grillées,Grillades,2026-10-01,1,1.00,11.812,estimé,Énigme
+ETB0240,ART006596,Côtelettes d'agneau,Grillades,2026-10-01,2,2.00,17.550,estimé,Vedette
+ETB0240,ART006600,Assida zgougou,Desserts,2026-10-01,1,1.00,6.080,estimé,Poids mort
+ETB0240,ART006602,Fruits de saison,Desserts,2026-10-01,3,3.00,5.360,estimé,Cheval de labour
+ETB0240,ART006606,Café glacé,Boissons fraîches,2026-10-01,3,3.00,5.440,estimé,Cheval de labour
+ETB0240,ART006607,Soda canette,Boissons fraîches,2026-10-01,3,3.00,2.080,estimé,Cheval de labour
+ETB0240,ART006609,Thé glacé,Boissons fraîches,2026-10-01,2,2.00,3.920,estimé,Cheval de labour
+ETB0240,ART006612,Latte macchiato,Boissons chaudes,2026-10-01,2,2.00,4.560,estimé,Cheval de labour
+ETB0240,ART006614,Chocolat chaud,Boissons chaudes,2026-10-01,1,1.00,2.880,estimé,Poids mort
+ETB0260,ART007131,Capucin,Boissons chaudes,2026-10-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-10-01,3,3.00,3.360,estimé,Énigme
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-10-01,3,3.00,2.080,estimé,Poids mort
+ETB0260,ART007135,Latte macchiato,Boissons chaudes,2026-10-01,1,1.00,3.840,estimé,Énigme
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-10-01,6,6.00,3.120,estimé,Vedette
+ETB0260,ART007139,Milk-shake,Jus frais,2026-10-01,2,2.00,5.440,estimé,Énigme
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-10-01,7,7.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-10-01,1,1.00,3.760,estimé,Énigme
+ETB0260,ART007143,Kaak warka,Pâtisseries,2026-10-01,4,4.00,1.200,estimé,Cheval de labour
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-10-01,8,8.00,2.960,estimé,Cheval de labour
+ETB0260,ART007145,Cheesecake,Pâtisseries,2026-10-01,5,5.00,6.960,estimé,Vedette
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-10-01,10,10.00,3.360,estimé,Vedette
+ETB0260,ART007147,Baklawa,Pâtisseries,2026-10-01,6,6.00,2.000,estimé,Cheval de labour
+ETB0260,ART007151,Crêpe fromage,Crêpes et gaufres,2026-10-01,2,2.00,4.640,estimé,Énigme
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-10-01,6,6.00,4.560,estimé,Vedette
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-10-01,5,5.00,1.760,estimé,Cheval de labour
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-10-01,8,8.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-10-01,1,1.00,4.800,estimé,Énigme
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-10-01,3,3.00,3.600,estimé,Énigme
+ETB0019,ART000506,Express,Boissons chaudes,2026-11-01,7,7.00,2.400,estimé,Cheval de labour
+ETB0019,ART000507,Latte macchiato,Boissons chaudes,2026-11-01,2,2.00,5.760,estimé,Poids mort
+ETB0019,ART000508,Cappuccino,Boissons chaudes,2026-11-01,12,12.00,5.680,estimé,Cheval de labour
+ETB0019,ART000509,Thé aux pignons,Boissons chaudes,2026-11-01,28,28.00,6.960,estimé,Vedette
+ETB0019,ART000510,Citronnade,Boissons fraîches,2026-11-01,12,12.00,3.360,estimé,Cheval de labour
+ETB0019,ART000511,Eau minérale 1 L,Boissons fraîches,2026-11-01,6,6.00,1.920,estimé,Poids mort
+ETB0019,ART000512,Thé glacé,Boissons fraîches,2026-11-01,7,7.00,5.600,estimé,Cheval de labour
+ETB0019,ART000513,Soda canette,Boissons fraîches,2026-11-01,2,2.00,2.240,estimé,Poids mort
+ETB0019,ART000514,Milk-shake,Jus frais,2026-11-01,1,1.00,6.640,estimé,Poids mort
+ETB0019,ART000515,Jus de citron,Jus frais,2026-11-01,2,2.00,4.720,estimé,Poids mort
+ETB0019,ART000517,Cake maison,Viennoiseries,2026-11-01,6,6.00,3.440,estimé,Poids mort
+ETB0019,ART000518,Pain au chocolat,Viennoiseries,2026-11-01,11,11.00,1.520,estimé,Cheval de labour
+ETB0019,ART000519,Bambalouni,Viennoiseries,2026-11-01,8,8.00,1.360,estimé,Cheval de labour
+ETB0019,ART000520,Croissant aux amandes,Viennoiseries,2026-11-01,14,14.00,3.680,estimé,Cheval de labour
+ETB0019,ART000521,Croissant,Viennoiseries,2026-11-01,7,7.00,1.280,estimé,Cheval de labour
+ETB0019,ART000522,Ojja merguez,Petit-déjeuner,2026-11-01,2,2.00,11.137,estimé,Énigme
+ETB0019,ART000523,Petit-déjeuner tunisien,Petit-déjeuner,2026-11-01,2,2.00,9.787,estimé,Énigme
+ETB0019,ART000524,Petit-déjeuner continental,Petit-déjeuner,2026-11-01,23,23.00,13.162,estimé,Vedette
+ETB0019,ART000525,Crêpe Nutella,Crêpes et gaufres,2026-11-01,2,2.00,7.000,saisi,Énigme
+ETB0019,ART000526,Crêpe fromage,Crêpes et gaufres,2026-11-01,3,3.00,6.880,estimé,Poids mort
+ETB0019,ART000527,Pancakes,Crêpes et gaufres,2026-11-01,7,7.00,12.000,estimé,Vedette
+ETB0019,ART000528,Chicha pomme,Chicha,2026-11-01,19,19.00,9.375,estimé,Vedette
+ETB0019,ART000529,Chicha raisin,Chicha,2026-11-01,25,25.00,11.250,estimé,Vedette
+ETB0019,ART000530,Chicha menthe,Chicha,2026-11-01,3,3.00,9.375,estimé,Énigme
+ETB0133,ART003649,Thé aux pignons,Boissons chaudes,2026-11-01,11,11.00,6.080,estimé,Vedette
+ETB0133,ART003650,Café turc,Boissons chaudes,2026-11-01,19,19.00,2.800,estimé,Cheval de labour
+ETB0133,ART003651,Chocolat chaud,Boissons chaudes,2026-11-01,18,18.00,4.640,estimé,Vedette
+ETB0133,ART003652,Latte macchiato,Boissons chaudes,2026-11-01,5,5.00,5.440,estimé,Énigme
+ETB0133,ART003653,Café crème,Boissons chaudes,2026-11-01,20,20.00,2.160,estimé,Cheval de labour
+ETB0133,ART003654,Cappuccino,Boissons chaudes,2026-11-01,6,6.00,3.440,estimé,Poids mort
+ETB0133,ART003655,Capucin,Boissons chaudes,2026-11-01,5,5.00,1.600,estimé,Poids mort
+ETB0133,ART003656,Express,Boissons chaudes,2026-11-01,13,13.00,2.080,estimé,Cheval de labour
+ETB0133,ART003657,Thé à la menthe,Boissons chaudes,2026-11-01,8,8.00,2.400,estimé,Poids mort
+ETB0133,ART003658,Soda canette,Boissons fraîches,2026-11-01,20,20.00,2.240,estimé,Cheval de labour
+ETB0133,ART003659,Citronnade,Boissons fraîches,2026-11-01,39,39.00,5.200,estimé,Vedette
+ETB0133,ART003660,Eau minérale 1 L,Boissons fraîches,2026-11-01,8,8.00,2.000,estimé,Poids mort
+ETB0133,ART003661,Café glacé,Boissons fraîches,2026-11-01,2,2.00,4.160,estimé,Poids mort
+ETB0133,ART003662,"Eau minérale 0,5 L",Boissons fraîches,2026-11-01,39,39.00,1.360,estimé,Cheval de labour
+ETB0133,ART003664,Jus de fraise,Jus frais,2026-11-01,21,21.00,6.080,estimé,Vedette
+ETB0133,ART003665,Smoothie,Jus frais,2026-11-01,1,1.00,10.000,estimé,Énigme
+ETB0133,ART003666,Milk-shake,Jus frais,2026-11-01,5,5.00,6.080,estimé,Énigme
+ETB0133,ART003667,Jus d'orange,Jus frais,2026-11-01,10,10.00,5.120,estimé,Vedette
+ETB0133,ART003668,Jus de citron,Jus frais,2026-11-01,9,9.00,3.120,estimé,Poids mort
+ETB0133,ART003669,Bambalouni,Viennoiseries,2026-11-01,7,7.00,1.440,estimé,Poids mort
+ETB0133,ART003670,Cake maison,Viennoiseries,2026-11-01,8,8.00,1.920,estimé,Poids mort
+ETB0133,ART003671,Croissant aux amandes,Viennoiseries,2026-11-01,15,15.00,3.440,estimé,Cheval de labour
+ETB0133,ART003672,Pain au chocolat,Viennoiseries,2026-11-01,17,17.00,2.240,estimé,Cheval de labour
+ETB0133,ART003673,Croissant,Viennoiseries,2026-11-01,7,7.00,2.720,estimé,Poids mort
+ETB0133,ART003674,Ojja merguez,Petit-déjeuner,2026-11-01,2,2.00,8.775,estimé,Énigme
+ETB0133,ART003675,Omelette,Petit-déjeuner,2026-11-01,8,8.00,6.750,estimé,Énigme
+ETB0133,ART003676,Petit-déjeuner tunisien,Petit-déjeuner,2026-11-01,18,18.00,10.800,estimé,Vedette
+ETB0133,ART003677,Gaufre chocolat,Crêpes et gaufres,2026-11-01,16,16.00,6.240,estimé,Vedette
+ETB0133,ART003679,Crêpe Nutella,Crêpes et gaufres,2026-11-01,14,14.00,6.640,estimé,Vedette
+ETB0133,ART003680,Crêpe fromage,Crêpes et gaufres,2026-11-01,18,18.00,9.600,estimé,Vedette
+ETB0184,ART005059,Café turc,Boissons chaudes,2026-11-01,12,12.00,2.400,estimé,Cheval de labour
+ETB0184,ART005063,Cappuccino,Boissons chaudes,2026-11-01,2,2.00,3.840,estimé,Énigme
+ETB0184,ART005064,Thé à la menthe,Boissons chaudes,2026-11-01,13,13.00,2.000,estimé,Cheval de labour
+ETB0184,ART005065,Café crème,Boissons chaudes,2026-11-01,6,6.00,2.320,estimé,Cheval de labour
+ETB0184,ART005066,Chocolat chaud,Boissons chaudes,2026-11-01,2,2.00,3.040,estimé,Poids mort
+ETB0184,ART005067,Latte macchiato,Boissons chaudes,2026-11-01,7,7.00,3.440,estimé,Vedette
+ETB0184,ART005068,Infusion verveine,Thés et infusions,2026-11-01,16,16.00,2.640,estimé,Cheval de labour
+ETB0184,ART005070,Thé rouge,Thés et infusions,2026-11-01,11,11.00,1.840,estimé,Cheval de labour
+ETB0184,ART005071,Jus de citron,Jus frais,2026-11-01,13,13.00,2.800,estimé,Cheval de labour
+ETB0184,ART005072,Smoothie,Jus frais,2026-11-01,4,4.00,7.440,estimé,Énigme
+ETB0184,ART005073,Jus d'orange,Jus frais,2026-11-01,12,12.00,2.880,estimé,Cheval de labour
+ETB0184,ART005074,Milk-shake,Jus frais,2026-11-01,2,2.00,7.040,estimé,Énigme
+ETB0184,ART005076,Mille-feuille,Pâtisseries,2026-11-01,10,10.00,3.520,estimé,Vedette
+ETB0184,ART005077,Cheesecake,Pâtisseries,2026-11-01,4,4.00,5.760,estimé,Énigme
+ETB0184,ART005078,Baklawa,Pâtisseries,2026-11-01,1,1.00,2.960,estimé,Poids mort
+ETB0184,ART005080,Sorbet citron,Glaces,2026-11-01,10,10.00,3.200,estimé,Cheval de labour
+ETB0184,ART005082,Coupe glacée,Glaces,2026-11-01,3,3.00,4.880,estimé,Énigme
+ETB0184,ART005083,Crêpe fromage,Crêpes et gaufres,2026-11-01,8,8.00,7.040,estimé,Vedette
+ETB0184,ART005084,Pancakes,Crêpes et gaufres,2026-11-01,2,2.00,6.240,estimé,Énigme
+ETB0184,ART005085,Crêpe Nutella,Crêpes et gaufres,2026-11-01,1,1.00,8.400,estimé,Énigme
+ETB0184,ART005086,Gaufre chocolat,Crêpes et gaufres,2026-11-01,1,1.00,6.640,estimé,Énigme
+ETB0184,ART005088,Eau minérale 1 L,Boissons fraîches,2026-11-01,10,10.00,1.200,estimé,Cheval de labour
+ETB0184,ART005089,Thé glacé,Boissons fraîches,2026-11-01,6,6.00,2.640,estimé,Cheval de labour
+ETB0216,ART005934,Libanais,Sandwichs,2026-11-01,15,15.00,5.372,estimé,Vedette
+ETB0216,ART005936,Fricassé,Sandwichs,2026-11-01,3,3.00,0.748,estimé,Poids mort
+ETB0216,ART005937,Chapati,Sandwichs,2026-11-01,4,4.00,3.400,estimé,Poids mort
+ETB0216,ART005938,Cheeseburger,Burgers,2026-11-01,1,1.00,7.140,estimé,Énigme
+ETB0216,ART005939,Burger poulet,Burgers,2026-11-01,10,10.00,8.160,estimé,Vedette
+ETB0216,ART005940,Burger classique,Burgers,2026-11-01,8,8.00,7.480,estimé,Vedette
+ETB0216,ART005941,Pizza thon,Pizzas,2026-11-01,1,1.00,11.200,estimé,Énigme
+ETB0216,ART005942,Pizza 4 fromages,Pizzas,2026-11-01,16,16.00,10.800,estimé,Vedette
+ETB0216,ART005943,Pizza margherita,Pizzas,2026-11-01,2,2.00,7.600,estimé,Énigme
+ETB0216,ART005944,Tacos viande hachée,Tacos,2026-11-01,3,3.00,8.500,estimé,Énigme
+ETB0216,ART005945,Tacos poulet,Tacos,2026-11-01,6,6.00,6.392,estimé,Vedette
+ETB0216,ART005946,Frites,Accompagnements,2026-11-01,13,13.00,2.400,estimé,Cheval de labour
+ETB0216,ART005947,Salade verte,Accompagnements,2026-11-01,4,4.00,3.675,estimé,Poids mort
+ETB0216,ART005948,Frites fromage,Accompagnements,2026-11-01,8,8.00,3.750,estimé,Cheval de labour
+ETB0216,ART005949,Mojito sans alcool,Boissons fraîches,2026-11-01,9,9.00,6.480,estimé,Vedette
+ETB0216,ART005950,Eau minérale 1 L,Boissons fraîches,2026-11-01,15,15.00,1.040,estimé,Cheval de labour
+ETB0216,ART005951,Soda canette,Boissons fraîches,2026-11-01,3,3.00,2.240,estimé,Poids mort
+ETB0216,ART005952,Fruits de saison,Desserts,2026-11-01,3,3.00,5.120,estimé,Poids mort
+ETB0216,ART005953,Assida zgougou,Desserts,2026-11-01,4,4.00,4.880,estimé,Poids mort
+ETB0216,ART005954,Crème caramel,Desserts,2026-11-01,9,9.00,3.040,estimé,Cheval de labour
+ETB0240,ART006595,Merguez grillées,Grillades,2026-11-01,1,1.00,11.812,estimé,Vedette
+ETB0240,ART006597,Spaghetti bolognaise,Pâtes,2026-11-01,1,1.00,11.475,estimé,Vedette
+ETB0240,ART006603,"Eau minérale 0,5 L",Boissons fraîches,2026-11-01,1,1.00,0.960,estimé,Cheval de labour
+ETB0240,ART006604,Citronnade,Boissons fraîches,2026-11-01,1,1.00,3.600,estimé,Cheval de labour
+ETB0240,ART006607,Soda canette,Boissons fraîches,2026-11-01,1,1.00,2.080,estimé,Cheval de labour
+ETB0260,ART007131,Capucin,Boissons chaudes,2026-11-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007132,Chocolat chaud,Boissons chaudes,2026-11-01,1,1.00,3.360,estimé,Énigme
+ETB0260,ART007133,Café crème,Boissons chaudes,2026-11-01,10,10.00,2.080,estimé,Cheval de labour
+ETB0260,ART007136,Infusion verveine,Thés et infusions,2026-11-01,5,5.00,3.120,estimé,Vedette
+ETB0260,ART007138,Thé rouge,Thés et infusions,2026-11-01,1,1.00,2.000,estimé,Poids mort
+ETB0260,ART007140,Jus d'orange,Jus frais,2026-11-01,5,5.00,2.720,estimé,Cheval de labour
+ETB0260,ART007141,Jus de fraise,Jus frais,2026-11-01,3,3.00,3.760,estimé,Vedette
+ETB0260,ART007144,Tarte au citron,Pâtisseries,2026-11-01,8,8.00,2.960,estimé,Vedette
+ETB0260,ART007145,Cheesecake,Pâtisseries,2026-11-01,1,1.00,6.960,estimé,Énigme
+ETB0260,ART007146,Mille-feuille,Pâtisseries,2026-11-01,5,5.00,3.360,estimé,Vedette
+ETB0260,ART007147,Baklawa,Pâtisseries,2026-11-01,3,3.00,2.000,estimé,Cheval de labour
+ETB0260,ART007153,Crêpe Nutella,Crêpes et gaufres,2026-11-01,3,3.00,4.560,estimé,Vedette
+ETB0260,ART007155,Citronnade,Boissons fraîches,2026-11-01,4,4.00,3.360,estimé,Vedette
+ETB0260,ART007156,Soda canette,Boissons fraîches,2026-11-01,3,3.00,1.760,estimé,Cheval de labour
+ETB0260,ART007157,"Eau minérale 0,5 L",Boissons fraîches,2026-11-01,6,6.00,1.040,estimé,Cheval de labour
+ETB0260,ART007158,Mojito sans alcool,Boissons fraîches,2026-11-01,2,2.00,4.800,estimé,Énigme
+ETB0260,ART007160,Thé glacé,Boissons fraîches,2026-11-01,3,3.00,3.600,estimé,Vedette

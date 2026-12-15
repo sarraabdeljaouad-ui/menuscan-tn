@@ -80,6 +80,20 @@ create table if not exists ml.mesure_temoin (
     publie_le               timestamp not null
 );
 
+-- Évolutions 2.2 (amélioration B5) : test A/B de « Souvent pris avec », une ligne par groupe de tables (A sans, B avec)
+create table if not exists ml.mesure_ab (
+    groupe          text primary key check (groupe in ('A', 'B')),
+    tables          integer not null,
+    commandes       integer not null,
+    prises          integer not null,
+    taux            numeric(6, 4),
+    ecart_points    numeric(6, 2),
+    bas_95          numeric(6, 2),
+    haut_95         numeric(6, 2),
+    campagne        text not null,
+    publie_le       timestamp not null
+);
+
 create table if not exists ml.candidat_commande (
     etablissement_id        text primary key,
     sessions_table_jour_3m  numeric(8, 4) not null,

@@ -180,3 +180,28 @@ if not mesure.empty:
                                         "alertes hors témoin avaient été appelées, et le générateur n'a injecté aucun effet des appels. "
                                         "La méthode est prête pour de vrais contacts ; avec environ 5 témoins par mois, il faudra "
                                         "plusieurs mois pour conclure."), unsafe_allow_html=True)
+
+# Test A/B de « Souvent pris avec » côté client (amélioration B5, migration 024)
+ab = pd.DataFrame(db.mesure_ab())
+if not ab.empty:
+    a_, b_ = ab[ab.groupe == "A"].iloc[0], ab[ab.groupe == "B"].iloc[0]
+    zero = float(a_.bas_95) <= 0 <= float(a_.haut_95)
+    with st.container(key="carte_ab"):
+        st.markdown('<div style="display:flex;justify-content:space-between;align-items:center">'
+                    '<div class="titre" style="font-size:21px">Test A/B des suggestions côté client</div>'
+                    f'{badge("Campagne simulée", "#EDE9FE", "#6D28D9")}</div>'
+                    f'<div style="color:{GRIS};margin-bottom:6px">Tables des établissements Pro tirées en deux groupes : B voit « Souvent '
+                    'pris avec » sur la fiche du plat, A ne le voit pas. Parmi les commandes qui contiennent un plat ayant des '
+                    'suggestions, part de celles qui contiennent aussi un plat suggéré (commandes de 2026).</div>', unsafe_allow_html=True)
+        def pc1(x):
+            return f"{100 * float(x):.1f} %".replace(".", ",")
+        lignes = [["A · sans suggestion (témoin)", str(int(a_.tables)), f"{int(a_.commandes):,}".replace(",", " "), f"{int(a_.prises):,}".replace(",", " "), pc1(a_.taux)],
+                  ["B · avec « Souvent pris avec »", str(int(b_.tables)), f"{int(b_.commandes):,}".replace(",", " "), f"{int(b_.prises):,}".replace(",", " "), pc1(b_.taux)]]
+        ec = lambda x: f"{float(x):+.1f}".replace(".", ",")
+        st.markdown(tableau_html(["Groupe", "Tables", "Commandes", "Avec un plat suggéré", "Taux de prise"], lignes, droite=(1, 2, 3, 4),
+                                 note=f"Écart B − A : {ec(a_.ecart_points)} point{'s' if abs(float(a_.ecart_points)) >= 2 else ''}, "
+                                      f"intervalle à 95 % de {ec(a_.bas_95)} à {ec(a_.haut_95)} (bootstrap par table). "
+                                      + ("L'intervalle contient zéro : pas d'effet mesurable. " if zero else "L'intervalle exclut zéro. ")
+                                      + "Campagne simulée : aucune table n'a vu de suggestion dans l'historique, l'écart reflète le seul "
+                                        "hasard du tirage. La même mesure s'appliquera aux commandes passées après la mise en service du test."),
+                    unsafe_allow_html=True)

@@ -414,3 +414,53 @@ def mesure_temoin(groupes: pd.DataFrame, panel: pd.DataFrame, n_bootstrap: int =
     out = pd.DataFrame(lignes + [total])
     out["campagne"] = "simulée"
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Test A/B de « Souvent pris avec » côté client (évolutions 2.2, amélioration B5)
+# ---------------------------------------------------------------------------------------------------------------
+def groupe_ab(table_id: str) -> str:
+    """Groupe d'une table pour le test A/B : « B » voit « Souvent pris avec » sur la fiche plat, « A » ne le voit pas.
+    Tirage reproductible par empreinte SHA-256 du code de la table, identique à commun/db.py (groupe_ab) dans
+    l'application : une table reste dans son groupe toute la durée du test."""
+    import hashlib
+    h = hashlib.sha256(f"menuscan-b5|{table_id}".encode()).hexdigest()
+    return "B" if int(h[:15], 16) / 16 ** 15 < 0.5 else "A"
+
+
+def mesure_ab(lignes: pd.DataFrame, recommandations: pd.DataFrame, n_bootstrap: int = 1000, graine: int = 42) -> pd.DataFrame:
+    """Taux de prise de la suggestion par groupe : parmi les commandes qui contiennent un plat ayant des suggestions,
+    part de celles qui contiennent aussi au moins un plat suggéré pour lui.
+
+    lignes : commandes servies (commande_id, etablissement_id, table_id, nom_article), une ligne par article commandé.
+    recommandations : etablissement_id, plat, plat_recommande.
+    Campagne simulée sur l'historique : aucune table n'a vu de suggestion, l'écart attendu est nul.
+    Écart = taux B − taux A (en points) ; intervalle à 95 % par bootstrap par table (les commandes d'une table restent ensemble)."""
+    rec = recommandations[["etablissement_id", "plat", "plat_recommande"]].drop_duplicates()
+    cmd = lignes[["commande_id", "etablissement_id", "table_id", "nom_article"]].drop_duplicates()
+    declencheurs = cmd.merge(rec[["etablissement_id", "plat"]].drop_duplicates(), left_on=["etablissement_id", "nom_article"],
+                             right_on=["etablissement_id", "plat"])
+    paires = declencheurs.merge(rec, on=["etablissement_id", "plat"]).merge(
+        cmd[["commande_id", "nom_article"]].rename(columns={"nom_article": "plat_recommande"}), on=["commande_id", "plat_recommande"])
+    c = declencheurs[["commande_id", "table_id"]].drop_duplicates("commande_id")
+    c["prise"] = c["commande_id"].isin(paires["commande_id"]).astype(int)
+    c["groupe"] = c["table_id"].map(groupe_ab)
+    lignes_out = []
+    for g in ("A", "B"):
+        s = c[c.groupe == g]
+        lignes_out.append({"groupe": g, "tables": s.table_id.nunique(), "commandes": len(s), "prises": int(s.prise.sum()),
+                           "taux": s.prise.mean() if len(s) else None})
+    out = pd.DataFrame(lignes_out)
+    tables = c["table_id"].unique()
+    index = {t: np.flatnonzero(c["table_id"].to_numpy() == t) for t in tables}
+    y, b = c["prise"].to_numpy(), (c["groupe"] == "B").to_numpy()
+    rng, ecarts = np.random.default_rng(graine), []
+    for _ in range(n_bootstrap):
+        i = np.concatenate([index[t] for t in rng.choice(tables, size=len(tables), replace=True)])
+        if b[i].any() and (~b[i]).any():
+            ecarts.append(100 * (y[i][b[i]].mean() - y[i][~b[i]].mean()))
+    ta, tb = out.taux.iloc[0], out.taux.iloc[1]
+    out["ecart_points"] = 100 * (tb - ta)
+    out["bas_95"], out["haut_95"] = float(np.percentile(ecarts, 2.5)), float(np.percentile(ecarts, 97.5))
+    out["campagne"] = "simulée"
+    return out

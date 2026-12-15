@@ -30,6 +30,7 @@ Notebooks Python (EDA ▸ data mining ▸ machine learning)
 | T8.2 | Scoring mensuel dans la chaîne Airflow (`03_machine_learning/scorer_resiliation.py`, modèle exporté en JSON) | Terminée |
 | v2.2 · tâche 13 | Suivi de la dérive du modèle dans le scoring de nuit : AUC glissante sur 3 mois et PSI des variables (tables `ml.suivi_derive`, `ml.derive_variables`) | Terminée |
 | v2.2 · A4 | Groupe témoin : 20 % des alertes tirées chaque mois, mesure de l'effet des appels sur une campagne simulée (tables `ml.groupe_temoin`, `ml.mesure_temoin`) | Terminée |
+| v2.2 · B5 | Test A/B de « Souvent pris avec » côté client, mesure sur campagne simulée (table `ml.mesure_ab`) | Terminée |
 
 ## Résultat clé (test sur 2026, jamais vu à l'apprentissage)
 

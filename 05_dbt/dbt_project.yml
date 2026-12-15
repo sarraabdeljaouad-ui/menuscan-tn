@@ -26,6 +26,7 @@ vars:
   vue360_mois: 6                     # Vue 360 établissement : période des indicateurs = les N derniers mois jusqu'à date_arrete (évolutions 2.2)
   ingenierie_jours: 30               # Ingénierie de menu et tableau de bord : les N derniers jours jusqu'à la veille, au plus date_arrete (macro date_fin_analyse)
   ingenierie_couts_estimes: true     # D-67 : sans coût saisi, taux estimé de la catégorie (affiché « estimé ») ; false = listé à part
+  ingenierie_historique_mois: 6     # B2 : historique des classes sur les N derniers mois complets
   alerte_rupture_jours: 5            # « À regarder cette semaine » (PO-12) : rupture au moins N jours sur 30
   alerte_delai_ecart: 0.5            # créneau dont le délai dépasse la moyenne de plus de 50 %
   alerte_delai_min_commandes: 5      # nombre minimal de commandes servies dans le créneau pour comparer

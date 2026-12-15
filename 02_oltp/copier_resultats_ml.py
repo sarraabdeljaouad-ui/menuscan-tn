@@ -75,6 +75,19 @@ TABLES = {
                   taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_temoin""",
         "periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin, "
         "taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le"),
+    # Améliorations B2, B4 et B5 (évolutions 2.2, migration 024)
+    "ingenierie_historique": (
+        """SELECT etablissement_id, article_id, nom_article, nom_categorie, mois, quantite, quantite_ajustee, marge_unitaire,
+                  statut_cout, classe FROM application.app_ingenierie_menu_historique""",
+        "etablissement_id, article_id, nom_article, nom_categorie, mois, quantite, quantite_ajustee, marge_unitaire, "
+        "statut_cout, classe"),
+    "ml_elasticite_categorie": (
+        """SELECT categorie, elasticite, bas_95, haut_95, plats_informatifs, lecture, effet_hausse_5pc_sur_ca, publie_le
+           FROM ml.elasticite_categorie""",
+        "categorie, elasticite, bas_95, haut_95, plats_informatifs, lecture, effet_hausse_5pc_sur_ca, publie_le"),
+    "ml_mesure_ab": (
+        "SELECT groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_ab",
+        "groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le"),
     # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
     # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
@@ -95,7 +108,7 @@ TABLES = {
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
 MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord",
-              "022_suivi_derive", "023_groupe_temoin")
+              "022_suivi_derive", "023_groupe_temoin", "024_menu_apres_mesure")
 
 
 def connecter_entrepot():
