@@ -1,6 +1,6 @@
 # Captures du jalon 3 (évolutions 2.2)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 3 » (MS-DATA-V22-NV3-PRV, v1.0).
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 3 » (MS-DATA-V22-NV3-PRV, v1.1).
 Captures recadrées sur la zone utile (menu latéral et marges retirés), sans autre retouche.
 
 | Preuve | Cas | Fichier | Contenu |
