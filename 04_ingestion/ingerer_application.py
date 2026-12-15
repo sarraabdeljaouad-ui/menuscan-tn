@@ -9,7 +9,7 @@ dans raw, comme les fichiers des systèmes sources, et dbt seul calcule les indi
   appels          appels des clients et prise en charge (004, 012)       -> raw.application_appels
   avis            notes des clients après le service (008)               -> raw.application_avis
   cartes          cartes saisonnières et leurs articles (017)            -> raw.application_cartes, raw.application_articles_carte
-  reglements      règlements partagés d'une addition (020)               -> raw.application_reglements
+  reglements      règlements partagés d'une addition (020, 021)          -> raw.application_reglements
   transferts      transferts de table (020)                              -> raw.application_transferts
 
 Instantané complet : chaque table cible est vidée puis remplie, dans une seule transaction. Tout est copié en texte
@@ -37,7 +37,7 @@ from ingerer import connexion as connexion_entrepot  # noqa: E402
 from charger_base_app import connecter as connexion_application  # noqa: E402
 
 MIGRATIONS = ("004_service_salle", "005_gestion_menu", "008_avis", "009_cout_revient", "012_mode_souhaite",
-              "013_journal_contacts", "017_menu_saisonnier", "020_reglements_transferts")
+              "013_journal_contacts", "017_menu_saisonnier", "020_reglements_transferts", "021_partage_suivi")
 
 # table cible dans raw : (table source, requête). L'ordre des colonnes suit journal.sql.
 TABLES = {
@@ -59,7 +59,7 @@ TABLES = {
     "application_articles_carte": ("articles_carte",
         "SELECT carte_id, article_id FROM menuscan.articles_carte ORDER BY carte_id, article_id"),
     "application_reglements": ("reglements",
-        """SELECT reglement_id, encaissement_id, etablissement_id, table_id, commande_id, ligne_id, quantite, montant,
+        """SELECT reglement_id, encaissement_id, partage_id, libere_table, etablissement_id, table_id, commande_id, ligne_id, quantite, montant,
                   mode_reglement, partage, part_numero, parts_total, date_heure_reglement FROM menuscan.reglements ORDER BY reglement_id"""),
     "application_transferts": ("transferts_table",
         """SELECT transfert_id, etablissement_id, table_source, table_cible, nb_commandes, date_heure_transfert

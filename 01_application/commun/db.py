@@ -107,7 +107,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service", "020_reglements_transferts"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service", "020_reglements_transferts", "021_partage_suivi"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -537,10 +537,8 @@ def detail_table(etablissement_id, table_id):
     for c in cmd:
         c["lignes"] = [l for l in lignes if l["commande_id"] == c["commande_id"]]
         c["regle"] = regles.get(c["commande_id"], {}).get("regle") or Decimal(0)
-    a_regler = [c for c in cmd if c["a_encaisser"]]
-    partage = next((regles[c["commande_id"]] for c in a_regler if c["commande_id"] in regles), None)
-    parts_payees = un("""SELECT COUNT(DISTINCT encaissement_id) AS n FROM reglements WHERE commande_id IN :ids AND partage = 'par_personne'""",
-                      ids=tuple(c["commande_id"] for c in a_regler) or ("-",))["n"]
+    partage = partage_en_cours(table_id)
+    parts_payees = int(partage["payees"]) if partage and partage["partage"] == "par_personne" else 0
     origine = un("""SELECT BOOL_OR(s.appareil = 'serveur') AS equipe, BOOL_OR(s.appareil <> 'serveur') AS qr FROM commandes c
                     JOIN sessions s USING (session_id) WHERE c.commande_id IN :ids""", ids=ids)
     appels = [a for a in appels_en_attente(etablissement_id) if a["table_id"] == table_id]
@@ -664,6 +662,24 @@ def avancer(etablissement_id, commande_id):
 
 
 MILLIEME = Decimal("0.001")
+
+_PARTAGE_EN_COURS = """
+    SELECT partage_id, MIN(partage) AS partage, MAX(parts_total) AS parts_total, COUNT(DISTINCT encaissement_id) AS payees
+    FROM reglements
+    WHERE partage_id = (SELECT r.partage_id FROM reglements r WHERE r.table_id = :t
+                          AND r.reglement_id > COALESCE((SELECT MAX(x.reglement_id) FROM reglements x
+                                                         WHERE x.table_id = :t AND x.libere_table), 0)
+                        ORDER BY r.reglement_id DESC LIMIT 1)
+    GROUP BY partage_id"""
+
+
+def partage_en_cours(table_id, c=None):
+    """Partage commencé à la table et pas encore terminé (migration 021) : type, nombre de parts, parts déjà payées.
+    Toutes ses parts comptent, y compris celles des commandes déjà entièrement réglées. None sans partage en cours."""
+    if c is not None:
+        r = c.execute(text(_PARTAGE_EN_COURS), dict(t=table_id)).mappings().first()
+        return dict(r) if r else None
+    return un(_PARTAGE_EN_COURS, t=table_id)
 PARTAGES = ("un_seul", "par_personne", "par_article")
 
 
@@ -690,10 +706,11 @@ def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lig
         if du <= 0:
             raise ValueError("Rien à encaisser à cette table.")
         ids = tuple(reste) or ("-",)
-        deja = c.execute(text("""SELECT partage, MAX(parts_total) AS n, COUNT(DISTINCT encaissement_id) AS payees FROM reglements
-                                 WHERE commande_id IN :ids GROUP BY partage"""), dict(ids=ids)).mappings().all()
-        if deja and deja[0]["partage"] != partage:
+        cours = partage_en_cours(table_id, c)
+        if cours and cours["partage"] != partage:
             raise ValueError("Un partage est déjà commencé à cette table : continuez avec le même.")
+        partage_id = cours["partage_id"] if cours else enc
+        deja = [cours] if cours else []
         lignes_reg = []  # (commande_id, ligne_id, quantite, montant)
         part, n = None, None
         if partage == "par_article":
@@ -712,7 +729,7 @@ def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lig
                 lignes_reg.append((l["commande_id"], lid, q, (Decimal(l["prix_unitaire_ttc"]) * q).quantize(MILLIEME)))
         else:
             if partage == "par_personne":
-                n = int(deja[0]["n"]) if deja else int(parts_total or 0)
+                n = int(deja[0]["parts_total"]) if deja else int(parts_total or 0)
                 if not 2 <= n <= 20:
                     raise ValueError("Le nombre de personnes va de 2 à 20.")
                 payees = int(deja[0]["payees"]) if deja else 0
@@ -729,11 +746,11 @@ def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lig
                     lignes_reg.append((cid, None, None, m))
                     a_payer -= m
         for cid, lid, q, m in lignes_reg:
-            c.execute(text("""INSERT INTO reglements (encaissement_id, etablissement_id, table_id, commande_id, ligne_id, quantite, montant,
-                                                       mode_reglement, partage, part_numero, parts_total, date_heure_reglement)
-                              VALUES (:enc, :e, :t, :c, :l, :q, :m, :mode, :p, :pn, :pt, :h)"""),
-                      dict(enc=enc, e=etablissement_id, t=table_id, c=cid, l=lid, q=q, m=m, mode=mode_reglement, p=partage,
-                           pn=part, pt=n, h=h))
+            c.execute(text("""INSERT INTO reglements (encaissement_id, partage_id, etablissement_id, table_id, commande_id, ligne_id, quantite,
+                                                       montant, mode_reglement, partage, part_numero, parts_total, date_heure_reglement)
+                              VALUES (:enc, :pid, :e, :t, :c, :l, :q, :m, :mode, :p, :pn, :pt, :h)"""),
+                      dict(enc=enc, pid=partage_id, e=etablissement_id, t=table_id, c=cid, l=lid, q=q, m=m, mode=mode_reglement,
+                           p=partage, pn=part, pt=n, h=h))
         # commandes entièrement réglées : date et mode principal, comme avant la migration 020
         c.execute(text("""
             UPDATE commandes c SET date_heure_reglement = :h,
@@ -745,6 +762,7 @@ def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lig
         encaisse = sum((m for *_, m in lignes_reg), Decimal(0))
         libere = encaisse >= du
         if libere:
+            c.execute(text("UPDATE reglements SET libere_table = TRUE WHERE encaissement_id = :enc"), dict(enc=enc))
             c.execute(text("""UPDATE appels SET date_heure_prise = :h WHERE etablissement_id = :e AND table_id = :t
                               AND motif = 'addition' AND date_heure_prise IS NULL"""), dict(h=h, e=etablissement_id, t=table_id))
     return dict(montant=encaisse, reste=du - encaisse, libere=libere)
@@ -783,8 +801,9 @@ def transferer(etablissement_id, source, cible):
         c.execute(text("UPDATE appels SET table_id = :c WHERE table_id = :s AND date_heure_prise IS NULL"), dict(s=source, c=cible))
         sessions = tuple({r["session_id"] for r in ids if r["session_id"]}) or ("-",)
         c.execute(text("UPDATE sessions SET table_id = :c WHERE session_id IN :ss"), dict(c=cible, ss=sessions))
-        c.execute(text("UPDATE reglements SET table_id = :c WHERE commande_id IN :ids"),
-                  dict(c=cible, ids=tuple(r["commande_id"] for r in ids) or ("-",)))
+        cours = partage_en_cours(source, c)
+        c.execute(text("UPDATE reglements SET table_id = :c WHERE commande_id IN :ids OR partage_id = :p"),
+                  dict(c=cible, ids=tuple(r["commande_id"] for r in ids) or ("-",), p=cours["partage_id"] if cours else "-"))
         if not ids:
             raise ValueError("Rien à transférer : la table n'a ni commande en cours ni addition.")
         c.execute(text("""INSERT INTO transferts_table (etablissement_id, table_source, table_cible, nb_commandes, date_heure_transfert)
@@ -848,6 +867,16 @@ def commandes_visite(commande_ids):
     """Statut et montant des commandes d'un client pendant sa visite, dans l'ordre."""
     return lire("""SELECT commande_id, statut_commande, montant_total_ttc, date_heure_commande, date_heure_reglement, mode_reglement FROM commandes
                    WHERE commande_id = ANY(:ids) ORDER BY date_heure_commande""", ids=list(commande_ids))
+
+
+def visite_table(table_id):
+    """Commandes de la visite en cours à une table (en cours, ou servies et pas encore réglées), dans l'ordre.
+    Vide dès que la table est libérée. Sert au client qui rescanne le QR ou qui rejoint la table (tâche 12 bis)."""
+    return [r["commande_id"] for r in lire(f"""
+        SELECT commande_id FROM commandes WHERE table_id = :t
+          AND (statut_commande IN {ACTIVES} OR (statut_commande = 'servie' AND date_heure_reglement IS NULL))
+          AND date_heure_commande >= :d
+        ORDER BY date_heure_commande""", t=table_id, d=maintenant() - timedelta(hours=DUREE_ETAT_CLIENT_HEURES))]
 
 
 def lignes_visite(commande_ids):

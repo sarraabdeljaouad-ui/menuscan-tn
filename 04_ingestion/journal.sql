@@ -84,3 +84,6 @@ CREATE TABLE IF NOT EXISTS raw.application_reglements (
 CREATE TABLE IF NOT EXISTS raw.application_transferts (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     transfert_id TEXT, etablissement_id TEXT, table_source TEXT, table_cible TEXT, nb_commandes TEXT, date_heure_transfert TEXT);
+-- Tâche 12 bis : identifiant du partage et libération de la table (migration 021)
+ALTER TABLE raw.application_reglements ADD COLUMN IF NOT EXISTS partage_id TEXT;
+ALTER TABLE raw.application_reglements ADD COLUMN IF NOT EXISTS libere_table TEXT;

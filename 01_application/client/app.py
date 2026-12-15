@@ -29,7 +29,10 @@ T = {
                appel_ok="Le serveur a été prévenu.", total="Total TTC", sous_total="Sous-total", nouvelle="Nouvelle commande",
                envoyee="Commande envoyée", ou="Où en est ma commande ?", retour="Retour au menu", populaire="Populaire",
                vide="Votre panier est vide.", articles="articles", reglement="Règlement à table : espèces, carte ou ticket restaurant",
-               ajouter_autres="Ajouter autre chose", mon_panier="Mon panier", table_de="Table {n} · {nom}",
+               ajouter_autres="Ajouter autre chose", mon_panier="Mon panier",
+               reprise_titre="Une commande est en cours à cette table",
+               reprise_txt="Page fermée par erreur, ou plusieurs à table ? Retrouvez la commande et l'addition.",
+               reprise_btn="Voir la commande en cours", table_de="Table {n} · {nom}",
                estime2="Servie vers {h} (délai moyen du café sur 30 jours)", appel_court="Appeler (serveur, eau)",
                add_txt="Le mode choisi est coché d'avance à l'encaissement.", deja_regle="Déjà réglé", reste_regler="Reste à régler",
                modes_courts={"especes": "Espèces", "carte_bancaire": "Carte", "ticket_restaurant": "Ticket resto"}, recap="Récapitulatif", annulee="Commande annulée : un article n'était plus disponible. Le serveur passe à votre table.",
@@ -68,7 +71,10 @@ T = {
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
                envoyee="تم إرسال الطلب", ou="أين وصل طلبي؟", retour="العودة إلى القائمة", populaire="الأكثر طلبًا",
                vide="سلتك فارغة.", articles="عناصر", reglement="الدفع على الطاولة: نقدًا أو بالبطاقة أو بتذكرة المطعم",
-               ajouter_autres="إضافة شيء آخر", mon_panier="سلتي", table_de="طاولة {n} · {nom}",
+               ajouter_autres="إضافة شيء آخر", mon_panier="سلتي",
+               reprise_titre="يوجد طلب جارٍ على هذه الطاولة",
+               reprise_txt="أغلقت الصفحة عن طريق الخطأ أو أنتم عدة أشخاص على الطاولة؟ استرجع الطلب والحساب.",
+               reprise_btn="عرض الطلب الجاري", table_de="طاولة {n} · {nom}",
                estime2="يُقدَّم حوالي الساعة {h} (متوسط مدة التقديم في المقهى خلال 30 يومًا)", appel_court="نداء (النادل، ماء)",
                add_txt="الطريقة المختارة تكون محددة مسبقًا عند الدفع.", deja_regle="مدفوع مسبقًا", reste_regler="المتبقي للدفع",
                modes_courts={"especes": "نقدًا", "carte_bancaire": "بطاقة", "ticket_restaurant": "تذكرة مطعم"}, recap="ملخص الطلب", annulee="أُلغي الطلب: أحد العناصر غير متوفر. سيأتي النادل إلى طاولتك.",
@@ -555,6 +561,20 @@ if etat.vue == "panier":
 
 
 # ---------- Vue : menu ----------
+def reprendre_visite(ids):
+    """Rattache ce téléphone à la visite en cours à la table : suivi, « Mes commandes » et demande d'addition."""
+    etat.commandes, etat.commande, etat.vue = list(ids), ids[-1], "suivi"
+    sauver()
+
+
+if not etat.commandes and (en_cours := db.visite_table(table_id)):
+    # Tâche 12 bis : client qui rescanne le QR après avoir fermé la page, ou deuxième téléphone à la même table.
+    # Proposé seulement tant que la table n'est pas libérée (commande en cours ou addition non réglée).
+    with st.container(key="carte_reprise"):
+        st.markdown(f'<div style="font-weight:700;font-size:17px">{L["reprise_titre"]}</div>'
+                    f'<div style="color:#475569;font-size:14px;margin-bottom:6px">{L["reprise_txt"]}</div>', unsafe_allow_html=True)
+        st.button(L["reprise_btn"], type="primary", width="stretch", on_click=reprendre_visite, args=(en_cours,),
+                  icon=":material/receipt_long:", key="b_reprise")
 if etat.commandes:
     st.button(L["suivre"], icon=":material/receipt_long:", on_click=aller, args=("suivi",), width="stretch", key="suivre")
 if not peut_commander:

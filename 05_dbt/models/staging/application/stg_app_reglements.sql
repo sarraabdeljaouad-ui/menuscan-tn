@@ -3,6 +3,8 @@
 select
     cast(reglement_id as integer)                  as reglement_id,
     encaissement_id,
+    partage_id,
+    cast(libere_table as boolean)                  as libere_table,
     etablissement_id,
     table_id,
     commande_id,

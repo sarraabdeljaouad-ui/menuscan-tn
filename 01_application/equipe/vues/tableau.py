@@ -7,7 +7,7 @@ en dessous ; sans chiffre d'affaires ni réglages.
 Plan de salle cliquable (lot 1) : une table ouvre une fenêtre avec ses appels, ses commandes et l'encaissement.
 Les droits sont vérifiés ici à chaque exécution, et chaque écriture est limitée à l'établissement du compte.
 """
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 import streamlit as st
 
@@ -223,7 +223,7 @@ def bloc_addition(t, d):
             n = st.number_input("Nombre de personnes", min_value=2, max_value=20, value=2, step=1, key=f"pers_{tid}")
         restantes = n - d["parts_payees"]
         part = d["parts_payees"] + 1
-        montant = du if restantes <= 1 else (du / restantes).quantize(Decimal("0.001"))
+        montant = du if restantes <= 1 else (du / restantes).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)  # comme db.encaisser
         part_txt = f"Part {part} sur {n} : "
         st.markdown(f'<div style="font-weight:700;color:{BLEU}">Part {part} sur {n} : {prix(montant)}</div>', unsafe_allow_html=True)
     elif partage == "par_article":
