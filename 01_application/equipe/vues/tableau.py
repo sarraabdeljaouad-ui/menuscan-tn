@@ -7,6 +7,8 @@ en dessous ; sans chiffre d'affaires ni réglages.
 Plan de salle cliquable (lot 1) : une table ouvre une fenêtre avec ses appels, ses commandes et l'encaissement.
 Les droits sont vérifiés ici à chaque exécution, et chaque écriture est limitée à l'établissement du compte.
 """
+from decimal import Decimal
+
 import streamlit as st
 
 from commun import db
@@ -17,7 +19,7 @@ MODES_LIB = {v: k.lower() for k, v in MODES.items()}  # mode annoncé par le cli
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 ZONES = {"terrasse": "Terrasse", "salle": "Salle", "etage": "Étage"}
 MOTIFS = {"serveur": "appelle le serveur", "addition": "demande l'addition", "eau": "demande de l'eau"}
-STATUTS = {"nouvelle": ("Nouvelle", CLAIR, MARINE), "en_prepa": ("En préparation", "#FEF3C7", "#92400E"),
+STATUTS = {"nouvelle": ("Nouvelle · à accepter", "#FFEDD5", "#9A3412"), "en_prepa": ("En préparation", "#FEF3C7", "#92400E"),
            "prete": ("Prête", "#DCFCE7", "#166534"), "servie": ("Servie, à encaisser", "#EDE9FE", "#5B21B6")}
 ACTIONS = {"nouvelle": "Accepter", "en_prepa": "Marquer prête", "prete": "Servie"}
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -68,17 +70,46 @@ def prendre(appel_id):
     db.prendre_appel(choix, appel_id, u["utilisateur_id"])
 
 
-def encaisser(table_id):
-    """Appelée dans la fenêtre. La fermer depuis l'intérieur casse l'affichage (page blanche) :
-    on relance donc toute la page, sans la fenêtre, et le message s'affiche ensuite sur le tableau."""
+PARTAGES = {"Un seul": "un_seul", "Par personne": "par_personne", "Par article": "par_article"}
+PARTAGES_LIB = {v: k.lower() for k, v in PARTAGES.items()}
+
+
+def encaisser(table_id, partage, montant, lignes=None, parts_total=None, part_txt=""):
+    """Appelée dans la fenêtre. La fermer depuis l'intérieur casse l'affichage (page blanche) : on relance toute la page.
+    Encaissement partiel (une part, une sélection d'articles) : la fenêtre reste ouverte pour la suite."""
     mode = st.session_state.get(f"mode_{table_id}")
     if not mode:
-        st.error("Choisissez le mode de règlement.")
+        st.session_state[f"err_enc_{table_id}"] = "Choisissez le mode de règlement."
         return
-    montant = db.encaisser(choix, table_id, MODES[mode])
-    st.session_state.pop(f"mode_{table_id}", None)  # la visite suivante repart sans mode coché
-    st.session_state.message = f"Table encaissée : {prix(montant)} ({mode.lower()})"
+    try:
+        r = db.encaisser(choix, table_id, MODES[mode], partage, lignes, parts_total)
+    except ValueError as err:
+        st.session_state[f"err_enc_{table_id}"] = str(err)
+        return
+    for k in [k for k in st.session_state if str(k).startswith(f"art_{table_id}_")]:
+        st.session_state.pop(k)
+    if r["libere"]:
+        for k in (f"mode_{table_id}", f"partage_{table_id}", f"pers_{table_id}"):
+            st.session_state.pop(k, None)  # la visite suivante repart de zéro
+        st.session_state.message = f"Table encaissée et libérée : {prix(r['montant'])} ({mode.lower()})"
+        fermer_table()
+        st.rerun(scope="app")
+    # le mode reste coché pour la part suivante : le serveur le change si la personne suivante paie autrement
+    st.session_state[f"ok_eq_{table_id}"] = f"{part_txt}{prix(r['montant'])} encaissés ({mode.lower()}). Reste {prix(r['reste'])}."
+
+
+def transferer(source):
+    cible = st.session_state.get(f"cible_{source}")
+    if not cible:
+        return
+    try:
+        n = db.transferer(choix, source, cible)
+    except ValueError as err:
+        st.session_state[f"err_tr_{source}"] = str(err)
+        return
+    st.session_state.message = f"{pl(n, 'commande')} transférée{'s' if n > 1 else ''} vers la table {st.session_state[f'lib_cible_{source}'][cible]}"
     fermer_table()
+    st.session_state.table_ouverte = cible  # la fenêtre se rouvre sur la nouvelle table
     st.rerun(scope="app")
 
 
@@ -142,60 +173,163 @@ def saisie_commande(t):
     b2.button("Annuler", width="stretch", key=f"ann_eq_{tid}", on_click=lambda: st.session_state.update({f"saisie_{tid}": False}))
 
 
+def ligne_html(l):
+    opt = f'<div style="font-size:13px;color:#64748B">{e(l["options"])}</div>' if l["options"] else ""
+    return (f'<div style="display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #EEF2F8">'
+            f'<b style="min-width:28px">{l["quantite"]}×</b><div style="flex:1"><div style="font-weight:600">{e(l["nom_article"])}</div>{opt}</div>'
+            f'<span style="white-space:nowrap">{prix(l["montant_ligne_ttc"])}</span></div>')
+
+
+def ligne_somme(libelle, valeur, fort=False, couleur="#334155"):
+    taille = "font-size:26px" if fort else "font-size:15px"
+    return (f'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;{"border-top:1px solid #E2E8F5;margin-top:4px" if fort else ""}">'
+            f'<span style="{"font-weight:800;font-size:22px;color:#0F172A" if fort else f"color:{couleur}"}">{libelle}</span>'
+            f'<span class="{"titre" if fort else ""}" style="{taille};color:{"#0F172A" if fort else couleur}">{valeur}</span></div>')
+
+
+def bloc_addition(t, d):
+    """Colonne « Addition » (maquette Serveur 2) : montants, partage (un seul, par personne, par article), mode annoncé coché."""
+    tid = t["table_id"]
+    a_regler = [c for c in d["commandes"] if c["a_encaisser"]]
+    en_cours = [c for c in d["commandes"] if not c["a_encaisser"]]
+    servi = sum((c["montant_total_ttc"] for c in a_regler), Decimal(0))
+    cours = sum((c["montant_total_ttc"] for c in en_cours), Decimal(0))
+    regle = sum((c["regle"] for c in a_regler), Decimal(0))
+    du = servi - regle
+    html = ligne_somme("Déjà servi", prix(servi)) + ligne_somme("Commande en cours", prix(cours))
+    if regle:
+        html += ligne_somme("Déjà réglé", "− " + prix(regle), couleur="#166534")
+    st.markdown('<div class="titre" style="font-size:22px;margin-bottom:6px">Addition</div>' + html
+                + ligne_somme("Total" if not regle else "Reste dû", prix(du + cours), fort=True), unsafe_allow_html=True)
+    if not a_regler:
+        st.caption("Rien à encaisser pour l'instant : les commandes seront à encaisser une fois servies.")
+        return
+    if cours:
+        st.caption(f"À encaisser maintenant : {prix(du)}. La commande en cours s'ajoutera une fois servie.")
+    cle_p = f"partage_{tid}"
+    if d["partage"]:  # partage commencé : il reste le même jusqu'à la libération de la table
+        st.session_state[cle_p] = PARTAGES_LIB[d["partage"]].capitalize()
+    elif cle_p not in st.session_state:
+        st.session_state[cle_p] = "Un seul"
+    st.markdown('<div style="font-weight:700;margin-top:10px">Partager l\'addition</div>', unsafe_allow_html=True)
+    choix_p = st.pills("Partager l'addition", list(PARTAGES), key=cle_p, label_visibility="collapsed", disabled=bool(d["partage"])) or "Un seul"
+    partage = PARTAGES[choix_p]
+    lignes, n, part_txt, montant = None, None, "", du
+    if partage == "par_personne":
+        if d["partage"]:
+            n = int(d["parts_total"])
+            st.caption(f"Partage commencé : {d['parts_payees']} part{'s' if d['parts_payees'] > 1 else ''} réglée{'s' if d['parts_payees'] > 1 else ''} sur {n}.")
+        else:
+            n = st.number_input("Nombre de personnes", min_value=2, max_value=20, value=2, step=1, key=f"pers_{tid}")
+        restantes = n - d["parts_payees"]
+        part = d["parts_payees"] + 1
+        montant = du if restantes <= 1 else (du / restantes).quantize(Decimal("0.001"))
+        part_txt = f"Part {part} sur {n} : "
+        st.markdown(f'<div style="font-weight:700;color:{BLEU}">Part {part} sur {n} : {prix(montant)}</div>', unsafe_allow_html=True)
+    elif partage == "par_article":
+        st.caption("Cochez les articles réglés par cette personne.")
+        lignes = {}
+        for c in a_regler:
+            for l in c["lignes"]:
+                dispo = l["quantite"] - l["quantite_reglee"]
+                if dispo <= 0:
+                    continue
+                g, dr = st.columns([3, 1.4], vertical_alignment="center")
+                g.markdown(f"**{e(l['nom_article'])}**" + (f" · {e(l['options'])}" if l["options"] else "")
+                           + f" <span style='color:#64748B'>· {prix(l['prix_unitaire_ttc'])}</span>", unsafe_allow_html=True)
+                if dispo == 1:
+                    lignes[l["ligne_id"]] = int(dr.checkbox("Réglé", key=f"art_{tid}_{l['ligne_id']}", label_visibility="collapsed"))
+                else:
+                    lignes[l["ligne_id"]] = dr.number_input("Quantité", min_value=0, max_value=dispo, step=1,
+                                                            key=f"art_{tid}_{l['ligne_id']}", label_visibility="collapsed")
+        prix_l = {l["ligne_id"]: l["prix_unitaire_ttc"] for c in a_regler for l in c["lignes"]}
+        montant = sum((prix_l[k] * q for k, q in lignes.items()), Decimal(0))
+    cle_mode = f"mode_{tid}"
+    if d["mode_souhaite"] and cle_mode not in st.session_state and not d["partage"]:  # R6 : coché d'avance, modifiable
+        st.session_state[cle_mode] = MODES_LIB[d["mode_souhaite"]].capitalize()
+    annonce = f" ({MODES_LIB[d['mode_souhaite']]} annoncé par le client, présélectionné)" if d["mode_souhaite"] else ""
+    st.markdown(f'<div style="margin-top:10px"><b>Mode de règlement</b><span style="color:#475569">{annonce}</span></div>', unsafe_allow_html=True)
+    st.pills("Règlement", list(MODES), key=cle_mode, label_visibility="collapsed")
+    if err := st.session_state.pop(f"err_enc_{tid}", None):
+        st.error(err)
+    libere = montant >= du
+    texte = (f"Encaisser et libérer la table · {prix(montant)}" if libere
+             else f"Encaisser la part {d['parts_payees'] + 1} sur {n} · {prix(montant)}" if partage == "par_personne"
+             else f"Encaisser la sélection · {prix(montant)}")
+    with st.container(key=f"b_liberer_{tid}"):
+        st.button(texte, key=f"enc_{tid}", width="stretch", disabled=montant <= 0, on_click=encaisser,
+                  args=(tid, partage, montant, lignes, n, part_txt))
+
+
 def fenetre_table(t):
-    """Fenêtre d'une table : appels, commandes en cours, encaissement. Elle reste ouverte après chaque action."""
-    @st.dialog(f"Table {t['numero_table']} · {ZONES.get(t['zone'], t['zone'])}", width="medium", on_dismiss=fermer_table)
+    """Fenêtre d'une table (maquette Serveur 2) : commande en cours à gauche, addition à droite, transfert en haut.
+    Elle reste ouverte après chaque action, sauf quand la table est libérée ou transférée."""
+    @st.dialog(f"Table {t['numero_table']} · {ZONES.get(t['zone'], t['zone'])}", width="large", on_dismiss=fermer_table)
     def contenu():
-        d = db.detail_table(choix, t["table_id"])
-        if ok := st.session_state.pop(f"ok_eq_{t['table_id']}", None):
-            st.success(ok)
-        if st.session_state.get(f"saisie_{t['table_id']}"):
+        tid = t["table_id"]
+        d = db.detail_table(choix, tid)
+        if st.session_state.get(f"saisie_{tid}"):
             saisie_commande(t)
             return
-        if commande_possible:
-            st.button("Prendre une commande", icon=":material/edit_note:", key=f"prendre_{t['table_id']}", width="stretch",
-                      on_click=lambda: st.session_state.update({f"saisie_{t['table_id']}": True}),
-                      help="Pour un client sans téléphone : la commande part directement en préparation.")
-        for a in d["appels"]:
-            with st.container(key=f"appel_f_{a['appel_id']}"):
-                c1, c2 = st.columns([3, 2], vertical_alignment="center")
-                c1.markdown(f"**Le client {motif(a)}** · {minutes_depuis(a['date_heure_appel'])} min")
-                c2.button("Je m'en occupe", key=f"pf_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
-        en_cours = [c for c in d["commandes"] if not c["a_encaisser"]]
-        a_regler = [c for c in d["commandes"] if c["a_encaisser"]]
-        if not d["commandes"] and not d["appels"]:
-            st.caption("Rien en cours à cette table.")
-        for c in en_cours + a_regler:
-            lib, fond, txt = STATUTS[c["statut_commande"]]
-            note = f'<div style="font-size:13px;color:#92400E;margin-top:4px">« {e(c["note"])} »</div>' if c["note"] else ""
-            with st.container(key=f"carte_f_{c['commande_id']}"):
-                st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>{c['commande_id']}
-                  <span style="font-weight:500;color:#64748B;font-size:13px">· {c['date_heure_commande']:%H:%M}</span>
-                  {chrono(minutes_depuis(c['date_heure_commande'])) if not c['a_encaisser'] else ''}</b>
-                  <span style="background:{fond};color:{txt};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">{lib}</span></div>
-                  <div style="font-size:14px;color:#334155;margin-top:4px">{e(c['detail'])}</div>{note}
-                  <div style="font-weight:700;color:{BLEU};margin-top:4px">{prix(c['montant_total_ttc'])}</div>""", unsafe_allow_html=True)
+        nb = sum(l["quantite"] for c in d["commandes"] for l in c["lignes"])  # R5 : des unités, pas des lignes
+        infos = " · ".join(x for x in [f"ouverte à {d['ouverte']:%H:%M}" if d["ouverte"] else "",
+                                       f"commandée {d['origine']}" if d["origine"] else "", pl(nb, "article") if nb else ""] if x)
+        h1, h2 = st.columns([3, 1.3], vertical_alignment="center")
+        h1.markdown(f'<div style="color:#475569">{infos or "Aucune commande en cours"}</div>', unsafe_allow_html=True)
+        if d["commandes"]:
+            with h2.popover("Transférer de table", icon=":material/swap_horiz:", width="stretch"):
+                libres = [x for x in db.etat_tables(choix) if x["table_id"] != tid
+                          and not (x["appel"] or x["commande"] or x["a_encaisser"])]
+                st.session_state[f"lib_cible_{tid}"] = {x["table_id"]: x["numero_table"] for x in libres}
+                if not libres:
+                    st.caption("Aucune table libre.")
+                else:
+                    st.selectbox("Vers la table", [x["table_id"] for x in libres], key=f"cible_{tid}",
+                                 format_func=lambda x: f"T{st.session_state[f'lib_cible_{tid}'][x]}")
+                    st.caption("Commandes, addition et appels suivent le client. Le client garde son suivi.")
+                    st.button("Transférer", type="primary", width="stretch", key=f"tr_{tid}", on_click=transferer, args=(tid,))
+                if err := st.session_state.pop(f"err_tr_{tid}", None):
+                    st.error(err)
+        if ok := st.session_state.pop(f"ok_eq_{tid}", None):
+            st.success(ok)
+        g, dr = st.columns([1.1, 1], gap="medium")
+        with g.container(key=f"f_commande_{tid}"):
+            st.markdown('<div class="titre" style="font-size:22px">Commande en cours</div>', unsafe_allow_html=True)
+            for a in d["appels"]:
+                with st.container(key=f"appel_f_{a['appel_id']}"):
+                    c1, c2 = st.columns([3, 2], vertical_alignment="center")
+                    c1.markdown(f"**Le client {motif(a)}** · {minutes_depuis(a['date_heure_appel'])} min")
+                    c2.button("Je m'en occupe", key=f"pf_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
+            if not d["commandes"] and not d["appels"]:
+                st.caption("Rien en cours à cette table.")
+            en_cours = [c for c in d["commandes"] if not c["a_encaisser"]]
+            a_regler = [c for c in d["commandes"] if c["a_encaisser"]]
+            for c in en_cours + a_regler:
+                lib, fond, txt = STATUTS[c["statut_commande"]]
+                if c["a_encaisser"] and c["regle"]:
+                    lib = f"Réglée en partie ({prix(c['regle'])})"
+                note = f'<div style="font-size:13px;color:#92400E;margin-top:4px">« {e(c["note"])} »</div>' if c["note"] else ""
+                st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
+                  <span style="font-size:13px;color:#64748B">{c['commande_id']} · {c['date_heure_commande']:%H:%M}
+                  {chrono(minutes_depuis(c['date_heure_commande'])) if not c['a_encaisser'] else ''}</span>
+                  <span style="background:{fond};color:{txt};border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700">{lib}</span></div>
+                  {"".join(ligne_html(l) for l in c["lignes"])}{note}""", unsafe_allow_html=True)
                 if c["statut_commande"] in ACTIONS:
-                    b1, b2 = st.columns([3, 2])
-                    b1.button(ACTIONS[c["statut_commande"]], key=f"fa_{c['commande_id']}", type="primary", on_click=db.avancer,
-                              args=(choix, c["commande_id"]), width="stretch")
                     if c["statut_commande"] == "nouvelle":
-                        b2.button("Annuler", key=f"fn_{c['commande_id']}", on_click=db.annuler, args=(choix, c["commande_id"]), width="stretch")
-        if a_regler:
-            total = sum(c["montant_total_ttc"] for c in a_regler)
-            st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px">
-              <b>À encaisser ({len(a_regler)} commande{"s" if len(a_regler) > 1 else ""})</b>
-              <span class="titre" style="font-size:24px;color:{MARINE}">{prix(total)}</span></div>""", unsafe_allow_html=True)
-            cle_mode = f"mode_{t['table_id']}"
-            if d["mode_souhaite"] and cle_mode not in st.session_state:  # coché d'avance, le serveur peut le changer
-                st.session_state[cle_mode] = MODES_LIB[d["mode_souhaite"]].capitalize()
-            if d["mode_souhaite"]:
-                st.caption(f"Le client a annoncé : {MODES_LIB[d['mode_souhaite']]}. Cochez le mode réellement reçu.")
-            st.pills("Règlement", list(MODES), key=cle_mode, label_visibility="collapsed")
-            if st.button(f"Encaisser {prix(total)}", key=f"enc_{t['table_id']}", type="primary", icon=":material/payments:", width="stretch"):
-                encaisser(t["table_id"])
-        elif en_cours:
-            st.caption("Les commandes seront à encaisser une fois servies.")
+                        b1, b2 = st.columns([1, 1.6])
+                        b1.button("Annuler", key=f"fn_{c['commande_id']}", on_click=db.annuler, args=(choix, c["commande_id"]), width="stretch")
+                        b2.button("Accepter", key=f"fa_{c['commande_id']}", type="primary", on_click=db.avancer,
+                                  args=(choix, c["commande_id"]), width="stretch")
+                    else:
+                        st.button(ACTIONS[c["statut_commande"]], key=f"fa_{c['commande_id']}", type="primary", on_click=db.avancer,
+                                  args=(choix, c["commande_id"]), width="stretch")
+            if commande_possible:
+                with st.container(key=f"prendre_cmd_{tid}"):
+                    st.button("+ Prendre une commande pour le client", key=f"prendre_{tid}", width="stretch",
+                              on_click=lambda: st.session_state.update({f"saisie_{tid}": True}),
+                              help="Pour un client sans téléphone : la commande part directement en préparation.")
+        with dr.container(key=f"f_addition_{tid}"):
+            bloc_addition(t, d)
     contenu()
 
 
@@ -531,10 +665,11 @@ def analyses(per, lignes):
             if r["sessions_avec_commande_possible"]:
                 etapes += [("Panier rempli", r["sessions_panier"]), ("Commande envoyée", r["sessions_commande"])]
             base = r["sessions"]
+            # format français sur le texte seulement : la largeur CSS garde le point décimal (« 82,7% » serait ignoré, barre pleine)
             html = "".join(f"""<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:15px">
-              <b style="font-weight:600">{t}</b><span style="color:{GRIS}">{v:,} · {100 * v / base:.1f} %</span></div>
+              <b style="font-weight:600">{t}</b><span style="color:{GRIS}">{f"{v:,}".replace(",", " ")} · {f"{100 * v / base:.1f}".replace(".", ",")} %</span></div>
               <div style="height:10px;border-radius:5px;background:#E8EEFA;margin-top:4px"><div style="height:10px;border-radius:5px;width:{100 * v / base:.1f}%;background:{BLEU}"></div></div></div>"""
-                           .replace(",", " ").replace(".", ",") for t, v in etapes)
+                           for t, v in etapes)
             pertes = [(etapes[k][0], etapes[k + 1][0], etapes[k][1] - etapes[k + 1][1]) for k in range(len(etapes) - 1)]
             a, b_, n_ = max(pertes, key=lambda x: x[2])
             st.markdown(html + f'<div style="background:#FFF7ED;color:#9A3412;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:6px">'

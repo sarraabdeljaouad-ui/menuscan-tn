@@ -75,3 +75,12 @@ CREATE TABLE IF NOT EXISTS raw.application_cartes (
 CREATE TABLE IF NOT EXISTS raw.application_articles_carte (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     carte_id TEXT, article_id TEXT);
+
+-- Tâche 12 (évolutions 2.2) : règlements partagés et transferts de table (migration 020)
+CREATE TABLE IF NOT EXISTS raw.application_reglements (
+    _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
+    reglement_id TEXT, encaissement_id TEXT, etablissement_id TEXT, table_id TEXT, commande_id TEXT, ligne_id TEXT,
+    quantite TEXT, montant TEXT, mode_reglement TEXT, partage TEXT, part_numero TEXT, parts_total TEXT, date_heure_reglement TEXT);
+CREATE TABLE IF NOT EXISTS raw.application_transferts (
+    _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
+    transfert_id TEXT, etablissement_id TEXT, table_source TEXT, table_cible TEXT, nb_commandes TEXT, date_heure_transfert TEXT);

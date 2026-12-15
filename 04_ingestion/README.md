@@ -114,7 +114,8 @@ python 05_dbt/lancer_dbt.py build
 | `appels` (004, 012) | `raw.application_appels` | `stg_app_appels` | Délai de prise en charge des appels (D-60) |
 | `avis` (008) | `raw.application_avis` | `stg_app_avis` | Notes des clients |
 | `cartes`, `articles_carte` (017) | `raw.application_cartes`, `raw.application_articles_carte` | `stg_app_cartes`, `stg_app_articles_carte` | Hors saison dans l'ingénierie de menu, rappel du tableau de bord (D-69) |
+| `reglements`, `transferts_table` (020) | `raw.application_reglements`, `raw.application_transferts` | `stg_app_reglements`, `stg_app_transferts` | Addition partagée et transferts de table (tâche 12) |
 
-**Minimisation des données :** aucun identifiant de compte (auteur d'un contact, serveur, gérant), aucun commentaire libre des clients, pas de statistiques par serveur (D-60). Les règlements s'ajouteront avec leur migration.
+**Minimisation des données :** aucun identifiant de compte (auteur d'un contact, serveur, gérant), aucun commentaire libre des clients, pas de statistiques par serveur (D-60). 
 
 Les tables de `raw` sont créées vides par `journal.sql` : dbt fonctionne même sans copie (démonstration mensuelle). Chaque copie est tracée dans `raw.extractions_application` (lignes, empreinte SHA-256, statut). Après `ingerer.py --reinitialiser`, relancer `ingerer_application.py`. Dans Airflow, la tâche `ingerer_application` du DAG `menuscan_chaine_complete` passe entre `controler_volumes` et `dbt_build`.

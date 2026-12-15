@@ -81,3 +81,29 @@ models:
         data_tests:
           - not_null
           - relationships: {arguments: {to: ref('stg_app_cartes'), field: carte_id}}
+  - name: stg_app_reglements
+    description: "Règlements partagés d'une addition (tâche 12, migration 020)."
+    columns:
+      - name: reglement_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+      - name: montant
+        data_tests: [not_null]
+      - name: mode_reglement
+        data_tests:
+          - accepted_values: {arguments: {values: ['especes', 'carte_bancaire', 'ticket_restaurant']}}
+      - name: partage
+        data_tests:
+          - accepted_values: {arguments: {values: ['un_seul', 'par_personne', 'par_article']}}
+  - name: stg_app_transferts
+    description: "Transferts de table (tâche 12, migration 020)."
+    columns:
+      - name: transfert_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}

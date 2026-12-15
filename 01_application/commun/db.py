@@ -12,6 +12,7 @@ import hashlib
 import json
 import secrets
 from datetime import date, datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import streamlit as st
@@ -106,7 +107,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service", "020_reglements_transferts"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -522,6 +523,26 @@ def detail_table(etablissement_id, table_id):
         WHERE c.etablissement_id = :e AND c.table_id = :t
           AND (c.statut_commande IN {ACTIVES} OR (c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL))
         GROUP BY c.commande_id ORDER BY c.date_heure_commande""", e=etablissement_id, t=table_id)
+    # Tâche 12 (maquette Serveur 2) : lignes de chaque commande, quantités déjà réglées par article, montant déjà réglé
+    ids = tuple(c["commande_id"] for c in cmd) or ("-",)
+    lignes = lire("""
+        SELECT l.ligne_id, l.commande_id, l.quantite, l.prix_unitaire_ttc, l.montant_ligne_ttc, l.options, a.nom_article,
+               COALESCE((SELECT SUM(r.quantite) FROM reglements r WHERE r.ligne_id = l.ligne_id), 0) AS quantite_reglee
+        FROM lignes_commande l JOIN articles a ON a.article_id = l.article_id
+        WHERE l.commande_id IN :ids ORDER BY l.commande_id, l.ligne_id""", ids=ids)
+    regles = {r["commande_id"]: r for r in lire("""
+        SELECT commande_id, SUM(montant) AS regle, MIN(partage) AS partage, MAX(parts_total) AS parts_total,
+               COUNT(DISTINCT encaissement_id) AS encaissements
+        FROM reglements WHERE commande_id IN :ids GROUP BY commande_id""", ids=ids)}
+    for c in cmd:
+        c["lignes"] = [l for l in lignes if l["commande_id"] == c["commande_id"]]
+        c["regle"] = regles.get(c["commande_id"], {}).get("regle") or Decimal(0)
+    a_regler = [c for c in cmd if c["a_encaisser"]]
+    partage = next((regles[c["commande_id"]] for c in a_regler if c["commande_id"] in regles), None)
+    parts_payees = un("""SELECT COUNT(DISTINCT encaissement_id) AS n FROM reglements WHERE commande_id IN :ids AND partage = 'par_personne'""",
+                      ids=tuple(c["commande_id"] for c in a_regler) or ("-",))["n"]
+    origine = un("""SELECT BOOL_OR(s.appareil = 'serveur') AS equipe, BOOL_OR(s.appareil <> 'serveur') AS qr FROM commandes c
+                    JOIN sessions s USING (session_id) WHERE c.commande_id IN :ids""", ids=ids)
     appels = [a for a in appels_en_attente(etablissement_id) if a["table_id"] == table_id]
     # Mode annoncé par le client à sa dernière demande d'addition, même déjà prise en charge, depuis la première
     # commande servie qui reste à encaisser : il sera coché d'avance à l'encaissement.
@@ -529,7 +550,11 @@ def detail_table(etablissement_id, table_id):
     mode = un("""SELECT mode_souhaite FROM appels WHERE etablissement_id = :e AND table_id = :t AND motif = 'addition'
                  AND mode_souhaite IS NOT NULL AND date_heure_appel >= :d ORDER BY date_heure_appel DESC LIMIT 1""",
               e=etablissement_id, t=table_id, d=debut) if debut else None
-    return dict(commandes=cmd, appels=appels, mode_souhaite=mode["mode_souhaite"] if mode else None)
+    return dict(commandes=cmd, appels=appels, mode_souhaite=mode["mode_souhaite"] if mode else None,
+                partage=partage["partage"] if partage else None, parts_total=partage["parts_total"] if partage else None,
+                parts_payees=parts_payees, ouverte=min((c["date_heure_commande"] for c in cmd), default=None),
+                origine=("par QR et par l'équipe" if origine["equipe"] and origine["qr"] else "par l'équipe" if origine["equipe"]
+                         else "par QR" if origine["qr"] else None))
 
 
 # ---------- Écriture ----------
@@ -638,16 +663,133 @@ def avancer(etablissement_id, commande_id):
                   dict(s=suivant, h=maintenant(), c=commande_id))
 
 
-def encaisser(etablissement_id, table_id, mode_reglement):
-    """Encaisse toutes les commandes servies et non réglées de la table ; clôt les demandes d'addition. Renvoie le montant encaissé."""
+MILLIEME = Decimal("0.001")
+PARTAGES = ("un_seul", "par_personne", "par_article")
+
+
+def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lignes=None, parts_total=None):
+    """Encaisse tout ou partie de l'addition de la table (tâche 12, maquette Serveur 2, migration 020).
+    - un_seul : tout le reste dû ;
+    - par_personne : une part du reste (reste / parts restantes, la dernière part prend l'arrondi) ;
+    - par_article : les unités choisies, lignes = {ligne_id: quantité}.
+    Chaque encaissement est réparti sur les commandes, de la plus ancienne à la plus récente. Une commande entièrement
+    réglée reçoit date_heure_reglement et le mode qui en a réglé le plus. Le partage choisi au premier encaissement
+    reste le même jusqu'à ce que la table soit libérée. Renvoie dict(montant, reste, libere)."""
+    if partage not in PARTAGES:
+        raise ValueError("Partage inconnu.")
+    h, enc = maintenant(), "E" + secrets.token_hex(6)
+    with moteur().begin() as c:
+        cmds = c.execute(text("""
+            SELECT c.commande_id, c.montant_total_ttc,
+                   COALESCE((SELECT SUM(r.montant) FROM reglements r WHERE r.commande_id = c.commande_id), 0) AS regle
+            FROM commandes c WHERE c.etablissement_id = :e AND c.table_id = :t AND c.statut_commande = 'servie'
+              AND c.date_heure_reglement IS NULL ORDER BY c.date_heure_commande, c.commande_id FOR UPDATE"""),
+            dict(e=etablissement_id, t=table_id)).mappings().all()
+        reste = {r["commande_id"]: Decimal(r["montant_total_ttc"]) - Decimal(r["regle"]) for r in cmds}
+        du = sum(reste.values(), Decimal(0))
+        if du <= 0:
+            raise ValueError("Rien à encaisser à cette table.")
+        ids = tuple(reste) or ("-",)
+        deja = c.execute(text("""SELECT partage, MAX(parts_total) AS n, COUNT(DISTINCT encaissement_id) AS payees FROM reglements
+                                 WHERE commande_id IN :ids GROUP BY partage"""), dict(ids=ids)).mappings().all()
+        if deja and deja[0]["partage"] != partage:
+            raise ValueError("Un partage est déjà commencé à cette table : continuez avec le même.")
+        lignes_reg = []  # (commande_id, ligne_id, quantite, montant)
+        part, n = None, None
+        if partage == "par_article":
+            if not lignes or not any(q > 0 for q in lignes.values()):
+                raise ValueError("Choisissez au moins un article.")
+            dispo = {r["ligne_id"]: r for r in c.execute(text("""
+                SELECT l.ligne_id, l.commande_id, l.quantite, l.prix_unitaire_ttc,
+                       COALESCE((SELECT SUM(r.quantite) FROM reglements r WHERE r.ligne_id = l.ligne_id), 0) AS reglee
+                FROM lignes_commande l WHERE l.commande_id IN :ids"""), dict(ids=ids)).mappings()}
+            for lid, q in lignes.items():
+                if q <= 0:
+                    continue
+                l = dispo.get(lid)
+                if l is None or q > l["quantite"] - l["reglee"]:
+                    raise ValueError("Article déjà réglé ou absent de l'addition.")
+                lignes_reg.append((l["commande_id"], lid, q, (Decimal(l["prix_unitaire_ttc"]) * q).quantize(MILLIEME)))
+        else:
+            if partage == "par_personne":
+                n = int(deja[0]["n"]) if deja else int(parts_total or 0)
+                if not 2 <= n <= 20:
+                    raise ValueError("Le nombre de personnes va de 2 à 20.")
+                payees = int(deja[0]["payees"]) if deja else 0
+                restantes = n - payees
+                part = payees + 1
+                a_payer = du if restantes <= 1 else (du / restantes).quantize(MILLIEME, rounding=ROUND_HALF_UP)
+            else:
+                a_payer = du
+            for cid, r in reste.items():  # de la plus ancienne commande à la plus récente
+                if a_payer <= 0:
+                    break
+                m = min(r, a_payer)
+                if m > 0:
+                    lignes_reg.append((cid, None, None, m))
+                    a_payer -= m
+        for cid, lid, q, m in lignes_reg:
+            c.execute(text("""INSERT INTO reglements (encaissement_id, etablissement_id, table_id, commande_id, ligne_id, quantite, montant,
+                                                       mode_reglement, partage, part_numero, parts_total, date_heure_reglement)
+                              VALUES (:enc, :e, :t, :c, :l, :q, :m, :mode, :p, :pn, :pt, :h)"""),
+                      dict(enc=enc, e=etablissement_id, t=table_id, c=cid, l=lid, q=q, m=m, mode=mode_reglement, p=partage,
+                           pn=part, pt=n, h=h))
+        # commandes entièrement réglées : date et mode principal, comme avant la migration 020
+        c.execute(text("""
+            UPDATE commandes c SET date_heure_reglement = :h,
+                   mode_reglement = (SELECT r.mode_reglement FROM reglements r WHERE r.commande_id = c.commande_id
+                                     GROUP BY r.mode_reglement ORDER BY SUM(r.montant) DESC, r.mode_reglement LIMIT 1)
+            WHERE c.commande_id IN :ids AND c.date_heure_reglement IS NULL
+              AND (SELECT SUM(r.montant) FROM reglements r WHERE r.commande_id = c.commande_id) >= c.montant_total_ttc - 0.0005"""),
+                  dict(h=h, ids=ids))
+        encaisse = sum((m for *_, m in lignes_reg), Decimal(0))
+        libere = encaisse >= du
+        if libere:
+            c.execute(text("""UPDATE appels SET date_heure_prise = :h WHERE etablissement_id = :e AND table_id = :t
+                              AND motif = 'addition' AND date_heure_prise IS NULL"""), dict(h=h, e=etablissement_id, t=table_id))
+    return dict(montant=encaisse, reste=du - encaisse, libere=libere)
+
+
+def regle_visite(commande_ids):
+    """Montant déjà réglé (règlements partiels compris) des commandes d'une visite, pour l'écran du client."""
+    if not commande_ids:
+        return Decimal(0)
+    r = un("SELECT COALESCE(SUM(montant), 0) AS m FROM reglements WHERE commande_id IN :ids", ids=tuple(commande_ids))
+    return r["m"]
+
+
+def table_occupee(c, table_id):
+    return c.execute(text(f"""
+        SELECT EXISTS (SELECT 1 FROM commandes WHERE table_id = :t AND (statut_commande IN {ACTIVES}
+                       OR (statut_commande = 'servie' AND date_heure_reglement IS NULL)))
+            OR EXISTS (SELECT 1 FROM appels WHERE table_id = :t AND date_heure_prise IS NULL)"""), dict(t=table_id)).scalar()
+
+
+def transferer(etablissement_id, source, cible):
+    """Déplace sur une table libre les commandes en cours, les commandes servies à encaisser, les appels en attente et les
+    sessions de ces commandes (le client garde son suivi). Journalisé dans transferts_table. Renvoie le nombre de commandes."""
     h = maintenant()
     with moteur().begin() as c:
-        total = c.execute(text("""UPDATE commandes SET mode_reglement = :m, date_heure_reglement = :h
-                                  WHERE etablissement_id = :e AND table_id = :t AND statut_commande = 'servie' AND date_heure_reglement IS NULL
-                                  RETURNING montant_total_ttc"""), dict(m=mode_reglement, h=h, e=etablissement_id, t=table_id)).scalars().all()
-        c.execute(text("""UPDATE appels SET date_heure_prise = :h WHERE etablissement_id = :e AND table_id = :t
-                          AND motif = 'addition' AND date_heure_prise IS NULL"""), dict(h=h, e=etablissement_id, t=table_id))
-    return sum(total)
+        ok = c.execute(text("""SELECT COUNT(*) FROM tables_salle WHERE etablissement_id = :e AND table_id IN (:s, :c)
+                               AND (date_retrait IS NULL OR date_retrait > CAST(:h AS DATE))"""),
+                       dict(e=etablissement_id, s=source, c=cible, h=h)).scalar()
+        if ok != 2 or source == cible:
+            raise ValueError("Table inconnue.")
+        if table_occupee(c, cible):
+            raise ValueError("La table choisie n'est pas libre.")
+        ids = c.execute(text(f"""UPDATE commandes SET table_id = :c WHERE etablissement_id = :e AND table_id = :s
+                                 AND (statut_commande IN {ACTIVES} OR (statut_commande = 'servie' AND date_heure_reglement IS NULL))
+                                 RETURNING commande_id, session_id"""), dict(e=etablissement_id, s=source, c=cible)).mappings().all()
+        c.execute(text("UPDATE appels SET table_id = :c WHERE table_id = :s AND date_heure_prise IS NULL"), dict(s=source, c=cible))
+        sessions = tuple({r["session_id"] for r in ids if r["session_id"]}) or ("-",)
+        c.execute(text("UPDATE sessions SET table_id = :c WHERE session_id IN :ss"), dict(c=cible, ss=sessions))
+        c.execute(text("UPDATE reglements SET table_id = :c WHERE commande_id IN :ids"),
+                  dict(c=cible, ids=tuple(r["commande_id"] for r in ids) or ("-",)))
+        if not ids:
+            raise ValueError("Rien à transférer : la table n'a ni commande en cours ni addition.")
+        c.execute(text("""INSERT INTO transferts_table (etablissement_id, table_source, table_cible, nb_commandes, date_heure_transfert)
+                          VALUES (:e, :s, :c, :n, :h)"""), dict(e=etablissement_id, s=source, c=cible, n=len(ids), h=h))
+    return len(ids)
 
 
 def prendre_appel(etablissement_id, appel_id, utilisateur_id):
@@ -706,6 +848,16 @@ def commandes_visite(commande_ids):
     """Statut et montant des commandes d'un client pendant sa visite, dans l'ordre."""
     return lire("""SELECT commande_id, statut_commande, montant_total_ttc, date_heure_commande, date_heure_reglement, mode_reglement FROM commandes
                    WHERE commande_id = ANY(:ids) ORDER BY date_heure_commande""", ids=list(commande_ids))
+
+
+def lignes_visite(commande_ids):
+    """Articles de toutes les commandes de la visite (hors annulées), pour « Mes commandes » (maquette Client 4)."""
+    if not commande_ids:
+        return []
+    return lire("""SELECT l.commande_id, l.quantite, a.nom_article, l.montant_ligne_ttc, l.options FROM lignes_commande l
+                   JOIN articles a USING (article_id) JOIN commandes c USING (commande_id)
+                   WHERE l.commande_id = ANY(:ids) AND c.statut_commande <> 'annulee'
+                   ORDER BY c.date_heure_commande, l.ligne_id""", ids=list(commande_ids))
 
 
 # ---------- Activité des tables (gérant, lot 2) ----------
@@ -1068,9 +1220,18 @@ def cloture(etablissement_id, jour):
     fin = min(datetime.combine(jour, datetime.max.time()), maintenant())
     p = dict(e=etablissement_id, d=debut, f=fin)
     r = {}
-    r["reglements"] = lire("""SELECT mode_reglement, COUNT(*) AS n, SUM(montant_total_ttc) AS montant FROM commandes
-                              WHERE etablissement_id = :e AND date_heure_reglement BETWEEN :d AND :f
-                              GROUP BY mode_reglement ORDER BY montant DESC""", **p)
+    # Encaissé par mode : les règlements réels (addition partagée, tâche 12), plus les commandes réglées d'un coup
+    # avant la migration 020 (sans ligne dans reglements). Une addition payée en espèces et par carte compte dans les deux.
+    r["reglements"] = lire("""
+        WITH enc AS (
+            SELECT mode_reglement, commande_id, montant FROM reglements
+            WHERE etablissement_id = :e AND date_heure_reglement BETWEEN :d AND :f
+            UNION ALL
+            SELECT c.mode_reglement, c.commande_id, c.montant_total_ttc FROM commandes c
+            WHERE c.etablissement_id = :e AND c.date_heure_reglement BETWEEN :d AND :f
+              AND NOT EXISTS (SELECT 1 FROM reglements r WHERE r.commande_id = c.commande_id))
+        SELECT mode_reglement, COUNT(DISTINCT commande_id) AS n, SUM(montant) AS montant FROM enc
+        GROUP BY mode_reglement ORDER BY montant DESC""", **p)
     r["commandes"] = un("""SELECT COUNT(*) FILTER (WHERE statut_commande = 'servie') AS servies,
                                   COALESCE(SUM(montant_total_ttc) FILTER (WHERE statut_commande = 'servie'), 0) AS chiffre,
                                   COUNT(*) FILTER (WHERE statut_commande = 'annulee') AS annulees,

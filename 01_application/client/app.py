@@ -29,7 +29,10 @@ T = {
                appel_ok="Le serveur a été prévenu.", total="Total TTC", sous_total="Sous-total", nouvelle="Nouvelle commande",
                envoyee="Commande envoyée", ou="Où en est ma commande ?", retour="Retour au menu", populaire="Populaire",
                vide="Votre panier est vide.", articles="articles", reglement="Règlement à table : espèces, carte ou ticket restaurant",
-               ajouter_autres="Ajouter d'autres articles", recap="Récapitulatif", annulee="Commande annulée : un article n'était plus disponible. Le serveur passe à votre table.",
+               ajouter_autres="Ajouter autre chose", mon_panier="Mon panier", table_de="Table {n} · {nom}",
+               estime2="Servie vers {h} (délai moyen du café sur 30 jours)", appel_court="Appeler (serveur, eau)",
+               add_txt="Le mode choisi est coché d'avance à l'encaissement.", deja_regle="Déjà réglé", reste_regler="Reste à régler",
+               modes_courts={"especes": "Espèces", "carte_bancaire": "Carte", "ticket_restaurant": "Ticket resto"}, recap="Récapitulatif", annulee="Commande annulée : un article n'était plus disponible. Le serveur passe à votre table.",
                etapes=["Reçue", "En préparation", "Prête", "Servie"], details=["Envoyée au café", "Acceptée par l'équipe", "Le serveur l'apporte", "Bon appétit !"],
                delai="Service en {m} min en moyenne ici (30 derniers jours)", ferme="Les commandes sont fermées pour le moment : le menu reste consultable.",
                essentiel="Menu consultable uniquement : cet établissement ne propose pas la commande depuis la table.",
@@ -65,7 +68,10 @@ T = {
                appel_ok="تم إعلام النادل.", total="المجموع", sous_total="المجموع الفرعي", nouvelle="طلب جديد",
                envoyee="تم إرسال الطلب", ou="أين وصل طلبي؟", retour="العودة إلى القائمة", populaire="الأكثر طلبًا",
                vide="سلتك فارغة.", articles="عناصر", reglement="الدفع على الطاولة: نقدًا أو بالبطاقة أو بتذكرة المطعم",
-               ajouter_autres="إضافة عناصر أخرى", recap="ملخص الطلب", annulee="أُلغي الطلب: أحد العناصر غير متوفر. سيأتي النادل إلى طاولتك.",
+               ajouter_autres="إضافة شيء آخر", mon_panier="سلتي", table_de="طاولة {n} · {nom}",
+               estime2="يُقدَّم حوالي الساعة {h} (متوسط مدة التقديم في المقهى خلال 30 يومًا)", appel_court="نداء (النادل، ماء)",
+               add_txt="الطريقة المختارة تكون محددة مسبقًا عند الدفع.", deja_regle="مدفوع مسبقًا", reste_regler="المتبقي للدفع",
+               modes_courts={"especes": "نقدًا", "carte_bancaire": "بطاقة", "ticket_restaurant": "تذكرة مطعم"}, recap="ملخص الطلب", annulee="أُلغي الطلب: أحد العناصر غير متوفر. سيأتي النادل إلى طاولتك.",
                etapes=["تم الاستلام", "قيد التحضير", "جاهز", "تم التقديم"], details=["أُرسل إلى المقهى", "قبله الفريق", "النادل في الطريق", "بالهناء والشفاء!"],
                delai="مدة التقديم هنا {m} دقيقة في المتوسط (آخر 30 يومًا)", ferme="الطلبات مغلقة حاليًا: يمكنك تصفح القائمة.",
                essentiel="القائمة للاطلاع فقط: هذا المحل لا يوفر الطلب من الطاولة.",
@@ -226,10 +232,10 @@ def appeler(motif, mode=None):
         st.toast(L["appels_ok"][motif] if mode else L["deja"])  # addition redemandée avec un mode : le mode est mis à jour
 
 
-def bouton_appel(cle, plein=False, addition=True):
+def bouton_appel(cle, plein=False, addition=True, libelle=None):
     """Cloche : appel du serveur avec un motif (serveur, addition, eau). addition=False : visite réglée, pas d'addition à demander."""
     cle = f"{cle}_{etat.get('cloche_n', 0)}"
-    with st.popover("" if not plein else L["besoin"], icon=":material/notifications:", width="stretch", key=cle):
+    with st.popover("" if not plein else (libelle or L["besoin"]), icon=":material/notifications:", width="stretch", key=cle):
         for motif, texte in L["motifs"].items():
             if motif != "addition":
                 st.button(texte, key=f"{cle}_{motif}", on_click=appeler, args=(motif,), width="stretch")
@@ -361,7 +367,8 @@ def carte_addition():
     if not add:
         return
     visite = db.commandes_visite(etat.commandes)
-    reste = sum(c["montant_total_ttc"] for c in visite if c["statut_commande"] != "annulee" and not c["date_heure_reglement"])
+    dues = [c for c in visite if c["statut_commande"] != "annulee" and not c["date_heure_reglement"]]
+    reste = sum(c["montant_total_ttc"] for c in dues) - db.regle_visite([c["commande_id"] for c in dues])  # partage (tâche 12)
     mode = add["mode_souhaite"]
     if add["date_heure_prise"]:  # le serveur a pris l'appel : le titre le dit
         titre, etape, fond, bord = L["add_arrive_titre"], (L["add_arrive_carte"] if mode == "carte_bancaire" else L["add_arrive"]), "#DCFCE7", "#86EFAC"
@@ -380,7 +387,21 @@ def carte_addition():
                     st.button(texte, key=f"mode_{m}_{etat.get('cloche_n', 0)}", on_click=appeler, args=("addition", m), width="stretch")
 
 
-# ---------- Vue : suivi de la commande ----------
+# ---------- Vue : suivi de la commande (maquette Client 4) ----------
+def demande_addition():
+    """Carte « Demander l'addition » : le client choisit son mode, coché d'avance à l'encaissement (R6).
+    Une fois demandée, la carte montre où en est la demande (carte_addition) et permet de changer de mode."""
+    if db.derniere_addition(etat.session_id):
+        carte_addition()
+        return
+    with st.container(key="carte_demande_add"):
+        st.markdown(f'<div class="titre" style="font-size:19px">{L["motifs"]["addition"]}</div>'
+                    f'<div style="color:#475569;font-size:15px;margin:4px 0 8px">{L["add_txt"]}</div>', unsafe_allow_html=True)
+        mode = st.segmented_control(L["motifs"]["addition"], list(L["modes_courts"]), key="mode_add", width="stretch",
+                                    format_func=lambda m: L["modes_courts"][m], label_visibility="collapsed")
+        st.button(L["motifs"]["addition"], key="b_demande_add", type="primary", width="stretch", on_click=appeler, args=("addition", mode))
+
+
 if etat.vue == "suivi" and etat.commandes:
     @st.fragment(run_every="10s")
     def afficher_suivi():
@@ -388,24 +409,19 @@ if etat.vue == "suivi" and etat.commandes:
             st.rerun(scope="app")  # l'équipe vient d'encaisser : page « réglé »
         c = db.suivi(etat.commandes[-1])
         statut = c["statut_commande"]
-        # le titre suit l'étape de la commande ; pastille verte une fois prête ou servie, rouge si annulée
-        fond, trait = {"prete": ("#DCFCE7", "#16A34A"), "servie": ("#DCFCE7", "#16A34A"), "annulee": ("#FEE2E2", "#B91C1C")}.get(statut, (CLAIR, BLEU))
-        st.markdown(f"""<div style="text-align:center;padding:12px 0 4px"><div style="width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:{fond};display:flex;align-items:center;justify-content:center">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{trait}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <div class="titre" style="font-size:24px">{L['titres'].get(statut, L['envoyee'])}</div><div style="color:{GRIS};font-size:14px">{c['commande_id']}</div></div>""", unsafe_allow_html=True)
-        carte_addition()
+        # En-tête de couleur : bleu en cours, vert une fois prête ou servie, rouge si annulée
+        fond = {"prete": "#15803D", "servie": "#15803D", "annulee": "#B91C1C"}.get(statut, MARINE)
+        sous = ""
         if statut in ("nouvelle", "en_prepa"):
             est = db.estimation(etab, c)
-            if est:
-                reste = round((est[0] - db.maintenant()).total_seconds() / 60)
-                texte = L["estime"].format(h=f"\u2066{est[0]:%H:%M}\u2069", m=reste) if reste > 0 else L["bientot"]
-                st.markdown(f"""<div style="background:{CLAIR};border-radius:16px;padding:12px 16px;margin-bottom:10px;display:flex;gap:10px;align-items:center">
-                  <span style="font-size:22px">⏱</span><div><div style="font-weight:700;color:{MARINE}">{texte}</div>
-                  <div style="font-size:12px;color:#64748B">{L['estime_note']}</div></div></div>""", unsafe_allow_html=True)
-        if statut == "prete":
-            st.markdown(f"""<div style="background:#16A34A;border-radius:20px;padding:18px;margin-bottom:10px;text-align:center;color:#fff">
-              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:24px;line-height:1.25;color:#fff">🔔 {L['prete_titre']}</div>
-              <div style="font-size:15px;color:#fff">{L['prete_txt']}</div></div>""", unsafe_allow_html=True)
+            sous = L["estime2"].format(h=f"\u2066{est[0]:%H:%M}\u2069") if est else ""
+        elif statut == "prete":
+            sous = L["prete_txt"]
+        elif statut == "servie":
+            sous = L["details"][3]
+        st.markdown(f"""<div style="background:{fond};border-radius:24px;margin:0 0 14px;padding:18px 22px 20px;color:#fff">
+          <div class="titre" style="font-size:30px;color:#fff;margin:4px 0">{L['titres'].get(statut, L['envoyee'])}</div>
+          <div style="font-size:16px;color:#fff">{sous}</div></div>""", unsafe_allow_html=True)
         # titre de l'onglet : visible même quand le client regarde un autre onglet ; vibration sur Android (l'iPhone l'ignore)
         titre = f"✅ {L['onglet_pret']}" if statut == "prete" else "Menu · MenuScan TN"
         st.html(f"<script>document.title = {titre!r}; {'try{{navigator.vibrate&&navigator.vibrate([200,100,200])}}catch(e){{}}' if statut == 'prete' else ''}</script>",
@@ -417,27 +433,39 @@ if etat.vue == "suivi" and etat.commandes:
             st.error(L["annulee"])
         else:
             heures = [c["date_heure_commande"], c["date_heure_acceptation"], c["date_heure_prete"], c["date_heure_service"]]
-            rang = ["nouvelle", "en_prepa", "prete", "servie"].index(c["statut_commande"])
+            rang = ["nouvelle", "en_prepa", "prete", "servie"].index(statut)
             lignes = ""
             for i, (nom, det, h) in enumerate(zip(L["etapes"], L["details"], heures)):
+                if i < rang or (i == rang == 3):  # étape passée : pastille pleine
+                    pastille = f'<span style="width:30px;height:30px;border-radius:50%;background:{BLEU};display:block"></span>'
+                elif i == rang:  # étape en cours : cerclée
+                    pastille = f'<span style="width:30px;height:30px;border-radius:50%;background:{CLAIR};border:3px solid {BLEU};box-sizing:border-box;display:block"></span>'
+                else:
+                    pastille = '<span style="width:30px;height:30px;border-radius:50%;border:2px solid #CBD5E1;box-sizing:border-box;display:block"></span>'
                 fait = i <= rang
-                pastille = (f'<span style="width:26px;height:26px;border-radius:50%;background:{BLEU};display:flex;align-items:center;justify-content:center">'
-                            f'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'
-                            if fait else '<span style="width:26px;height:26px;border-radius:50%;border:2px solid #CBD5E1;box-sizing:border-box;display:block"></span>')
-                trait = f'<span style="width:2px;height:20px;background:{BLEU if i < rang else "#E2E8F5"};display:block;margin:2px auto"></span>' if i < 3 else ""
-                lignes += (f'<div style="display:flex;gap:12px"><div style="width:26px">{pastille}{trait}</div>'
-                           f'<div style="flex:1;display:flex;justify-content:space-between"><div><div style="font-weight:{700 if i == rang else 600};color:{"#0F172A" if fait else "#64748B"}">{nom}</div>'
-                           f'<div style="font-size:13px;color:#64748B">{det}</div></div><span style="font-size:14px;color:{GRIS}">{h.strftime("%H:%M") if h else ""}</span></div></div>')
-            st.markdown(f'<div style="background:#fff;border-radius:20px;padding:16px 18px"><div class="titre" style="font-size:17px;margin-bottom:10px">{L["ou"]}</div>{lignes}</div>',
-                        unsafe_allow_html=True)
-        recap = "".join(f'<div style="display:flex;justify-content:space-between"><span>{l["quantite"]} × {e(l["nom_article"])}'
-                        + (f'<br><span style="font-size:13px;color:#92400E">{" · ".join(e(o) for o in traduire(l["options"].split(" · ")))}</span>' if l["options"] else "")
-                        + f'</span><span>{prix(l["montant_ligne_ttc"])}</span></div>' for l in c["lignes"])
+                lignes += (f'<div style="display:flex;gap:14px;align-items:flex-start;margin:6px 0"><div style="width:30px;flex:none">{pastille}</div>'
+                           f'<div style="flex:1;display:flex;justify-content:space-between"><div><div style="font-weight:{700 if fait else 500};color:{"#0F172A" if fait else "#64748B"}">{nom}</div>'
+                           f'<div style="font-size:14px;color:#64748B">{det}</div></div><span style="font-size:14px;color:{GRIS}">{h.strftime("%H:%M") if h else ""}</span></div></div>')
+            st.markdown(f'<div style="background:#fff;border-radius:20px;padding:14px 18px">{lignes}</div>', unsafe_allow_html=True)
+        # « Mes commandes » : tous les articles de la visite, total, et ce qui est déjà réglé en cas d'addition partagée
+        visite = db.commandes_visite(etat.commandes)
+        arts = db.lignes_visite(etat.commandes)
+        recap = "".join(f'<div style="display:flex;justify-content:space-between;gap:8px"><span>{l["quantite"]} × {e(l["nom_article"])}'
+                        + (f' ({" · ".join(e(o) for o in traduire(l["options"].split(" · ")))})' if l["options"] else "")
+                        + f'</span><span style="white-space:nowrap">{prix(l["montant_ligne_ttc"])}</span></div>' for l in arts)
+        total_visite = sum(v["montant_total_ttc"] for v in visite if v["statut_commande"] != "annulee")
+        dues = [v["commande_id"] for v in visite if v["statut_commande"] != "annulee" and not v["date_heure_reglement"]]
+        regle = db.regle_visite([v["commande_id"] for v in visite if v["statut_commande"] != "annulee"])
+        partiel = ""
+        if regle and dues:
+            reste = total_visite - regle
+            partiel = (f'<div style="display:flex;justify-content:space-between;color:#166534"><span>{L["deja_regle"]}</span><span>− {prix(regle)}</span></div>'
+                       f'<div style="display:flex;justify-content:space-between;font-weight:700"><span>{L["reste_regler"]}</span><span>{prix(reste)}</span></div>')
         note = f'<div style="font-size:13px;color:#64748B">« {e(c["note"])} »</div>' if c["note"] else ""
         st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;gap:6px">
-          <div class="titre" style="font-size:17px">{L['recap']}</div>{recap}{note}
-          <div style="border-top:1px solid #E2E8F5;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline"><b>{L['total']}</b>
-          <span class="titre" style="font-size:22px;color:{MARINE}">{prix(c['montant_total_ttc'])}</span></div></div>""", unsafe_allow_html=True)
+          <div style="font-weight:700;color:#475569">{L['mes_commandes']}</div>{recap}{note}
+          <div style="border-top:1px solid #E2E8F5;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline"><b>{L['total_visite']}</b>
+          <b style="font-size:17px">{prix(total_visite)}</b></div>{partiel}</div>""", unsafe_allow_html=True)
 
     derniere = etat.commandes[-1]
     servie = db.suivi(derniere)["statut_commande"] == "servie"
@@ -449,24 +477,19 @@ if etat.vue == "suivi" and etat.commandes:
                     f'<b>Démonstration</b> · voyez cette commande arriver chez le gérant : '
                     f'<a href="{db.url_equipe()}/connexion" target="_blank">espace équipe</a>, compte <code>gerant.{etab.lower()}</code>, '
                     'mot de passe <code>Demo2026!</code>.</div>', unsafe_allow_html=True)
+    st.write("")
+    b1, b2 = st.columns(2)
+    with b1:
+        bouton_appel("cloche_suivi", plein=True, addition=False, libelle=L["appel_court"])
+    if ouvert:
+        with b2.container(key="autre_chose"):
+            st.button(L["autre"], width="stretch", on_click=commander_autre)
 
     @st.fragment(run_every="10s")
-    def afficher_visite():
-        if len(etat.commandes) < 2:
-            return
-        cs = db.commandes_visite(etat.commandes)
-        etats = dict(zip(["nouvelle", "en_prepa", "prete", "servie"], L["etapes"]), annulee=L["annulee_court"])
-        lignes = "".join(f"""<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #E2E8F5">
-          <span><b>{c['commande_id']}</b> <span style="color:#64748B;font-size:13px">· {c['date_heure_commande']:%H:%M} ·
-          {L['reglee'] if c['date_heure_reglement'] else etats[c['statut_commande']]}</span></span>
-          <span style="{'text-decoration:line-through;color:#94A3B8' if c['statut_commande'] == 'annulee' else ''}">{prix(c['montant_total_ttc'])}</span></div>""" for c in cs)
-        total_visite = sum(c["montant_total_ttc"] for c in cs if c["statut_commande"] != "annulee")
-        st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:16px 18px;margin-top:12px">
-          <div class="titre" style="font-size:17px;margin-bottom:6px">{L['mes_commandes']}</div>{lignes}
-          <div style="border-top:1px solid #E2E8F5;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline"><b>{L['total_visite']}</b>
-          <span class="titre" style="font-size:20px;color:{MARINE}">{prix(total_visite)}</span></div></div>""", unsafe_allow_html=True)
+    def afficher_addition():
+        demande_addition()
 
-    afficher_visite()
+    afficher_addition()
 
     if servie:
         deja = db.avis_de(derniere)
@@ -482,46 +505,40 @@ if etat.vue == "suivi" and etat.commandes:
                     db.donner_avis(derniere, note + 1, com)
                     etat[f"avis_ok_{derniere}"] = True
                     st.rerun()
-    st.write("")
-    b1, b2 = st.columns(2)
-    with b1:
-        bouton_appel("cloche_suivi", plein=True)
-    if ouvert:
-        b2.button(L["autre"], type="primary", width="stretch", on_click=commander_autre, icon=":material/add:")
     st.stop()
 
 
-# ---------- Vue : panier ----------
+# ---------- Vue : panier (maquette Client 3) ----------
 if etat.vue == "panier":
-    st.button(L["retour"], icon=":material/arrow_back:", on_click=aller, args=("menu",))
-    st.markdown(f'<div class="titre" style="font-size:26px">{L["ma_commande"]}</div>', unsafe_allow_html=True)
-    m = db.delai_moyen(etab)
-    if m:
-        st.info(L["delai"].format(m=round(m)))
+    h1, h2 = st.columns([1, 6], vertical_alignment="center")
+    h1.button("", icon=":material/arrow_back:", on_click=aller, args=("menu",), key="retour_panier", help=L["retour"])
+    h2.markdown(f'<div class="titre" style="font-size:26px;line-height:1.1">{L["mon_panier"]}</div>'
+                f'<div style="color:#475569;font-size:14px">{L["table_de"].format(n=info["numero_table"], nom=e(info["nom_etablissement"]))}</div>',
+                unsafe_allow_html=True)
     if not etat.panier:
         st.caption(L["vide"])
-    rangs = {c: i for i, c in enumerate(dict.fromkeys(a["nom_categorie"] for a in articles))}
     for aid, q in list(etat.panier.items()):
         a = noms[aid]
         with st.container(key=f"carte_p_{aid}"):
             c1, c2 = st.columns([5, 3], vertical_alignment="center")
-            c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs[a['nom_categorie']])}
-              <div><div style="font-weight:700">{e(a['nom_article'])}</div><div style="font-size:13px;color:#64748B">{prix(a['prix_ttc'])} {L['unite']}</div>
-              <div style="font-size:13px;color:#92400E">{" · ".join(e(o) for o in traduire(etat.options.get(aid, [])))}</div>
-              <div style="font-weight:700;color:{BLEU}">{prix(q * a['prix_ttc'])}</div></div></div>""", unsafe_allow_html=True)
-            m1, m2, m3 = c2.columns(3, vertical_alignment="center")
-            m1.button("−", key=f"pm_{aid}", on_click=modifier, args=(aid, -1))
-            m2.markdown(f"<div style='text-align:center;font-weight:700'>{q}</div>", unsafe_allow_html=True)
-            m3.button("+", key=f"pp_{aid}", on_click=modifier, args=(aid, 1), type="primary")
+            opts = " · ".join(e(o) for o in traduire(etat.options.get(aid, [])))
+            c1.markdown(f'<div style="font-weight:700;font-size:17px">{e(a["nom_article"])}</div>'
+                        + (f'<div style="font-size:14px;color:#475569">{opts}</div>' if opts else '')
+                        + f'<div style="font-weight:700;color:{BLEU}">{prix(q * a["prix_ttc"])}</div>', unsafe_allow_html=True)
+            with c2.container(key=f"pas_{aid}"):
+                m1, m2, m3 = st.columns(3, vertical_alignment="center")
+                m1.button("−", key=f"pm_{aid}", on_click=modifier, args=(aid, -1), type="tertiary")
+                m2.markdown(f"<div style='text-align:center;font-weight:700;font-size:18px'>{q}</div>", unsafe_allow_html=True)
+                m3.button("+", key=f"pp_{aid}", on_click=modifier, args=(aid, 1), type="tertiary")
     st.button(L["ajouter_autres"], icon=":material/add:", on_click=aller, args=("menu",), type="tertiary")
-    note = st.text_area(L["note"], placeholder=L["note_ex"], max_chars=200, key="note")
+    with st.container(key="carte_note"):
+        note = st.text_area(L["note"], placeholder=L["note_ex"], max_chars=200, key="note")
     if etat.panier:
-        with st.container(key="carte_recap"):
-            st.markdown(f"""<div style="display:flex;justify-content:space-between;color:{GRIS}"><span>{L['sous_total']} ({nb} {L['articles']})</span><span>{prix(total)}</span></div>
-              <div style="color:{GRIS};font-size:14px;margin:6px 0 10px">{L['reglement']}</div>
-              <div style="border-top:1px solid #E2E8F5;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><b>{L['total']}</b>
-              <span class="titre" style="font-size:28px;color:{MARINE}">{prix(total)}</span></div>""", unsafe_allow_html=True)
-            if st.button(L["envoyer"], type="primary", icon=":material/send:", width="stretch", disabled=not ouvert):
+        st.markdown(f"""<div style="display:flex;justify-content:space-between;color:#475569;padding:6px 2px"><span>{L['sous_total']}</span><span>{prix(total)}</span></div>
+          <div style="border-top:1px solid #E2E8F5;padding:10px 2px;display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">{L['total']}</b>
+          <b style="font-size:19px">{prix(total)}</b></div>""", unsafe_allow_html=True)
+        with st.container(key="barre_envoi"):
+            if st.button(L["envoyer"], type="primary", width="stretch", disabled=not ouvert, key="envoyer"):
                 try:
                     etat.commande = db.passer_commande(etat.session_id, table_id, etab, dict(etat.panier), note,
                                                     {k: v for k, v in etat.options.items() if k in etat.panier})
@@ -531,6 +548,7 @@ if etat.vue == "panier":
                     st.rerun()
                 except ValueError as err:
                     st.error(str(err))
+            st.markdown(f'<div style="text-align:center;color:#475569;font-size:14px">{L["reglement"]}</div>', unsafe_allow_html=True)
         if not ouvert:
             st.warning(L["ferme"])
     st.stop()

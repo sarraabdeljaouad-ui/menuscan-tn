@@ -60,3 +60,7 @@ sources:
         description: "Application, table cartes (migration 017) : cartes saisonnières programmées par le gérant (dates saisies, D-69)."
       - name: application_articles_carte
         description: "Application, table articles_carte (migration 017) : articles de chaque carte saisonnière."
+      - name: application_reglements
+        description: "Application, table reglements (migration 020) : encaissements d'une addition partagée, répartis par commande (et par ligne pour un partage par article)."
+      - name: application_transferts
+        description: "Application, table transferts_table (migration 020) : transferts de table faits par le serveur."

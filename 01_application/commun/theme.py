@@ -40,6 +40,14 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .st-key-entete * {{ color: #FFFFFF; }}
 .st-key-barre {{ position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(680px, calc(100% - 28px)); z-index: 999; background: #FFFFFF; border-radius: 20px; padding: 8px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }}
 .st-key-barre .stButton button[kind="primary"] {{ background: {MARINE}; border-color: {MARINE}; min-height: 52px; font-size: 16px; }}
+/* Client 3 et 4 (tâche 12) : stepper du panier, bouton d'envoi collé en bas, boutons du suivi */
+[class*="st-key-pas_"] {{ border: 1px solid #CBD5E1; border-radius: 14px; padding: 0 4px; background: #FFFFFF; }}
+[class*="st-key-pas_"] .stButton button {{ font-size: 22px; font-weight: 600; color: #0F172A; min-height: 44px; }}
+.st-key-barre_envoi {{ position: sticky; bottom: 0; z-index: 50; background: #F4F6FB; padding: 10px 0 6px; }}
+.st-key-barre_envoi .stButton button {{ min-height: 56px; font-size: 17px; font-weight: 700; }}
+.st-key-autre_chose .stButton button {{ background: #FFFFFF; border: 1px solid #CBD5E1; color: {BLEU}; font-weight: 700; min-height: 60px; }}
+[class*="st-key-cloche_suivi"] button {{ background: #FEF3C7 !important; border: 1px solid #FCD34D !important; color: #422006 !important; min-height: 60px; font-weight: 700; }}
+.st-key-b_demande_add .stButton button {{ background: {MARINE}; border-color: {MARINE}; min-height: 52px; font-weight: 700; }}
 .espace-bas {{ height: 96px; }}
 .badge {{ display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }}
 .kpi {{ background: #FFFFFF; border-radius: 20px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); height: 100%; }}
@@ -63,6 +71,11 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
   [class*="st-key-case_"] .stButton button p strong {{ font-size: 20px; }}
   .st-key-service [data-testid="stHorizontalBlock"]:has(.st-key-file) {{ flex-direction: column-reverse; }}  /* téléphone : la file avant le plan */
 }}
+/* Fenêtre d'une table (tâche 12, maquette Serveur 2) */
+[class*="st-key-f_commande_"], [class*="st-key-f_addition_"] {{ background: #FFFFFF; border-radius: 20px; padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+[class*="st-key-b_liberer_"] .stButton button {{ background: #0F172A; border-color: #0F172A; color: #FFFFFF; min-height: 52px; font-weight: 700; }}
+[class*="st-key-b_liberer_"] .stButton button:disabled {{ background: #CBD5E1; border-color: #CBD5E1; }}
+[class*="st-key-prendre_cmd_"] .stButton button {{ border: 2px dashed #CBD5E1; background: transparent; min-height: 48px; font-weight: 600; }}
 .legende-plan {{ display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: #334155; margin: 2px 0 10px; }}
 .legende-plan span.c {{ width: 16px; height: 16px; border-radius: 4px; display: inline-block; vertical-align: -3px; margin-right: 6px; }}
 /* File « À faire maintenant » */
