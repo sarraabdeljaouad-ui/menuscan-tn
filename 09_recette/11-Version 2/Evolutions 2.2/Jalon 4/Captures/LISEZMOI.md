@@ -1,6 +1,6 @@
 # Captures du jalon 4 (évolutions 2.2)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 4 » (MS-DATA-V22-NV4-PRV, v1.0).
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 4 » (MS-DATA-V22-NV4-PRV, v1.1).
 Captures recadrées sur la zone utile ; certaines sorties du terminal sont découpées dans une même copie d'écran.
 
 | Preuve | Cas | Fichier | Contenu |
