@@ -2,14 +2,15 @@
 """Écran de l'équipe, selon le rôle du compte connecté.
 
 Gérant : ouverture des commandes, indicateurs, appels, commandes en direct, meilleures ventes, plan de salle.
-Serveur : appels, commandes en direct et plan de salle, sans chiffre d'affaires ni réglages.
+Serveur (tâche 11, maquette Serveur 1) : plan de salle à gauche, file « À faire maintenant » à droite, commandes en direct
+en dessous ; sans chiffre d'affaires ni réglages.
 Plan de salle cliquable (lot 1) : une table ouvre une fenêtre avec ses appels, ses commandes et l'encaissement.
 Les droits sont vérifiés ici à chaque exécution, et chaque écriture est limitée à l'établissement du compte.
 """
 import streamlit as st
 
 from commun import db
-from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, e, kpis, pl, prix
+from commun.theme import BLEU, CASES, CLAIR, GRIS, MARINE, VIOLET, e, kpis, pl, prix
 
 MODES = {"Espèces": "especes", "Carte bancaire": "carte_bancaire", "Ticket restaurant": "ticket_restaurant"}
 MODES_LIB = {v: k.lower() for k, v in MODES.items()}  # mode annoncé par le client : « espèces », « carte bancaire »…
@@ -31,8 +32,15 @@ commande_possible = db.peut_commander(choix)
 
 n = db.maintenant()
 h1, h2 = st.columns([3, 1], vertical_alignment="center")
-h1.markdown(f'<div class="titre" style="font-size:clamp(24px, 6vw, 32px)">{"Tableau de bord" if gerant else "Bonjour l’équipe"}</div>'
-            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · {JOURS[n.weekday()]} {n.day} {MOIS[n.month - 1]} · {n:%H:%M}</div>',
+if gerant:
+    titre_page, sous_titre = "Tableau de bord", ""
+else:  # maquette Serveur 1 : le titre nomme les espaces de l'établissement (« Salle et terrasse »)
+    zones = [ZONES.get(z, z) for z in dict.fromkeys(t["zone"] for t in db.etat_tables(choix))]
+    noms = zones[:1] + [z.lower() for z in zones[1:]]
+    titre_page = (", ".join(noms[:-1]) + " et " + noms[-1]) if len(noms) > 1 else (noms[0] if noms else "Service")
+    sous_titre = " · mis à jour toutes les 10 secondes"
+h1.markdown(f'<div class="titre" style="font-size:clamp(24px, 6vw, 32px)">{e(titre_page)}</div>'
+            f'<div style="color:{GRIS}">{e(u["nom_etablissement"])} · {JOURS[n.weekday()]} {n.day} {MOIS[n.month - 1]} · {n:%H:%M}{sous_titre}</div>',
             unsafe_allow_html=True)
 ouvert_bd = db.commandes_ouvertes(choix)
 if gerant:
@@ -41,8 +49,9 @@ if gerant:
         db.ouvrir_commandes(choix, ouvert)
         st.rerun()
 else:
-    h2.markdown(f'<span style="background:{"#DCFCE7" if ouvert_bd else "#F1F5F9"};color:{"#166534" if ouvert_bd else GRIS};border-radius:999px;padding:8px 14px;font-weight:600">'
-                f'{"Commandes ouvertes" if ouvert_bd else "Commandes fermées"}</span>', unsafe_allow_html=True)
+    # V1 : pastille sur une seule ligne, largeur selon le texte
+    h2.markdown(f'<div style="text-align:right"><span style="display:inline-block;white-space:nowrap;background:{"#DCFCE7" if ouvert_bd else "#F1F5F9"};color:{"#166534" if ouvert_bd else GRIS};border-radius:999px;padding:8px 14px;font-weight:600">'
+                f'{"Commandes ouvertes" if ouvert_bd else "Commandes fermées"}</span></div>', unsafe_allow_html=True)
 
 
 def ouvrir_table(table_id):
@@ -206,45 +215,113 @@ def alerter(actives, appels):
     st.html(f"<script>/* {db.maintenant():%H%M%S} */ document.title = {titre!r}; {bip}</script>", unsafe_allow_javascript=True, width=1)
 
 
-@st.fragment(run_every="10s")
-def tableau():
-    actives = db.commandes_actives(choix)
-    glissante = db.debut_periode()[1]
-    periode = "sur les 30 derniers jours" if glissante else f"depuis le 1er {MOIS[n.month - 1]}"
-    tables = db.etat_tables(choix)
-    if not gerant:
-        # Serveur : une ligne de pastilles compactes, pour que les appels et les commandes restent visibles sur téléphone
-        compte = {s: sum(1 for c in actives if c["statut_commande"] == s) for s in ("nouvelle", "en_prepa", "prete")}
-        enc = sum(1 for t in tables if t["a_encaisser"])
-        pastilles = [(pl(compte["nouvelle"], "nouvelle"), CLAIR, MARINE), (f"{compte['en_prepa']} en cuisine", "#FEF3C7", "#92400E"),
-                     (pl(compte["prete"], "prête"), "#DCFCE7", "#166534"), (pl(enc, "table") + " à encaisser", "#EDE9FE", "#5B21B6")]
-        st.markdown('<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px">' + "".join(
-            f'<span style="background:{f};color:{c};border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px">{e(t)}</span>'
-            for t, f, c in pastilles) + "</div>", unsafe_allow_html=True)
+def il_y_a(minutes):
+    return "à l'instant" if minutes < 1 else f"il y a {minutes} min"
 
-    appels = db.appels_en_attente(choix)
-    alerter(actives, appels)
-    if appels:
-        st.markdown(f'<div class="titre" style="font-size:20px;margin-top:14px">Appels <span style="font-size:15px;color:#92400E">· {len(appels)} en attente</span></div>',
-                    unsafe_allow_html=True)
-        for a in appels:
-            with st.container(key=f"appel_{a['appel_id']}"):
-                c1, c2, c3 = st.columns([5, 2, 2], vertical_alignment="center")
-                c1.markdown(f"**Table {a['numero_table']}** · {ZONES.get(a['zone'], e(a['zone'])).lower()} · {motif(a)} · "
-                            f"<span style='color:#92400E'>{minutes_depuis(a['date_heure_appel'])} min</span>", unsafe_allow_html=True)
-                if a["motif"] == "addition":
-                    # Addition : un clic prend l'appel (le client voit « le serveur arrive ») et ouvre l'encaissement,
-                    # avec le mode annoncé déjà coché ; « Je m'en occupe » seul ne sert qu'aux autres appels.
-                    if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
-                        ouvrir_table(a["table_id"])
-                    if c3.button("Encaisser", key=f"ea_{a['appel_id']}", type="primary", width="stretch", icon=":material/payments:"):
-                        prendre(a["appel_id"])
-                        ouvrir_table(a["table_id"])
-                else:
-                    if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
-                        ouvrir_table(a["table_id"])
-                    c3.button("Je m'en occupe", key=f"pa_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
 
+def texte_case(t):
+    """État écrit dans la case (maquette Serveur 1) : le plus urgent d'abord, avec le détail utile au serveur."""
+    if t["appel"]:
+        if t["appel_motif"] == "addition":
+            return "Addition" + (f" ({MODES_LIB[t['appel_mode']]})" if t["appel_mode"] else "")
+        return "Demande d'eau" if t["appel_motif"] == "eau" else "Appel serveur"
+    if t["commande"]:
+        if t["nb_nouvelles"]:
+            return "Nouvelle · à accepter"
+        if t["nb_pretes"]:
+            return "Prête · à servir"
+        return f"Commande · {minutes_depuis(t['debut_commande'])} min"
+    if t["a_encaisser"]:
+        return f"À encaisser · {prix(t['montant_a_encaisser'])}"
+    return "Menu ouvert" if t["ouvert"] else "Libre"
+
+
+def etat_case(t):
+    return ("appel" if t["appel"] else "commande" if t["commande"] else "encaisser" if t["a_encaisser"]
+            else "menu" if t["ouvert"] else "libre")
+
+
+def plan_salle(tables, par_ligne=4):
+    """Plan cliquable, légende au-dessus (V3). Une case ouvre la fenêtre de la table."""
+    st.markdown('<div class="legende-plan">' + "".join(
+        f'<span><span class="c" style="background:{f};{"outline:2px dashed #CBD5E1;outline-offset:-2px;" if cle == "libre" else ""}"></span>{l}</span>'
+        for cle, (l, f, _) in CASES.items()) + "</div>", unsafe_allow_html=True)
+    plusieurs = len(set(t["zone"] for t in tables)) > 1
+    with st.container(key="plan"):
+        for zone in dict.fromkeys(t["zone"] for t in tables):
+            if plusieurs:
+                st.markdown(f'<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin:6px 0 2px">{ZONES.get(zone, e(zone))}</div>',
+                            unsafe_allow_html=True)
+            de_zone = [t for t in tables if t["zone"] == zone]
+            for i in range(0, len(de_zone), par_ligne):
+                for col, t in zip(st.columns(par_ligne), de_zone[i:i + par_ligne]):
+                    with col.container(key=f"case_{etat_case(t)}_{t['table_id']}"):
+                        if st.button(f"**T{t['numero_table']}**  \n{texte_case(t)}", key=f"t_{t['table_id']}", width="stretch"):
+                            ouvrir_table(t["table_id"])
+
+
+def taches(actives, appels, tables, seuil):
+    """File « À faire maintenant » (E7) : appels, additions, plats prêts, nouvelles commandes, tables servies et non
+    encaissées depuis plus de `seuil` minutes. Ordre fixe des types, puis du plus ancien au plus récent."""
+    t = []
+    for a in appels:
+        m = minutes_depuis(a["date_heure_appel"])
+        if a["motif"] == "addition":
+            mode = f", paiement en {MODES_LIB[a['mode_souhaite']]}" if a["mode_souhaite"] else ""
+            t.append((1, m, "addition", a["appel_id"], "Addition", "#C2410C", il_y_a(m), f"Table {a['numero_table']} : addition{mode}",
+                      "Préparer l'addition", a))
+        else:
+            quoi = "demande de l'eau" if a["motif"] == "eau" else "appelle un serveur"
+            t.append((0, m, "appel", a["appel_id"], "Appel", "#C2410C", il_y_a(m), f"Table {a['numero_table']} {quoi}", "J'y vais", a))
+    for c in actives:
+        if c["statut_commande"] == "prete":
+            m = minutes_depuis(c["date_heure_prete"] or c["date_heure_commande"])
+            t.append((2, m, "servir", c["commande_id"], "À servir", BLEU, il_y_a(m),
+                      f"Table {c['numero_table']} : {pl(c['nb_articles'], 'article')} prêt{'s' if c['nb_articles'] > 1 else ''} au passe", "Marquer servi", c))
+        elif c["statut_commande"] == "nouvelle":
+            m = minutes_depuis(c["date_heure_commande"])
+            t.append((3, m, "nouvelle", c["commande_id"], "Nouvelle commande", BLEU, il_y_a(m),
+                      f"Table {c['numero_table']} : {pl(c['nb_articles'], 'article')}, {prix(c['montant_total_ttc'])}", "Accepter", c))
+    for tb in tables:
+        if tb["a_encaisser"] and tb["servie_depuis"]:
+            m = minutes_depuis(tb["servie_depuis"])
+            if m > seuil:
+                t.append((4, m, "verifier", tb["table_id"], "À vérifier", VIOLET, f"servie {il_y_a(m)}",
+                          f"Table {tb['numero_table']} : {prix(tb['montant_a_encaisser'])} non encaissés", "Ouvrir la table", tb))
+    return sorted(t, key=lambda x: (x[0], -x[1]))
+
+
+def file_a_faire(actives, appels, tables):
+    seuil = db.seuil_a_verifier(choix)
+    liste = taches(actives, appels, tables, seuil)
+    with st.container(key="file"):
+        badge = (f'<span style="background:#EA580C;color:#fff;border-radius:999px;min-width:30px;height:30px;display:inline-flex;'
+                 f'align-items:center;justify-content:center;font-weight:800">{len(liste)}</span>' if liste else "")
+        st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:center"><span class="titre" style="font-size:21px">'
+                    f'À faire maintenant</span>{badge}</div>', unsafe_allow_html=True)
+        if not liste:
+            st.caption("Rien à faire pour l'instant.")
+        for _, _, genre, ident, etiquette, couleur, quand, texte, bouton, obj in liste:
+            with st.container(key=f"tache_{genre}_{ident}"):
+                st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'
+                            f'<span style="font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:{couleur}">{etiquette}</span>'
+                            f'<span style="font-size:13px;color:#475569;white-space:nowrap">{quand}</span></div>'
+                            f'<div style="font-weight:700;font-size:16px;margin:4px 0 2px">{e(texte)}</div>', unsafe_allow_html=True)
+                if genre == "appel":
+                    st.button(bouton, key=f"b_{genre}_{ident}", on_click=prendre, args=(ident,), width="stretch")
+                elif genre == "addition":
+                    if st.button(bouton, key=f"b_{genre}_{ident}", width="stretch"):
+                        prendre(ident)  # le client voit « le serveur arrive » ; l'encaissement s'ouvre avec le mode annoncé
+                        ouvrir_table(obj["table_id"])
+                elif genre in ("servir", "nouvelle"):
+                    st.button(bouton, key=f"b_{genre}_{ident}", on_click=db.avancer, args=(choix, ident), width="stretch")
+                elif st.button(bouton, key=f"b_{genre}_{ident}", width="stretch"):
+                    ouvrir_table(ident)
+        st.markdown(f'<div style="font-size:13px;color:#475569;margin-top:8px">« À vérifier » : table servie et non encaissée depuis plus de '
+                    f'{seuil} minutes (seuil réglé par le gérant, D-59).</div>', unsafe_allow_html=True)
+
+
+def commandes_en_direct(actives):
     st.markdown('<div class="titre" style="font-size:22px;margin-top:14px">Commandes en direct</div>', unsafe_allow_html=True)
     colonnes = [("nouvelle", "Nouvelles", CLAIR, MARINE), ("en_prepa", "En préparation", "#FEF3C7", "#92400E"), ("prete", "Prêtes à servir", "#DCFCE7", "#166534")]
     for col, (statut, titre, fond, txt) in zip(st.columns(3), colonnes):
@@ -264,7 +341,7 @@ def tableau():
                     st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Table {c['numero_table']} <span style="font-weight:500;color:#64748B;font-size:13px">· {ZONES.get(c['zone'], e(c['zone'])).lower()}</span></b>
                       {chrono(minutes)}</div>
                       <div style="font-size:14px;color:#334155;margin-top:4px">{e(c['detail'])}</div>{note}
-                      <div style="display:flex;justify-content:space-between;margin-top:6px"><b style="color:{BLEU}">{prix(c['montant_total_ttc'])}</b><span style="font-size:12px;color:#64748B">{cid}</span></div>""",
+                      <div style="display:flex;justify-content:space-between;margin-top:6px"><b style="color:{BLEU}">{prix(c['montant_total_ttc'])}</b><span style="font-size:12px;color:#64748B">{pl(c['nb_articles'], 'article')} · {cid}</span></div>""",
                                 unsafe_allow_html=True)
                     if statut == "nouvelle":
                         b1, b2 = st.columns([3, 2])
@@ -275,40 +352,77 @@ def tableau():
                     else:
                         st.button("Servie", key=f"ser_{cid}", type="primary", on_click=db.avancer, args=(choix, cid), width="stretch")
 
-    if gerant:
-        g, d = st.columns(2)
-        with g.container(key="carte_ventes"):
-            st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes</div><div style="font-size:13px;color:#64748B;margin-bottom:8px">{periode}</div>',
-                        unsafe_allow_html=True)
-            ventes = db.meilleures_ventes(choix)
-            if not ventes:
-                st.caption("Pas encore de vente sur la période.")
-            haut = max([v["q"] for v in ventes] or [1])
-            st.markdown("".join(f"""<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:15px"><b style="font-weight:600">{e(v['nom_article'])}</b><span style="color:{GRIS}">{v['q']} servis</span></div>
-              <div style="height:8px;border-radius:4px;background:#E8EEFA;margin-top:4px"><div style="height:8px;border-radius:4px;width:{round(100 * v['q'] / haut)}%;background:{BLEU}"></div></div></div>"""
-                                for v in ventes), unsafe_allow_html=True)
-    else:
-        d = st.container()
+
+def regler_seuil():
+    try:
+        db.changer_seuil(choix, st.session_state.seuil_verifier)
+        st.session_state.message = f"Seuil « À vérifier » : {st.session_state.seuil_verifier} minutes"
+    except ValueError as err:
+        st.session_state.message = str(err)
+
+
+@st.fragment(run_every="10s")
+def tableau():
+    actives = db.commandes_actives(choix)
+    tables = db.etat_tables(choix)
+    appels = db.appels_en_attente(choix)
+    alerter(actives, appels)
+    if not gerant:
+        # Serveur (maquette Serveur 1) : plan à gauche, file à droite ; sur téléphone, les deux colonnes s'empilent
+        with st.container(key="service"):
+            g, d = st.columns([1.55, 1], gap="medium")
+            with g:
+                plan_salle(tables, 4)
+            with d:
+                file_a_faire(actives, appels, tables)
+        commandes_en_direct(actives)
+        return
+
+    glissante = db.debut_periode()[1]
+    periode = "sur les 30 derniers jours" if glissante else f"depuis le 1er {MOIS[n.month - 1]}"
+    if appels:
+        st.markdown(f'<div class="titre" style="font-size:20px;margin-top:14px">Appels <span style="font-size:15px;color:#92400E">· {len(appels)} en attente</span></div>',
+                    unsafe_allow_html=True)
+        for a in appels:
+            with st.container(key=f"appel_{a['appel_id']}"):
+                c1, c2, c3 = st.columns([5, 2, 2], vertical_alignment="center")
+                c1.markdown(f"**Table {a['numero_table']}** · {ZONES.get(a['zone'], e(a['zone'])).lower()} · {motif(a)} · "
+                            f"<span style='color:#92400E'>{minutes_depuis(a['date_heure_appel'])} min</span>", unsafe_allow_html=True)
+                if c2.button("Voir la table", key=f"va_{a['appel_id']}", width="stretch"):
+                    ouvrir_table(a["table_id"])
+                if a["motif"] == "addition":
+                    # Addition : un clic prend l'appel (le client voit « le serveur arrive ») et ouvre l'encaissement,
+                    # avec le mode annoncé déjà coché ; « Je m'en occupe » seul ne sert qu'aux autres appels.
+                    if c3.button("Encaisser", key=f"ea_{a['appel_id']}", type="primary", width="stretch", icon=":material/payments:"):
+                        prendre(a["appel_id"])
+                        ouvrir_table(a["table_id"])
+                else:
+                    c3.button("Je m'en occupe", key=f"pa_{a['appel_id']}", on_click=prendre, args=(a["appel_id"],), type="primary", width="stretch")
+
+    commandes_en_direct(actives)
+    g, d = st.columns(2)
+    with g.container(key="carte_ventes"):
+        st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes</div><div style="font-size:13px;color:#64748B;margin-bottom:8px">{periode}</div>',
+                    unsafe_allow_html=True)
+        ventes = db.meilleures_ventes(choix)
+        if not ventes:
+            st.caption("Pas encore de vente sur la période.")
+        haut = max([v["q"] for v in ventes] or [1])
+        st.markdown("".join(f"""<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:15px"><b style="font-weight:600">{e(v['nom_article'])}</b><span style="color:{GRIS}">{v['q']} servis</span></div>
+          <div style="height:8px;border-radius:4px;background:#E8EEFA;margin-top:4px"><div style="height:8px;border-radius:4px;width:{round(100 * v['q'] / haut)}%;background:{BLEU}"></div></div></div>"""
+                            for v in ventes), unsafe_allow_html=True)
     with d.container(key="carte_tables"):
         occ = sum(1 for t in tables if t["appel"] or t["commande"] or t["a_encaisser"] or t["ouvert"])
-        st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="titre" style="font-size:19px">Tables</span>'
-                    f'<span style="font-size:13px;color:#64748B">{occ} occupée{"s" if occ > 1 else ""} sur {len(tables)}</span></div>', unsafe_allow_html=True)
+        t1, t2 = st.columns([3, 1.4], vertical_alignment="center")
+        t1.markdown(f'<span class="titre" style="font-size:19px">Tables</span> <span style="font-size:13px;color:#64748B">· '
+                    f'{occ} occupée{"s" if occ > 1 else ""} sur {len(tables)}</span>', unsafe_allow_html=True)
+        with t2.popover("Réglage", icon=":material/tune:", width="stretch"):
+            st.number_input("« À vérifier » après (minutes)", min_value=5, max_value=120, step=5, value=db.seuil_a_verifier(choix),
+                            key="seuil_verifier", help="Une table servie et non encaissée depuis plus longtemps apparaît dans la file "
+                                                       "« À faire maintenant » des serveurs (D-59).")
+            st.button("Enregistrer", type="primary", width="stretch", on_click=regler_seuil, key="b_seuil")
         st.caption("Touchez une table pour voir ses commandes, prendre un appel ou encaisser.")
-        with st.container(key="plan"):
-            for zone in dict.fromkeys(t["zone"] for t in tables):
-                st.markdown(f'<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin:6px 0 0">{ZONES.get(zone, e(zone))}</div>',
-                            unsafe_allow_html=True)
-                de_zone = [t for t in tables if t["zone"] == zone]
-                for i in range(0, len(de_zone), 7):
-                    for col, t in zip(st.columns(7), de_zone[i:i + 7]):
-                        cle = ("appel" if t["appel"] else "commande" if t["commande"] else "encaisser" if t["a_encaisser"]
-                               else "menu" if t["ouvert"] else "libre")
-                        with col.container(key=f"case_{cle}_{t['table_id']}"):
-                            if st.button(f"**{t['numero_table']}**  \n{CASES[cle][0]}", key=f"t_{t['table_id']}", width="stretch"):
-                                ouvrir_table(t["table_id"])
-        legende = "".join(f'<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:12px;height:12px;border-radius:3px;background:{f}"></span>{l}</span>'
-                          for l, f, _ in CASES.values())
-        st.markdown(f'<div style="font-size:13px;color:#334155;margin-top:8px">{legende}</div>', unsafe_allow_html=True)
+        plan_salle(tables, 4)
 
 
 # ---------- Tableau de bord du gérant (évolutions 2.2, tâche 10, maquette Gérant 2, D-66) ----------

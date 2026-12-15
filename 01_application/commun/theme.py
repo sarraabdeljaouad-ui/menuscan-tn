@@ -8,8 +8,8 @@ MARINE, BLEU, CLAIR, FOND, BORD = "#1E3A8A", "#1D4ED8", "#DBE7FF", "#F3F6FC", "#
 TEXTE, GRIS, ORANGE = "#0F172A", "#475569", "#F59E0B"
 VIOLET, VIOLET_CLAIR = "#5B21B6", "#EDE9FE"  # servi, à encaisser
 CASES = {  # plan de salle : état -> (libellé, fond, texte), du plus urgent au moins urgent
-    "appel": ("Appel", ORANGE, "#422006"), "commande": ("Commande", BLEU, "#FFFFFF"),
-    "encaisser": ("À encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#475569")}  # V9 : contraste 7,0 au lieu de 4,34
+    "appel": ("Appel", ORANGE, "#422006"), "commande": ("Commande en cours", BLEU, "#FFFFFF"),
+    "encaisser": ("Servi, à encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu ouvert", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#475569")}  # V9 : contraste 7,0 au lieu de 4,34
 
 CSS = f"""
 <style>
@@ -35,7 +35,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .stButton button[kind="primary"] {{ background: {BLEU}; border-color: {BLEU}; }}
 .stTextInput input, .stTextArea textarea {{ border-radius: 14px; }}
 [class*="st-key-carte"] {{ background: #FFFFFF; border-radius: 18px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
-[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; min-height: 260px; }}
+[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; }}  /* V2 : plus de hauteur fixe, une colonne vide reste basse */
 .st-key-entete {{ background: {MARINE}; border-radius: 0 0 24px 24px; padding: 18px 18px 22px; }}
 .st-key-entete * {{ color: #FFFFFF; }}
 .st-key-barre {{ position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(680px, calc(100% - 28px)); z-index: 999; background: #FFFFFF; border-radius: 20px; padding: 8px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }}
@@ -49,9 +49,30 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .grille {{ display: grid; gap: 14px; }}
 .st-key-plan [data-testid="stHorizontalBlock"], [class*="st-key-appel_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 6px; }}
 .st-key-plan [data-testid="stColumn"], [class*="st-key-appel_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
-[class*="st-key-case_"] .stButton button {{ min-height: 58px; padding: 2px; border: none; line-height: 1.1; border-radius: 12px; }}
-[class*="st-key-case_"] .stButton button p {{ font-size: 10px; font-weight: 600; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-[class*="st-key-case_"] .stButton button p strong {{ display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; }}
+/* Plan de salle (tâche 11, maquette Serveur 1, V3) : grandes cases, numéro en haut, état écrit en 12 px au moins, aligné à gauche */
+[class*="st-key-case_"] .stButton button {{ min-height: 96px; padding: 10px 12px; border: none; line-height: 1.2; border-radius: 16px;
+  display: flex; align-items: stretch; justify-content: flex-start; text-align: left; }}
+[class*="st-key-case_"] .stButton button > div, [class*="st-key-case_"] .stButton button [data-testid="stMarkdownContainer"] {{ width: 100%; text-align: left; justify-content: flex-start; }}
+[class*="st-key-case_"] .stButton button p {{ font-size: 13px; font-weight: 600; color: inherit !important; white-space: normal; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; min-height: 74px; margin: 0; }}
+[class*="st-key-case_"] .stButton button p strong {{ display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; }}
+[class*="st-key-case_"] .stButton button p {{ word-break: normal; overflow-wrap: normal; hyphens: none; }}
+@media (max-width: 640px) {{
+  [class*="st-key-case_"] .stButton button {{ padding: 8px; min-height: 84px; }}
+  [class*="st-key-case_"] .stButton button p {{ font-size: 12px; min-height: 66px; }}
+  [class*="st-key-case_"] .stButton button p strong {{ font-size: 20px; }}
+  .st-key-service [data-testid="stHorizontalBlock"]:has(.st-key-file) {{ flex-direction: column-reverse; }}  /* téléphone : la file avant le plan */
+}}
+.legende-plan {{ display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: #334155; margin: 2px 0 10px; }}
+.legende-plan span.c {{ width: 16px; height: 16px; border-radius: 4px; display: inline-block; vertical-align: -3px; margin-right: 6px; }}
+/* File « À faire maintenant » */
+.st-key-file {{ background: #FFFFFF; border-radius: 22px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+[class*="st-key-tache_"] {{ border: 1px solid {BORD}; border-radius: 16px; padding: 12px 14px; }}
+[class*="st-key-tache_"] .stButton button {{ min-height: 44px; font-weight: 700; }}
+[class*="st-key-tache_appel_"] .stButton button, [class*="st-key-tache_addition_"] .stButton button {{ background: {ORANGE}; border-color: {ORANGE}; color: #422006; }}
+[class*="st-key-tache_servir_"] .stButton button {{ background: {BLEU}; border-color: {BLEU}; color: #FFFFFF; }}
+[class*="st-key-tache_nouvelle_"] .stButton button {{ background: #EEF3FF; border-color: #EEF3FF; color: {BLEU}; }}
+[class*="st-key-tache_verifier_"] .stButton button {{ background: {VIOLET_CLAIR}; border-color: {VIOLET_CLAIR}; color: {VIOLET}; }}
 [class*="st-key-case_"] .stButton button:hover {{ filter: brightness(0.95); outline: 2px solid {MARINE}; }}
 [class*="st-key-appel_"] {{ background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 16px; padding: 10px 14px; }}
 .st-key-barre [data-testid="stPopover"] button {{ min-height: 52px; border-radius: 12px; }}
@@ -109,7 +130,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [class*="st-key-case_commande_"] .stButton button {{ background: {BLEU}; color: #FFFFFF; }}
 [class*="st-key-case_encaisser_"] .stButton button {{ background: {VIOLET_CLAIR}; color: {VIOLET}; }}
 [class*="st-key-case_menu_"] .stButton button {{ background: {CLAIR}; color: {MARINE}; }}
-[class*="st-key-case_libre_"] .stButton button {{ background: #F1F5F9; color: #64748B; }}
+[class*="st-key-case_libre_"] .stButton button {{ background: #F1F5F9; color: #475569; outline: 2px dashed #CBD5E1; outline-offset: -2px; }}  /* V9 */
 </style>
 """
 

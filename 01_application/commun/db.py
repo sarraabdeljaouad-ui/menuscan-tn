@@ -106,7 +106,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -348,14 +348,15 @@ def etablissements_commande():
 
 def commandes_actives(etablissement_id):
     return lire(f"""
-        SELECT c.commande_id, c.statut_commande, c.date_heure_commande, c.montant_total_ttc, c.note, t.numero_table, t.zone,
+        SELECT c.commande_id, c.statut_commande, c.date_heure_commande, c.date_heure_prete, c.montant_total_ttc, c.note, c.nb_articles,
+               t.table_id, t.numero_table, t.zone,
                STRING_AGG(l.quantite || ' ' || LOWER(a.nom_article) || COALESCE(' (' || LOWER(l.options) || ')', ''), ' · ' ORDER BY l.ligne_id) AS detail
         FROM commandes c
         JOIN tables_salle t USING (table_id)
         JOIN lignes_commande l USING (commande_id)
         JOIN articles a ON a.article_id = l.article_id
         WHERE c.etablissement_id = :e AND c.statut_commande IN {ACTIVES}
-        GROUP BY c.commande_id, t.numero_table, t.zone
+        GROUP BY c.commande_id, t.table_id, t.numero_table, t.zone
         ORDER BY c.date_heure_commande""", e=etablissement_id)
 
 
@@ -449,7 +450,9 @@ def ventes_par_heure(etablissement_id, jours=30):
 
 def etat_tables(etablissement_id):
     """État de chaque table : appel en attente, commande en cours, servi à encaisser, menu ouvert (30 min) ou libre.
-    Une table encaissée redevient libre, sauf si un client y a de nouveau ouvert le menu après l'encaissement."""
+    Une table encaissée redevient libre, sauf si un client y a de nouveau ouvert le menu après l'encaissement.
+    Détails pour le texte des cases (tâche 11, maquette Serveur 1) : motif et mode du plus ancien appel, nouvelles commandes,
+    commandes prêtes, début de la plus ancienne commande en cours, montant servi à encaisser et heure du premier service."""
     n = maintenant()
     return lire(f"""
         SELECT t.table_id, t.numero_table, t.zone,
@@ -458,11 +461,43 @@ def etat_tables(etablissement_id):
                EXISTS (SELECT 1 FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'servie'
                        AND c.date_heure_reglement IS NULL) AS a_encaisser,
                EXISTS (SELECT 1 FROM sessions s WHERE s.table_id = t.table_id AND s.fin_session BETWEEN :o AND :n
-                       AND s.fin_session > COALESCE((SELECT MAX(c.date_heure_reglement) FROM commandes c WHERE c.table_id = t.table_id),
-                                                    TIMESTAMP '1900-01-01')) AS ouvert
+                       AND s.fin_session > COALESCE((SELECT MAX(c.date_heure_reglement) FROM commandes c WHERE c.table_id = t.table_id
+                                                     AND c.date_heure_reglement <= :n),
+                                                    TIMESTAMP '1900-01-01')) AS ouvert,
+               (SELECT a.motif FROM appels a WHERE a.table_id = t.table_id AND a.date_heure_prise IS NULL
+                ORDER BY a.date_heure_appel LIMIT 1) AS appel_motif,
+               (SELECT a.mode_souhaite FROM appels a WHERE a.table_id = t.table_id AND a.date_heure_prise IS NULL
+                ORDER BY a.date_heure_appel LIMIT 1) AS appel_mode,
+               (SELECT COUNT(*) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'nouvelle') AS nb_nouvelles,
+               (SELECT COUNT(*) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'prete') AS nb_pretes,
+               (SELECT MIN(c.date_heure_commande) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande IN {ACTIVES}) AS debut_commande,
+               (SELECT SUM(c.montant_total_ttc) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'servie'
+                AND c.date_heure_reglement IS NULL) AS montant_a_encaisser,
+               (SELECT MIN(COALESCE(c.date_heure_service, c.date_heure_commande)) FROM commandes c WHERE c.table_id = t.table_id
+                AND c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL) AS servie_depuis
         FROM tables_salle t WHERE t.etablissement_id = :e AND (t.date_retrait IS NULL OR t.date_retrait > CAST(:n AS DATE))
         ORDER BY t.numero_table""",
                 e=etablissement_id, n=n, o=n - timedelta(minutes=30))
+
+
+# ---------- Paramètres du service (évolutions 2.2, migration 019, D-59) ----------
+SEUIL_A_VERIFIER = 20  # minutes, valeur par défaut tant que le gérant n'a rien réglé
+
+
+def seuil_a_verifier(etablissement_id):
+    r = un("SELECT seuil_a_verifier_min FROM parametres_etablissement WHERE etablissement_id = :e", e=etablissement_id)
+    return int(r["seuil_a_verifier_min"]) if r else SEUIL_A_VERIFIER
+
+
+def changer_seuil(etablissement_id, minutes):
+    """Réglage du gérant, borné comme la contrainte de la migration (5 à 120 minutes)."""
+    minutes = int(minutes)
+    if not 5 <= minutes <= 120:
+        raise ValueError("Le seuil doit être compris entre 5 et 120 minutes.")
+    with moteur().begin() as c:
+        c.execute(text("""INSERT INTO parametres_etablissement (etablissement_id, seuil_a_verifier_min, date_maj) VALUES (:e, :m, :n)
+                          ON CONFLICT (etablissement_id) DO UPDATE SET seuil_a_verifier_min = :m, date_maj = :n"""),
+                  dict(e=etablissement_id, m=minutes, n=maintenant()))
 
 
 def derniere_addition(session_id):
