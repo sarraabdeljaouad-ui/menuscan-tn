@@ -83,7 +83,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Valeur de contrôle | 8 510 au 31/12/2026 |
 | Modèles dbt | – |
 | Écrans de l'application | – |
-| Pages Power BI | Startup · TB-1 · Croissance |
+| Pages Power BI | Startup · TB-1 · Croissance, Startup · TB-4 · Pilotage ML |
 | Mesures Power BI | K02 MRR, K02 MRR A-1 |
 | Modules ML | – |
 
@@ -171,7 +171,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Valeur de contrôle | 3,09 % (moyenne 2026) |
 | Modèles dbt | – |
 | Écrans de l'application | – |
-| Pages Power BI | Startup · TB-2 · Rétention |
+| Pages Power BI | Startup · TB-2 · Rétention, Startup · TB-3 · Acquisition |
 | Mesures Power BI | K05 Taux de résiliation mensuel |
 | Modules ML | – |
 
@@ -629,7 +629,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Valeur de contrôle | 2026 : marge 1 093 756 DT ; taux de coût 25,3 % |
 | Modèles dbt | app_ingenierie_menu |
 | Écrans de l'application | – |
-| Pages Power BI | – |
+| Pages Power BI | Etablissement · TB-6 · Menu |
 | Mesures Power BI | K21 Marge brute estimée TTC, K21 Taux de coût estimé |
 | Modules ML | – |
 
@@ -689,7 +689,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Valeur de contrôle | Après 19 h : 91,8 % en Ramadan ; 33,3 % hors Ramadan |
 | Modèles dbt | app_suggestion_carte, app_tableau_bord_saisons |
 | Écrans de l'application | Menu (gérant), Tableau de bord (gérant) |
-| Pages Power BI | – |
+| Pages Power BI | Etablissement · TB-7 · Temps |
 | Mesures Power BI | K23 Part du soir en Ramadan, K23 Part du soir hors Ramadan, K23 Commandes par jour en Ramadan, K23 Commandes par jour hors Ramadan |
 | Modules ML | – |
 
@@ -781,7 +781,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Fréquence | Mensuelle |
 | Sources | Schéma ml (mesure_ab), lignes_commande, recommandations |
 | Filtres | Tables des établissements Pro ; tirage « menuscan-b5\|table » (B5) |
-| Valeur de contrôle | A 17,8 % ; B 16,3 % ; écart −1,5 point [−3,3 ; +0,3] (campagne simulée) |
+| Valeur de contrôle | Calcul du 15/12/2026 : A 17,8 % ; B 16,3 % ; écart −1,5 point [−3,4 ; +0,2] (campagne simulée). L'intervalle varie avec les commandes de l'application copiées dans l'entrepôt |
 | Modèles dbt | – |
 | Écrans de l'application | Pilotage ML |
 | Pages Power BI | – |

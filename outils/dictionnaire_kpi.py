@@ -85,8 +85,32 @@ def mesures_power_bi():
     return out
 
 
+def dependances_mesures():
+    """Codes Kxx atteints par chaque mesure de _Mesures.tmdl, directement ou par les mesures qu'elle appelle."""
+    p = RACINE / "07_powerbi" / "MenuScan.SemanticModel" / "definition" / "tables" / "_Mesures.tmdl"
+    blocs = re.split(r"^\s*measure '", p.read_text(encoding="utf-8"), flags=re.M)[1:]
+    expr = {b[:b.index("'")]: b[b.index("'") + 1:] for b in blocs}
+    appels = {m: set(re.findall(r"\[([^\]]+)\]", e)) & set(expr) for m, e in expr.items()}
+    codes = {}
+
+    def atteints(m, vus):
+        if m in codes:
+            return codes[m]
+        out = {m[:3]} if CODE.match(m) else set()
+        for a in appels.get(m, ()):
+            if a not in vus:
+                out |= atteints(a, vus | {a})
+        codes[m] = out
+        return out
+    for m in expr:
+        atteints(m, {m})
+    return codes
+
+
 def pages_power_bi():
-    """Pages des deux rapports dont un visuel cite le code : {code: {"Rapport · page"}}."""
+    """Pages des deux rapports dont un visuel affiche le code, directement ou par une mesure qui appelle une mesure
+    Kxx (par exemple un texte calculé à partir de K23) : {code: {"Rapport · page"}}."""
+    codes_mesure = dependances_mesures()
     out = {}
     for rapport in sorted((RACINE / "07_powerbi").glob("*.Report")):
         for page in sorted((rapport / "definition" / "pages").glob("*/")):
@@ -97,8 +121,13 @@ def pages_power_bi():
             if nom.startswith("Recette"):
                 continue
             libelle = f"{rapport.stem.replace('MenuScan_', '')} · {nom}"
-            for n, _ in citations(sorted(page.glob("visuals/*/visual.json"))).items():
-                out.setdefault(n, set()).add(libelle)
+            for visuel in sorted(page.glob("visuals/*/visual.json")):
+                texte = visuel.read_text(encoding="utf-8")
+                trouves = {f"K{n}" for n in CODE.findall(texte)}
+                for prop in re.findall(r'"Property"\s*:\s*"([^"]+)"', texte):
+                    trouves |= codes_mesure.get(prop, set())
+                for n in trouves:
+                    out.setdefault(n, set()).add(libelle)
     return out
 
 
