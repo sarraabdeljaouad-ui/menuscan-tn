@@ -90,3 +90,43 @@ def test_historique_score_chaque_mois_separement(monkeypatch):
     assert h.groupby("mois")["alerte"].sum().tolist() == [2, 2]
     oct_, nov = (h[h.mois == m].set_index("etablissement_id") for m in mois)
     assert oct_.loc["E19", "rang"] == 1 and nov.loc["E0", "rang"] == 1
+
+
+# --- Suivi de la dérive (évolutions 2.2, tâche 13) ---
+def test_auc_rangs_egale_scikit_learn_avec_ex_aequo():
+    from sklearn.metrics import roc_auc_score
+    rng = np.random.default_rng(3)
+    y = rng.integers(0, 2, 400)
+    score = np.round(rng.normal(size=400) + y, 1)          # arrondi : beaucoup d'ex aequo
+    assert np.isclose(modeles.auc_rangs(y, score), roc_auc_score(y, score))
+
+
+def test_auc_bootstrap_rangs_identique_a_auc_bootstrap():
+    rng = np.random.default_rng(4)
+    groupes = np.repeat(np.arange(60), 3)
+    y = rng.integers(0, 2, 180)
+    score = rng.normal(size=180) + y
+    a = modeles.auc_bootstrap(y, score, groupes, n=200)
+    b = modeles.auc_bootstrap_rangs(y, score, groupes, n=200)
+    assert np.allclose(a, b)
+
+
+def test_statuts_auc_alerte_au_deuxieme_mois_sous_le_seuil():
+    s = modeles.statuts_auc([None, 0.80, 0.74, 0.76, 0.74, 0.73, None, 0.72])
+    assert s == ["Non calculable", "Conforme", "À surveiller", "Conforme", "À surveiller", "Revue à avancer",
+                 "Non calculable", "Revue à avancer"]
+
+
+def test_psi_nul_sur_la_meme_distribution_et_fort_si_decalage():
+    rng = np.random.default_rng(5)
+    ref = rng.normal(size=5000)
+    assert modeles.psi(ref, ref) < 1e-9
+    assert modeles.psi(ref, rng.normal(size=5000)) < 0.10
+    assert modeles.psi(ref, rng.normal(loc=1.0, size=5000)) > 0.25
+    assert modeles.niveau_psi(0.05) == "stable" and modeles.niveau_psi(0.2) == "modérée" and modeles.niveau_psi(0.3) == "forte"
+
+
+def test_psi_variable_categorielle():
+    ref = pd.Series(["Essentiel"] * 70 + ["Commande"] * 20 + ["Pro"] * 10)
+    assert modeles.psi(ref, ref) < 1e-9
+    assert modeles.psi(ref, pd.Series(["Essentiel"] * 30 + ["Commande"] * 40 + ["Pro"] * 30)) > 0.25

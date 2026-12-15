@@ -1,5 +1,13 @@
 # Historique des versions · 08_analyse_ml
 
+## 0.7 (15/12/2026)
+
+- Évolutions 2.2, tâche 13 (amélioration A5) : suivi de la dérive du modèle de résiliation dans `scorer_resiliation.py`. Deux nouvelles tables du schéma `ml` : `suivi_derive` (AUC mois par mois sur la période de test et AUC glissante sur 3 mois, intervalle à 95 % par bootstrap par établissement, statut) et `derive_variables` (PSI de chaque variable du modèle contre l'apprentissage, jusqu'au mois d'arrêté).
+- `modeles.py` : `auc_rangs` et `auc_bootstrap_rangs` (AUC par les rangs, sans scikit-learn, pour l'environnement d'Airflow), `suivi_derive`, `statuts_auc` (alerte sous 0,75 deux mois de suite), `psi`, `niveau_psi`, `derive_variables`.
+- Contrôles P9 et P10 ; P8 ne suit plus les tables publiées seulement par la chaîne de nuit.
+- 21 tests (5 nouveaux : AUC par les rangs égale à scikit-learn, bootstrap identique, statuts, PSI continu et catégoriel).
+- Limite : le jeu de données ne contient aucune résiliation en décembre 2026 ; l'AUC du mois de novembre 2026 n'est pas calculable.
+
 ## 0.6 (29/11/2026)
 
 - Documentation (D-48, D-49) : rapports EDA, data mining et modélisation ; fiches modèles résiliation, sensibilité au prix et plats recommandés ; note sur les données personnelles et l'équité ; rapport de qualité des données analytiques. Aucun notebook ni résultat modifié.

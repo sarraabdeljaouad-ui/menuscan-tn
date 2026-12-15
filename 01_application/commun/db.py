@@ -1365,12 +1365,24 @@ def registre_modeles():
                 "FROM ml_registre_modele ORDER BY modele, mesure")
 
 
+def suivi_derive():
+    """Suivi de la dérive du modèle de résiliation (migration 022, tâche 13) : une ligne par mois de test."""
+    return lire("""SELECT mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante,
+                          bas_95, haut_95, statut, seuil, version_modele FROM ml_suivi_derive ORDER BY mois_observe""")
+
+
+def derive_variables():
+    """PSI de chaque variable du modèle, mois par mois, contre l'apprentissage (migration 022, tâche 13)."""
+    return lire("SELECT mois_observe, variable, psi, niveau FROM ml_derive_variables ORDER BY mois_observe, variable")
+
+
 def historique_copies(limite=30):
     """Dernières copies des résultats de l'entrepôt vers l'application : une ligne par copie, lignes par table."""
     return lire("""SELECT copie_le, publie_le,
                           max(lignes) FILTER (WHERE nom_table = 'ml_score_resiliation') AS scores,
                           max(lignes) FILTER (WHERE nom_table = 'ml_candidat_commande') AS candidats,
-                          max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations
+                          max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations,
+                          count(*) AS tables
                    FROM ml_copie GROUP BY copie_le, publie_le ORDER BY copie_le DESC LIMIT :n""", n=limite)
 
 

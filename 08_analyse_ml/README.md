@@ -28,6 +28,7 @@ Notebooks Python (EDA ▸ data mining ▸ machine learning)
 | T7.3 | Règles d'association (EF-12), sensibilité au prix (EF-11) | Terminée |
 | T7.4 | Schéma `ml`, publication contrôlée (8 contrôles), pages TB-4 et TB-8 alimentées, dossier J8 | Terminée ; J8 validé avec réserve (D-42) |
 | T8.2 | Scoring mensuel dans la chaîne Airflow (`03_machine_learning/scorer_resiliation.py`, modèle exporté en JSON) | Terminée |
+| v2.2 · tâche 13 | Suivi de la dérive du modèle dans le scoring de nuit : AUC glissante sur 3 mois et PSI des variables (tables `ml.suivi_derive`, `ml.derive_variables`) | Terminée |
 
 ## Résultat clé (test sur 2026, jamais vu à l'apprentissage)
 

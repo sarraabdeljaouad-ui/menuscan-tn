@@ -29,6 +29,31 @@ create table if not exists ml.score_historique (
     primary key (etablissement_id, mois_observe)
 );
 
+-- Évolutions 2.2 (tâche 13, amélioration A5) : suivi de la dérive du modèle de résiliation, publié par la chaîne de nuit
+create table if not exists ml.suivi_derive (
+    mois_observe            date primary key,
+    etablissements          integer not null,
+    resiliations            integer not null,
+    auc_mois                numeric(5, 3),
+    resiliations_fenetre    integer,
+    auc_glissante           numeric(5, 3),
+    bas_95                  numeric(5, 3),
+    haut_95                 numeric(5, 3),
+    statut                  text not null check (statut in ('Conforme', 'À surveiller', 'Revue à avancer', 'Non calculable')),
+    seuil                   numeric(4, 2) not null,
+    version_modele          text not null,
+    publie_le               timestamp not null
+);
+
+create table if not exists ml.derive_variables (
+    mois_observe        date not null,
+    variable            text not null,
+    psi                 numeric(7, 4) not null check (psi >= 0),
+    niveau              text not null check (niveau in ('stable', 'modérée', 'forte')),
+    publie_le           timestamp not null,
+    primary key (mois_observe, variable)
+);
+
 create table if not exists ml.candidat_commande (
     etablissement_id        text primary key,
     sessions_table_jour_3m  numeric(8, 4) not null,

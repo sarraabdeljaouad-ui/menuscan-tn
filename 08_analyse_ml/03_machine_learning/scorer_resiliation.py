@@ -5,6 +5,9 @@ Ne réentraîne rien : applique le modèle validé au jalon J8 (06_exports/model
 règle que 03_evaluation_modeles, puis publie ces deux tables dans le schéma ml (une transaction, contrôles).
 Depuis les évolutions 2.2 (amélioration A2) : publie aussi les scores des 3 derniers mois (table score_historique),
 avec le même modèle, pour repérer les établissements dont le risque bondit d'un mois à l'autre.
+Depuis la tâche 13 (amélioration A5) : publie le suivi de la dérive du modèle, c'est-à-dire l'AUC mois par mois et
+l'AUC glissante sur 3 mois de la période de test (table suivi_derive), et le PSI de chaque variable du modèle contre
+l'apprentissage, jusqu'au mois d'arrêté (table derive_variables). Page Pilotage ML de l'application.
 Les règles d'association et les élasticités ne changent qu'avec une nouvelle analyse : elles ne sont pas touchées.
 
 Usage, depuis la racine du dépôt :
@@ -42,6 +45,9 @@ def main():
     if not dernier.round(10).equals(scores.set_index("etablissement_id")["probabilite"].reindex(dernier.index).round(10)):
         sys.exit("Historique incohérent avec les scores du mois d'arrêté.")
 
+    suivi = modeles.suivi_derive(params, panel[panel["mois"] <= temporal_split.DERNIER_MOIS_PANEL])
+    derive = modeles.derive_variables(params, panel)
+
     tables = {
         "score_resiliation": scores.assign(mois_observe=scores["mois"].dt.date, version_modele=params["version"])
         [["etablissement_id", "mois_observe", "probabilite", "rang", "alerte", "facteur_1", "facteur_2", "facteur_3",
@@ -50,12 +56,19 @@ def main():
                                         "probabilite_resiliation"]].round(5),
         "score_historique": hist.assign(mois_observe=hist["mois"].dt.date)
         [["etablissement_id", "mois_observe", "probabilite", "rang", "alerte"]].round({"probabilite": 5}),
+        "suivi_derive": suivi.assign(mois_observe=suivi["mois_observe"].dt.date, version_modele=params["version"])
+        .round({"auc_mois": 3, "auc_glissante": 3, "bas_95": 3, "haut_95": 3}),
+        "derive_variables": derive.assign(mois_observe=derive["mois_observe"].dt.date).round({"psi": 4}),
     }
     publication.publier(tables)
     controles = publication.controler()
     print(f"{len(scores)} établissements scorés ({temporal_split.MOIS_A_SCORER:%m/%Y}), {int(scores.alerte.sum())} en alerte ; "
           f"{len(candidats)} candidats Commande (seuil {seuil:.3f}, {exclus} exclu(s) pour alerte) ; "
           f"historique : {len(hist)} scores sur {hist['mois'].nunique()} mois")
+    dernier_suivi = suivi.dropna(subset=["auc_glissante"]).iloc[-1]
+    fortes = derive[(derive["mois_observe"] == derive["mois_observe"].max()) & (derive["niveau"] == "forte")]["variable"]
+    print(f"dérive : AUC glissante {dernier_suivi.auc_glissante:.3f} sur 3 mois à fin {dernier_suivi.mois_observe:%m/%Y} "
+          f"({dernier_suivi.statut}) ; variables en dérive forte : {', '.join(fortes) or 'aucune'}")
     print(controles.to_string(index=False))
     if (controles["statut"] != "OK").any():
         sys.exit("Contrôle en écart après publication.")

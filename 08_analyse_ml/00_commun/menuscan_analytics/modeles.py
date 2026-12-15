@@ -218,3 +218,129 @@ def candidats_commande(mois_a_scorer: pd.DataFrame, scores: pd.DataFrame) -> tup
     c = c[~c["alerte"]].drop(columns="alerte").rename(columns={"probabilite": "probabilite_resiliation"})
     c["seuil_usage"] = seuil
     return c.sort_values("sessions_table_jour_3m", ascending=False).reset_index(drop=True), seuil, exclus
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Suivi de la dérive du modèle (évolutions 2.2, tâche 13, amélioration A5)
+# ---------------------------------------------------------------------------------------------------------------
+SEUIL_AUC = 0.75        # seuil du sponsor au jalon J8 (registre des modèles)
+FENETRE_AUC = 3         # AUC glissante : 3 mois de test mis en commun (4 à 12 résiliations par mois seulement)
+SEUILS_PSI = (0.10, 0.25)
+
+
+def auc_rangs(y, score) -> float:
+    """AUC par les rangs (statistique de Mann-Whitney), égale à roc_auc_score de scikit-learn, ex aequo compris.
+
+    Numpy et pandas seulement : l'environnement Python d'Airflow n'a pas scikit-learn (06_orchestration/README.md)."""
+    y, rangs = np.asarray(y).astype(int), pd.Series(np.asarray(score, dtype=float)).rank(method="average").to_numpy()
+    n1 = int(y.sum()); n0 = len(y) - n1
+    return float((rangs[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def auc_bootstrap_rangs(y, score, groupes, n: int = 1000, graine: int = 42):
+    """Comme auc_bootstrap (tirage par établissement, même graine), avec auc_rangs : utilisable sans scikit-learn."""
+    y, score, groupes = np.asarray(y).astype(int), np.asarray(score, dtype=float), np.asarray(groupes)
+    uniques = np.unique(groupes)
+    index = {g: np.flatnonzero(groupes == g) for g in uniques}
+    rng = np.random.default_rng(graine)
+    valeurs = []
+    for _ in range(n):
+        tirage = np.concatenate([index[g] for g in rng.choice(uniques, size=len(uniques), replace=True)])
+        if y[tirage].min() == y[tirage].max():
+            continue
+        valeurs.append(auc_rangs(y[tirage], score[tirage]))
+    return auc_rangs(y, score), float(np.percentile(valeurs, 2.5)), float(np.percentile(valeurs, 97.5))
+
+
+def suivi_derive(params: dict, panel: pd.DataFrame, n_bootstrap: int = 1000) -> pd.DataFrame:
+    """AUC du modèle mois par mois sur la période de test, et AUC glissante sur FENETRE_AUC mois avec son intervalle.
+
+    Chaque mois est scoré comme le score de nuit (scorer). La fenêtre ne prend que des mois de test : les premiers mois
+    n'ont pas d'AUC glissante. Statut : « Conforme » si l'AUC glissante atteint le seuil, « À surveiller » sous le seuil,
+    « Revue à avancer » sous le seuil deux mois de suite, « Non calculable » sans AUC glissante.
+    panel : features.panel() ; seules les lignes dont la cible est connue servent.
+    """
+    from . import temporal_split
+    test = panel[(panel["mois"] >= temporal_split.DEBUT_TEST) & (panel["mois"] <= temporal_split.DERNIER_MOIS_PANEL)]
+    morceaux = []
+    for _, g in test.groupby("mois"):
+        s = scorer(params, preparer(g, note_par_defaut=params["note_par_defaut"]))
+        morceaux.append(s[["etablissement_id", "mois", "probabilite"]].merge(
+            g[["etablissement_id", "resilie_mois_suivant"]], on="etablissement_id"))
+    d = pd.concat(morceaux, ignore_index=True)
+    mois = sorted(d["mois"].unique())
+    lignes = []
+    for i, m in enumerate(mois):
+        g = d[d["mois"] == m]
+        y = g["resilie_mois_suivant"].astype(int)
+        ligne = {"mois_observe": pd.Timestamp(m), "etablissements": len(g), "resiliations": int(y.sum()),
+                 "auc_mois": auc_rangs(y, g["probabilite"]) if 0 < y.sum() < len(y) else None,
+                 "resiliations_fenetre": None, "auc_glissante": None, "bas_95": None, "haut_95": None}
+        if i + 1 >= FENETRE_AUC:
+            w = d[d["mois"].isin(mois[i + 1 - FENETRE_AUC:i + 1])]
+            yw = w["resilie_mois_suivant"].astype(int)
+            auc, bas, haut = auc_bootstrap_rangs(yw, w["probabilite"], w["etablissement_id"], n=n_bootstrap)
+            ligne.update(resiliations_fenetre=int(yw.sum()), auc_glissante=auc, bas_95=bas, haut_95=haut)
+        lignes.append(ligne)
+    out = pd.DataFrame(lignes)
+    out["statut"] = statuts_auc(out["auc_glissante"].tolist())
+    out["seuil"] = SEUIL_AUC
+    return out
+
+
+def statuts_auc(aucs, seuil: float = SEUIL_AUC) -> list[str]:
+    """Statut de chaque AUC glissante, dans l'ordre des mois (maquette Succès client 2 : alerte sous le seuil deux mois
+    de suite). Une valeur manquante donne « Non calculable » et ne casse pas la série des mois sous le seuil."""
+    sortie, sous_seuil = [], 0
+    for a in aucs:
+        if a is None or pd.isna(a):
+            sortie.append("Non calculable")
+        elif a >= seuil:
+            sous_seuil = 0
+            sortie.append("Conforme")
+        else:
+            sous_seuil += 1
+            sortie.append("Revue à avancer" if sous_seuil >= 2 else "À surveiller")
+    return sortie
+
+
+def psi(reference, actuel, classes: int = 10) -> float:
+    """Indice de stabilité de population (PSI) d'une variable entre une période de référence et une période observée.
+
+    Variable continue : déciles de la référence. Variable à peu de valeurs (binaire, catégorielle) : une classe par
+    valeur. Une classe vide reçoit une part de 0,0001 pour éviter le logarithme de zéro.
+    Lecture usuelle : moins de 0,10 stable, de 0,10 à 0,25 dérive modérée, plus de 0,25 dérive forte.
+    """
+    ref, act = pd.Series(reference).dropna(), pd.Series(actuel).dropna()
+    if ref.dtype == object or ref.nunique() <= classes:
+        valeurs = sorted(set(ref) | set(act), key=str)
+        p_ref = ref.value_counts(normalize=True).reindex(valeurs, fill_value=0).to_numpy()
+        p_act = act.value_counts(normalize=True).reindex(valeurs, fill_value=0).to_numpy()
+    else:
+        bornes = np.unique(np.quantile(ref, np.linspace(0, 1, classes + 1)))
+        bornes[0], bornes[-1] = -np.inf, np.inf
+        p_ref = np.histogram(ref, bornes)[0] / len(ref)
+        p_act = np.histogram(act, bornes)[0] / len(act)
+    p_ref, p_act = np.clip(p_ref, 1e-4, None), np.clip(p_act, 1e-4, None)
+    return float(np.sum((p_act - p_ref) * np.log(p_act / p_ref)))
+
+
+def niveau_psi(valeur: float) -> str:
+    return "stable" if valeur < SEUILS_PSI[0] else ("modérée" if valeur <= SEUILS_PSI[1] else "forte")
+
+
+def derive_variables(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
+    """PSI de chaque variable du modèle, mois par mois de la période de test au mois d'arrêté, contre l'apprentissage.
+
+    Référence : les lignes d'apprentissage (cible en 2024 ou 2025). La cible n'est pas utilisée : le mois d'arrêté,
+    dont la cible est inconnue, a aussi son PSI. panel : features.panel(avec_mois_a_scorer=True).
+    """
+    from . import temporal_split
+    prep = preparer(panel, note_par_defaut=params["note_par_defaut"])
+    ref = prep[prep["mois"] < temporal_split.DEBUT_TEST]
+    lignes = []
+    for m, g in prep[prep["mois"] >= temporal_split.DEBUT_TEST].groupby("mois"):
+        for v in params["num"] + params["cat"]:
+            p = psi(ref[v], g[v])
+            lignes.append({"mois_observe": pd.Timestamp(m), "variable": v, "psi": p, "niveau": niveau_psi(p)})
+    return pd.DataFrame(lignes)

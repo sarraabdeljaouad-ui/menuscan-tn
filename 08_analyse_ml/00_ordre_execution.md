@@ -20,7 +20,7 @@ Autrice : Sarra Abdeljaouad · Suis les numéros dans l'ordre. Chaque étape a b
 | 7 | `02_data_mining` | `01_regles_association` | règles catégories et plats, recommandations Pro (`DM01_*`) |
 | 8 | `02_data_mining` | `02_sensibilite_prix` | élasticités par catégorie, placebo (`DM02_*`), environ 15 minutes (bootstrap) |
 | 9 | `03_machine_learning` | `03_evaluation_modeles` | candidats Commande, registre des modèles, dossier J8 (`ML03_*`) |
-| 10 | `03_machine_learning` | `04_publication_resultats` | **en dernier** : schéma `ml` créé si besoin, 6 tables publiées, 8 contrôles OK |
+| 10 | `03_machine_learning` | `04_publication_resultats` | **en dernier** : schéma `ml` créé si besoin, 6 tables publiées, 10 contrôles OK |
 
 ## C. Contrôles
 

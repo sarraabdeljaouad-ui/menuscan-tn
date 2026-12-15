@@ -57,6 +57,15 @@ TABLES = {
     "ml_score_historique": (
         "SELECT etablissement_id, mois_observe, probabilite, rang, alerte, publie_le FROM ml.score_historique",
         "etablissement_id, mois_observe, probabilite, rang, alerte, publie_le"),
+    # Suivi de la dérive du modèle (évolutions 2.2, migration 022, tâche 13) : AUC glissante et PSI des variables
+    "ml_suivi_derive": (
+        """SELECT mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante, bas_95, haut_95,
+                  statut, seuil, version_modele, publie_le FROM ml.suivi_derive""",
+        "mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante, bas_95, haut_95, "
+        "statut, seuil, version_modele, publie_le"),
+    "ml_derive_variables": (
+        "SELECT mois_observe, variable, psi, niveau, publie_le FROM ml.derive_variables",
+        "mois_observe, variable, psi, niveau, publie_le"),
     # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
     # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
@@ -76,7 +85,8 @@ TABLES = {
         "SELECT etablissement_id, date_evenement, type_evenement, libelle, alerte FROM application.app_vue360_historique",
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
-MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord")
+MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord",
+              "022_suivi_derive")
 
 
 def connecter_entrepot():
