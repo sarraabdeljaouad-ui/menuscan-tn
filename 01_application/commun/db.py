@@ -1261,21 +1261,26 @@ def cloture(etablissement_id, jour):
               AND NOT EXISTS (SELECT 1 FROM reglements r WHERE r.commande_id = c.commande_id))
         SELECT mode_reglement, COUNT(DISTINCT commande_id) AS n, SUM(montant) AS montant FROM enc
         GROUP BY mode_reglement ORDER BY montant DESC""", **p)
-    r["commandes"] = un("""SELECT COUNT(*) FILTER (WHERE statut_commande = 'servie') AS servies,
-                                  COALESCE(SUM(montant_total_ttc) FILTER (WHERE statut_commande = 'servie'), 0) AS chiffre,
+    # Le jeu simulé contient des commandes déjà passées mais servies ou réglées plus tard dans la journée :
+    # une commande n'est « servie » que si son service a eu lieu avant la fin du bilan, sinon elle est encore en cours.
+    servie = "statut_commande = 'servie' AND date_heure_service <= :f"
+    r["commandes"] = un(f"""SELECT COUNT(*) FILTER (WHERE {servie}) AS servies,
+                                  COALESCE(SUM(montant_total_ttc) FILTER (WHERE {servie}), 0) AS chiffre,
                                   COUNT(*) FILTER (WHERE statut_commande = 'annulee') AS annulees,
                                   COALESCE(SUM(montant_total_ttc) FILTER (WHERE statut_commande = 'annulee'), 0) AS montant_annule,
-                                  COUNT(*) FILTER (WHERE statut_commande IN ('nouvelle', 'en_prepa', 'prete')) AS en_cours,
+                                  COUNT(*) FILTER (WHERE statut_commande IN ('nouvelle', 'en_prepa', 'prete')
+                                                   OR (statut_commande = 'servie' AND date_heure_service > :f)) AS en_cours,
                                   AVG(EXTRACT(EPOCH FROM date_heure_service - date_heure_commande) / 60)
-                                      FILTER (WHERE statut_commande = 'servie') AS delai
+                                      FILTER (WHERE {servie}) AS delai
                            FROM commandes WHERE etablissement_id = :e AND date_heure_commande BETWEEN :d AND :f""", **p)
     r["a_encaisser"] = lire("""SELECT t.table_id, t.numero_table, COUNT(*) AS n,
                                       SUM(c.montant_total_ttc) - COALESCE(SUM((SELECT SUM(g.montant) FROM reglements g
-                                                                               WHERE g.commande_id = c.commande_id)), 0) AS montant,
+                                                                               WHERE g.commande_id = c.commande_id
+                                                                                 AND g.date_heure_reglement <= :f)), 0) AS montant,
                                       MIN(COALESCE(c.date_heure_service, c.date_heure_commande)) AS servie_a
                                FROM commandes c JOIN tables_salle t USING (table_id)
-                               WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL
-                                 AND c.date_heure_commande <= :f
+                               WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_service <= :f
+                                 AND (c.date_heure_reglement IS NULL OR c.date_heure_reglement > :f)
                                GROUP BY t.table_id, t.numero_table ORDER BY t.numero_table""", **p)
     r["annulations"] = lire("""SELECT COALESCE(motif_annulation, 'non précisé') AS motif, COUNT(*) AS n FROM commandes
                                WHERE etablissement_id = :e AND statut_commande = 'annulee' AND date_heure_commande BETWEEN :d AND :f
@@ -1289,7 +1294,8 @@ def cloture(etablissement_id, jour):
                                  a.cout_revient, SUM(l.quantite * a.cout_revient) AS cout
                           FROM lignes_commande l JOIN commandes c USING (commande_id) JOIN articles a ON a.article_id = l.article_id
                           JOIN categories_menu c2 ON c2.categorie_id = a.categorie_id
-                          WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_commande BETWEEN :d AND :f
+                          WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_service <= :f
+                            AND c.date_heure_commande BETWEEN :d AND :f
                           GROUP BY a.article_id, a.nom_article, c2.nom_categorie, a.cout_revient ORDER BY montant DESC""", **p)
     return r
 
