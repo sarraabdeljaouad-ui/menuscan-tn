@@ -70,7 +70,8 @@ def decaler(table, jours):
 # Résultats ML et, depuis les évolutions 2.2, indicateurs de la Vue 360 établissement (même photo que les scores, non décalée)
 ML = ["ml_score_resiliation", "ml_score_historique", "ml_candidat_commande", "ml_recommandation_plat", "ml_registre_modele",
       "vue360_etablissement", "vue360_usage_mensuel", "vue360_historique", "ingenierie_menu",
-      "tb_indicateurs", "tb_affluence", "tb_appels", "tb_alertes", "ml_suivi_derive", "ml_derive_variables"]
+      "tb_indicateurs", "tb_affluence", "tb_appels", "tb_alertes", "ml_suivi_derive", "ml_derive_variables",
+      "ml_groupe_temoin", "ml_mesure_temoin"]
 
 
 def convertir(dossier, jours):

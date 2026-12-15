@@ -152,3 +152,31 @@ if not derive.empty:
                                  note="PSI (indice de stabilité) : moins de 0,10 stable, 0,10 à 0,25 dérive modérée, plus de 0,25 forte. "
                                       "Les 8 variables les plus décalées. Une dérive forte n'est pas une panne : l'ancienneté augmente "
                                       "mécaniquement avec l'âge du parc. Elle dit où regarder si l'AUC baisse."), unsafe_allow_html=True)
+
+# Groupe témoin (amélioration A4, PO-13) : 20 % des alertes tirées chaque mois, à ne pas appeler (migration 023)
+mesure = pd.DataFrame(db.mesure_temoin())
+if not mesure.empty:
+    ens = mesure[mesure.mois_observe.isna()].iloc[0]
+    def pc(x):
+        return "–" if x is None or pd.isna(x) else f"{100 * float(x):.1f} %".replace(".", ",")
+    def pts(x):
+        return "–" if x is None or pd.isna(x) else f"{float(x):+.1f}".replace(".", ",")
+    contient_zero = float(ens.bas_95) <= 0 <= float(ens.haut_95)
+    with st.container(key="carte_temoin"):
+        st.markdown('<div style="display:flex;justify-content:space-between;align-items:center">'
+                    '<div class="titre" style="font-size:21px">Groupe témoin des alertes</div>'
+                    f'{badge("Campagne simulée", "#EDE9FE", "#6D28D9")}</div>'
+                    f'<div style="color:{GRIS};margin-bottom:6px">Chaque mois, 20 % des alertes sont tirées au hasard et ne sont pas '
+                    f'appelées. {e(ens.periode)} : résiliation le mois suivant, alertes contactées contre témoins.</div>',
+                    unsafe_allow_html=True)
+        lignes = [["Alertes contactées (simulé)", str(int(ens.alertes_contact)), str(int(ens.resiliations_contact)), pc(ens.taux_contact)],
+                  ["Groupe témoin (non appelé)", str(int(ens.alertes_temoin)), str(int(ens.resiliations_temoin)), pc(ens.taux_temoin)]]
+        st.markdown(tableau_html(["Groupe", "Alertes", "Résiliations le mois suivant", "Taux"], lignes, droite=(1, 2, 3),
+                                 note=f"Écart témoin − contactées : {pts(ens.ecart_points)} point{'s' if abs(float(ens.ecart_points)) >= 2 else ''}, intervalle à 95 % de "
+                                      f"{pts(ens.bas_95)} à {pts(ens.haut_95)} (bootstrap par établissement). "
+                                      + ("L'intervalle contient zéro : aucun effet mesurable des appels. "
+                                         if contient_zero else "L'intervalle exclut zéro. ")
+                                      + "Campagne simulée : le jeu de données n'a pas de contacts passés, on fait comme si toutes les "
+                                        "alertes hors témoin avaient été appelées, et le générateur n'a injecté aucun effet des appels. "
+                                        "La méthode est prête pour de vrais contacts ; avec environ 5 témoins par mois, il faudra "
+                                        "plusieurs mois pour conclure."), unsafe_allow_html=True)

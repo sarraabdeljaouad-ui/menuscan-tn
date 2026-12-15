@@ -66,6 +66,15 @@ TABLES = {
     "ml_derive_variables": (
         "SELECT mois_observe, variable, psi, niveau, publie_le FROM ml.derive_variables",
         "mois_observe, variable, psi, niveau, publie_le"),
+    # Groupe témoin des alertes (évolutions 2.2, migration 023, amélioration A4, PO-13)
+    "ml_groupe_temoin": (
+        "SELECT etablissement_id, mois_observe, probabilite, groupe, publie_le FROM ml.groupe_temoin",
+        "etablissement_id, mois_observe, probabilite, groupe, publie_le"),
+    "ml_mesure_temoin": (
+        """SELECT periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin,
+                  taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_temoin""",
+        "periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin, "
+        "taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le"),
     # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
     # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
@@ -86,7 +95,7 @@ TABLES = {
         "etablissement_id, date_evenement, type_evenement, libelle, alerte"),
 }
 MIGRATIONS = ("010_resultats_ml", "011_registre_ml", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "018_tableau_bord",
-              "022_suivi_derive")
+              "022_suivi_derive", "023_groupe_temoin")
 
 
 def connecter_entrepot():

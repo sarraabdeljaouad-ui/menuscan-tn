@@ -1322,12 +1322,14 @@ def scores_resiliation():
     return lire("""
         SELECT s.etablissement_id, e.nom_etablissement, v.ville AS nom_ville, f.nom_formule, s.probabilite, s.rang, s.alerte,
                s.facteur_1, s.facteur_2, s.facteur_3, s.mrr_ht, s.mois_observe, s.version_modele, e.gerant_prenom,
+               gt.groupe,                                           -- groupe témoin (amélioration A4, migration 023)
                s.probabilite * s.mrr_ht AS perte_attendue,          -- procédure MS-DATA-PRC-001 : probabilité × MRR
                hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente
         FROM ml_score_resiliation s
         JOIN etablissements e USING (etablissement_id)
         LEFT JOIN ml_score_historique hp ON hp.etablissement_id = s.etablissement_id
              AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
+        LEFT JOIN ml_groupe_temoin gt ON gt.etablissement_id = s.etablissement_id AND gt.mois_observe = s.mois_observe
         JOIN ref_villes v USING (ville_id)
         LEFT JOIN abonnements a ON a.etablissement_id = s.etablissement_id
              AND CAST(:j AS DATE) BETWEEN a.date_debut AND COALESCE(a.date_fin, DATE '2099-12-31')
@@ -1376,6 +1378,13 @@ def derive_variables():
     return lire("SELECT mois_observe, variable, psi, niveau FROM ml_derive_variables ORDER BY mois_observe, variable")
 
 
+def mesure_temoin():
+    """Mesure du groupe témoin (migration 023, amélioration A4) : une ligne par mois et une ligne « Ensemble »."""
+    return lire("""SELECT periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin,
+                          taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne
+                   FROM ml_mesure_temoin ORDER BY mois_observe NULLS LAST""")
+
+
 def historique_copies(limite=30):
     """Dernières copies des résultats de l'entrepôt vers l'application : une ligne par copie, lignes par table."""
     return lire("""SELECT copie_le, publie_le,
@@ -1408,12 +1417,13 @@ def vue360(etablissement_id):
     return un("""
         SELECT v.*, e.gerant_prenom, e.gerant_nom, e.telephone, e.email,
                s.probabilite, s.rang, s.alerte, s.facteur_1, s.facteur_2, s.facteur_3, s.mois_observe, s.mrr_ht,
-               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente
+               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente, gt.groupe
         FROM vue360_etablissement v
         JOIN etablissements e USING (etablissement_id)
         LEFT JOIN ml_score_resiliation s USING (etablissement_id)
         LEFT JOIN ml_score_historique hp ON hp.etablissement_id = v.etablissement_id
              AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
+        LEFT JOIN ml_groupe_temoin gt ON gt.etablissement_id = s.etablissement_id AND gt.mois_observe = s.mois_observe
         WHERE v.etablissement_id = :e""", e=etablissement_id)
 
 

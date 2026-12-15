@@ -130,3 +130,35 @@ def test_psi_variable_categorielle():
     ref = pd.Series(["Essentiel"] * 70 + ["Commande"] * 20 + ["Pro"] * 10)
     assert modeles.psi(ref, ref) < 1e-9
     assert modeles.psi(ref, pd.Series(["Essentiel"] * 30 + ["Commande"] * 40 + ["Pro"] * 30)) > 0.25
+
+
+# --- Groupe témoin (évolutions 2.2, amélioration A4) ---
+def _alertes():
+    mois = [pd.Timestamp("2026-01-01")] * 27 + [pd.Timestamp("2026-02-01")] * 13
+    return pd.DataFrame({"etablissement_id": [f"ETB{i:04d}" for i in range(40)], "mois": mois})
+
+
+def test_tirage_temoin_20_pour_cent_par_mois_arrondi_au_plus_proche():
+    a = _alertes()
+    g = modeles.tirer_temoin(a)
+    par_mois = (g == "temoin").groupby(a["mois"]).sum()
+    assert par_mois.tolist() == [5, 3]          # 27 × 0,2 = 5,4 -> 5 ; 13 × 0,2 = 2,6 -> 3
+
+
+def test_tirage_temoin_reproductible_et_independant_de_l_ordre():
+    a = _alertes()
+    g1 = modeles.tirer_temoin(a)
+    melange = a.sample(frac=1, random_state=1)
+    g2 = modeles.tirer_temoin(melange).reindex(a.index)
+    assert g1.equals(g2)
+
+
+def test_mesure_temoin_taux_et_ecart():
+    groupes = pd.DataFrame({"etablissement_id": [f"E{i}" for i in range(10)], "mois": pd.Timestamp("2026-01-01"),
+                            "probabilite": 0.5, "groupe": ["temoin"] * 2 + ["contact"] * 8})
+    panel = groupes[["etablissement_id", "mois"]].assign(resilie_mois_suivant=[1, 0] + [1, 0, 0, 0, 0, 0, 0, 0])
+    m = modeles.mesure_temoin(groupes, panel, n_bootstrap=200)
+    ens = m.iloc[-1]
+    assert (ens.alertes_temoin, ens.resiliations_temoin, ens.alertes_contact, ens.resiliations_contact) == (2, 1, 8, 1)
+    assert np.isclose(ens.ecart_points, 100 * (0.5 - 0.125))
+    assert ens.bas_95 <= ens.ecart_points <= ens.haut_95

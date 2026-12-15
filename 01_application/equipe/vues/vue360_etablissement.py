@@ -108,7 +108,9 @@ if v["probabilite"] is not None and v["alerte"]:
     carte = (f'<div style="background:#FEF3C7;border:1px solid #FCD34D;border-radius:18px;padding:14px 18px">'
              f'<div style="font-size:12px;font-weight:700;color:#92400E;letter-spacing:.03em">ALERTE · 10 % LES PLUS À RISQUE</div>'
              f'<div class="titre" style="font-size:30px;color:#422006">{pct(v["probabilite"])} de risque</div>'
-             f'<div style="font-size:13px;color:#92400E">de résiliation le mois prochain (K19)</div>{ligne_evol}</div>')
+             f'<div style="font-size:13px;color:#92400E">de résiliation le mois prochain (K19)</div>{ligne_evol}'
+             + (f'<div style="margin-top:6px;font-size:13px;font-weight:700;color:#6D28D9">Groupe témoin ce mois-ci : ne pas appeler</div>'
+                if v["groupe"] == "temoin" else '') + '</div>')
 elif v["probabilite"] is not None:
     carte = (f'<div style="background:#FFFFFF;border:1px solid #E2E8F5;border-radius:18px;padding:14px 18px">'
              f'<div style="font-size:12px;font-weight:700;color:{GRIS};letter-spacing:.03em">RISQUE DE RÉSILIATION (K19)</div>'
@@ -233,7 +235,10 @@ def fenetre_contact():
 st.markdown('<div style="height:6px"></div>', unsafe_allow_html=True)
 with st.container(key="carte_quefaire"):
     t1, t2, t3 = st.columns([2.4, 1, 1.25], vertical_alignment="center")
-    if v["statut_etablissement"] == "resilie":
+    if v["groupe"] == "temoin":
+        texte = ("Établissement tiré dans le groupe témoin ce mois-ci (amélioration A4) : ne pas l'appeler, pour mesurer "
+                 "l'effet des appels. Si le gérant appelle lui-même, noter le contact normalement.")
+    elif v["statut_etablissement"] == "resilie":
         texte = "Établissement résilié : le journal reste consultable, un contact peut servir à préparer une reconquête."
     elif message:
         texte = f"Premier facteur sur lequel l'appel peut agir : <b>{e(actionnable)}</b>. {e(message)}"

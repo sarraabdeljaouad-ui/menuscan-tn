@@ -8,7 +8,7 @@
 | `menuscan_analytics/features.py` | `panel()` (jeu mensuel des établissements), `lignes_servies()` (paniers), `panel_prix()` (article × mois, prix et ventes) |
 | `menuscan_analytics/modeles.py` | variables du modèle de résiliation, 3 facteurs par établissement, AUC par bootstrap, fiches modèles |
 | `menuscan_analytics/data_mining.py` | lift ajusté par établissement, test des paires, élasticité-prix (Poisson conditionnelle) et bootstrap |
-| `menuscan_analytics/publication.py` | publication dans le schéma `ml` (une transaction, journal) et 10 contrôles (P9 et P10 : suivi de la dérive, évolutions 2.2) |
+| `menuscan_analytics/publication.py` | publication dans le schéma `ml` (une transaction, journal) et 11 contrôles (P9 à P11 : suivi de la dérive et groupe témoin, évolutions 2.2) |
 | `sql/01_schema_ml.sql` | création du schéma `ml` et de ses 7 tables (idempotent) |
 
 Les dépendances sont dans `requirements.txt`, à la racine du dépôt.

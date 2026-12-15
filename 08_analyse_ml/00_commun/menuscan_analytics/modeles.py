@@ -344,3 +344,73 @@ def derive_variables(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
             p = psi(ref[v], g[v])
             lignes.append({"mois_observe": pd.Timestamp(m), "variable": v, "psi": p, "niveau": niveau_psi(p)})
     return pd.DataFrame(lignes)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Groupe témoin (évolutions 2.2, amélioration A4, PO-13 tranché : 20 % des alertes, tirage mensuel)
+# ---------------------------------------------------------------------------------------------------------------
+PART_TEMOIN = 0.20
+
+
+def _tirage(etablissement_id: str, mois: pd.Timestamp) -> float:
+    """Nombre pseudo-aléatoire entre 0 et 1, reproductible : le même établissement et le même mois donnent toujours
+    le même tirage, sur tous les postes (empreinte SHA-256, pas de graine globale)."""
+    import hashlib
+    h = hashlib.sha256(f"menuscan-a4|{etablissement_id}|{pd.Timestamp(mois):%Y-%m}".encode()).hexdigest()
+    return int(h[:15], 16) / 16 ** 15
+
+
+def tirer_temoin(alertes: pd.DataFrame, part: float = PART_TEMOIN) -> pd.Series:
+    """Groupe de chaque alerte (« temoin » ou « contact ») : chaque mois, les part × alertes (arrondi au plus proche)
+    dont le tirage est le plus petit vont au groupe témoin, à ne pas appeler ce mois-là.
+    alertes : colonnes etablissement_id et mois, une ligne par établissement en alerte."""
+    u = pd.Series([_tirage(e, m) for e, m in zip(alertes["etablissement_id"], alertes["mois"])], index=alertes.index)
+    rang = u.groupby(alertes["mois"]).rank(method="first")
+    n_temoin = alertes.groupby("mois")["etablissement_id"].transform(lambda s: int(np.floor(part * len(s) + 0.5)))
+    return pd.Series(np.where(rang <= n_temoin, "temoin", "contact"), index=alertes.index)
+
+
+def groupes_temoin(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
+    """Alertes de chaque mois, de la période de test au mois d'arrêté, avec leur groupe (témoin ou contact).
+    panel : features.panel(avec_mois_a_scorer=True). Les alertes sont celles du score de nuit (scorer)."""
+    from . import temporal_split
+    mois = [m for m in sorted(panel["mois"].unique()) if pd.Timestamp(m) >= temporal_split.DEBUT_TEST]
+    h = historique(params, panel, mois)
+    a = h[h["alerte"]][["etablissement_id", "mois", "probabilite"]].reset_index(drop=True)
+    a["groupe"] = tirer_temoin(a)
+    return a
+
+
+def mesure_temoin(groupes: pd.DataFrame, panel: pd.DataFrame, n_bootstrap: int = 1000, graine: int = 42) -> pd.DataFrame:
+    """Taux de résiliation le mois suivant, alertes contactées contre groupe témoin, mois par mois et sur l'ensemble.
+
+    Campagne simulée : le jeu de données n'a pas de contacts passés ; on fait comme si toutes les alertes hors témoin
+    avaient été appelées. Le générateur n'a injecté aucun effet des appels : l'écart attendu est nul.
+    Écart = taux témoin − taux contact (en points), intervalle à 95 % par bootstrap par établissement sur l'ensemble.
+    Seuls les mois dont la cible est connue comptent."""
+    d = groupes.merge(panel[["etablissement_id", "mois", "resilie_mois_suivant"]], on=["etablissement_id", "mois"])
+    d = d.dropna(subset=["resilie_mois_suivant"])
+    d["y"] = d["resilie_mois_suivant"].astype(int)
+
+    def ligne(g, periode, mois=None):
+        c, t = g[g.groupe == "contact"], g[g.groupe == "temoin"]
+        tc = c.y.mean() if len(c) else None
+        tt = t.y.mean() if len(t) else None
+        return {"periode": periode, "mois_observe": mois, "alertes_contact": len(c), "resiliations_contact": int(c.y.sum()),
+                "alertes_temoin": len(t), "resiliations_temoin": int(t.y.sum()), "taux_contact": tc, "taux_temoin": tt,
+                "ecart_points": None if tc is None or tt is None else 100 * (tt - tc), "bas_95": None, "haut_95": None}
+
+    lignes = [ligne(g, f"{pd.Timestamp(m):%m/%Y}", pd.Timestamp(m)) for m, g in d.groupby("mois")]
+    total = ligne(d, f"Ensemble ({pd.Timestamp(d.mois.min()):%m/%Y} à {pd.Timestamp(d.mois.max()):%m/%Y})")
+    etabs = d["etablissement_id"].unique()
+    index = {e: np.flatnonzero(d["etablissement_id"].to_numpy() == e) for e in etabs}
+    y, temoin = d["y"].to_numpy(), (d["groupe"] == "temoin").to_numpy()
+    rng, ecarts = np.random.default_rng(graine), []
+    for _ in range(n_bootstrap):
+        i = np.concatenate([index[e] for e in rng.choice(etabs, size=len(etabs), replace=True)])
+        if temoin[i].any() and (~temoin[i]).any():
+            ecarts.append(100 * (y[i][temoin[i]].mean() - y[i][~temoin[i]].mean()))
+    total["bas_95"], total["haut_95"] = float(np.percentile(ecarts, 2.5)), float(np.percentile(ecarts, 97.5))
+    out = pd.DataFrame(lignes + [total])
+    out["campagne"] = "simulée"
+    return out

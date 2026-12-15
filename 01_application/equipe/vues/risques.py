@@ -73,14 +73,20 @@ with onglets[0]:
     tableau = pd.DataFrame({
         "Établissement": vue.nom_etablissement + " · " + vue.nom_ville, "Code": vue.etablissement_id,
         "Formule": vue.nom_formule, "Risque": vue.probabilite.astype(float), "Évolution": vue.evolution,
+        # Groupe témoin (amélioration A4, PO-13) : 20 % des alertes du mois, tirées au hasard, à ne pas appeler
+        "Groupe témoin": vue.groupe.map(lambda g: "ne pas appeler" if g == "temoin" else ""),
         "MRR (DT HT)": vue.mrr_ht.astype(float), "Perte attendue (DT HT)": vue.perte_attendue,
-        "Dernier contact": vue.etablissement_id.map(contact), "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
+        "Dernier contact": vue.etablissement_id.map(contact),
+        "Ce qui augmente le risque": facteurs, "Gérant": vue.gerant_prenom})
     petite = st.column_config.Column(width=80)
     st.caption("Cliquez sur une ligne pour ouvrir la Vue 360 de l'établissement et noter un contact. "
                "Évolution : écart avec le score du mois précédent ; « nouvelle alerte » ou « bond » (risque au moins doublé "
-               "et au moins 5 points de plus) signale un établissement à appeler en priorité.")
+               "et au moins 5 points de plus) signale un établissement à appeler en priorité. Groupe témoin : 20 % des alertes "
+               "du mois, tirées au hasard, à ne pas appeler ce mois-ci pour mesurer l'effet des appels (Pilotage ML).")
     sel = st.dataframe(tableau.style.format({"Risque": pct, "MRR (DT HT)": fr(0), "Perte attendue (DT HT)": fr(1)}, na_rep="–")
-                       .apply(lambda col: ["color:#B91C1C;font-weight:600" if b else "" for b in vue.bond], subset=["Évolution"]),
+                       .apply(lambda col: ["color:#B91C1C;font-weight:600" if b else "" for b in vue.bond], subset=["Évolution"])
+                       .apply(lambda col: ["color:#6D28D9;font-weight:600" if g == "temoin" else "" for g in vue.groupe],
+                              subset=["Groupe témoin"]),
                        hide_index=True, width="stretch",
                        placeholder="–", height=min(38 + 35 * max(len(tableau), 1), 560), on_select="rerun",
                        selection_mode="single-row", key="tableau_risques",
@@ -88,6 +94,7 @@ with onglets[0]:
                                       "Perte attendue (DT HT)": st.column_config.Column(width=150),
                                       "Évolution": st.column_config.Column(width=170),
                                       "Dernier contact": st.column_config.Column(width=150),
+                                      "Groupe témoin": st.column_config.Column(width=120),
                                       "Ce qui augmente le risque": st.column_config.Column(width=280)})
     if sel.selection.rows:
         st.session_state.vue360_ouvrir = vue.etablissement_id.iloc[sel.selection.rows[0]]

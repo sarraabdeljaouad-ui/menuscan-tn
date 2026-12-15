@@ -8,6 +8,8 @@ avec le même modèle, pour repérer les établissements dont le risque bondit d
 Depuis la tâche 13 (amélioration A5) : publie le suivi de la dérive du modèle, c'est-à-dire l'AUC mois par mois et
 l'AUC glissante sur 3 mois de la période de test (table suivi_derive), et le PSI de chaque variable du modèle contre
 l'apprentissage, jusqu'au mois d'arrêté (table derive_variables). Page Pilotage ML de l'application.
+Depuis l'amélioration A4 (PO-13) : tire chaque mois 20 % des alertes dans un groupe témoin à ne pas appeler (table
+groupe_temoin) et mesure l'écart de résiliation contre les alertes contactées, sur une campagne simulée (mesure_temoin).
 Les règles d'association et les élasticités ne changent qu'avec une nouvelle analyse : elles ne sont pas touchées.
 
 Usage, depuis la racine du dépôt :
@@ -47,6 +49,8 @@ def main():
 
     suivi = modeles.suivi_derive(params, panel[panel["mois"] <= temporal_split.DERNIER_MOIS_PANEL])
     derive = modeles.derive_variables(params, panel)
+    groupes = modeles.groupes_temoin(params, panel)
+    mesure = modeles.mesure_temoin(groupes, panel)
 
     tables = {
         "score_resiliation": scores.assign(mois_observe=scores["mois"].dt.date, version_modele=params["version"])
@@ -59,6 +63,10 @@ def main():
         "suivi_derive": suivi.assign(mois_observe=suivi["mois_observe"].dt.date, version_modele=params["version"])
         .round({"auc_mois": 3, "auc_glissante": 3, "bas_95": 3, "haut_95": 3}),
         "derive_variables": derive.assign(mois_observe=derive["mois_observe"].dt.date).round({"psi": 4}),
+        "groupe_temoin": groupes.assign(mois_observe=groupes["mois"].dt.date)
+        [["etablissement_id", "mois_observe", "probabilite", "groupe"]].round({"probabilite": 5}),
+        "mesure_temoin": mesure.assign(mois_observe=mesure["mois_observe"].dt.date)
+        .round({"taux_contact": 4, "taux_temoin": 4, "ecart_points": 2, "bas_95": 2, "haut_95": 2}),
     }
     publication.publier(tables)
     controles = publication.controler()
@@ -69,6 +77,10 @@ def main():
     fortes = derive[(derive["mois_observe"] == derive["mois_observe"].max()) & (derive["niveau"] == "forte")]["variable"]
     print(f"dérive : AUC glissante {dernier_suivi.auc_glissante:.3f} sur 3 mois à fin {dernier_suivi.mois_observe:%m/%Y} "
           f"({dernier_suivi.statut}) ; variables en dérive forte : {', '.join(fortes) or 'aucune'}")
+    ens = mesure.iloc[-1]
+    print(f"groupe témoin : {int((groupes['groupe'] == 'temoin').sum())} témoins sur {len(groupes)} alertes ; {ens.periode} : "
+          f"résiliation {100 * ens.taux_contact:.1f} % contactées (simulé) contre {100 * ens.taux_temoin:.1f} % témoins, "
+          f"écart {ens.ecart_points:+.1f} points [{ens.bas_95:+.1f} ; {ens.haut_95:+.1f}]")
     print(controles.to_string(index=False))
     if (controles["statut"] != "OK").any():
         sys.exit("Contrôle en écart après publication.")

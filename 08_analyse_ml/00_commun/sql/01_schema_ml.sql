@@ -54,6 +54,32 @@ create table if not exists ml.derive_variables (
     primary key (mois_observe, variable)
 );
 
+-- Évolutions 2.2 (amélioration A4, PO-13) : groupe témoin, 20 % des alertes tirées chaque mois, à ne pas appeler
+create table if not exists ml.groupe_temoin (
+    etablissement_id    text not null,
+    mois_observe        date not null,
+    probabilite         numeric(7, 5) not null,
+    groupe              text not null check (groupe in ('temoin', 'contact')),
+    publie_le           timestamp not null,
+    primary key (etablissement_id, mois_observe)
+);
+
+create table if not exists ml.mesure_temoin (
+    periode                 text primary key,
+    mois_observe            date,
+    alertes_contact         integer not null,
+    resiliations_contact    integer not null,
+    alertes_temoin          integer not null,
+    resiliations_temoin     integer not null,
+    taux_contact            numeric(6, 4),
+    taux_temoin             numeric(6, 4),
+    ecart_points            numeric(6, 2),
+    bas_95                  numeric(6, 2),
+    haut_95                 numeric(6, 2),
+    campagne                text not null,
+    publie_le               timestamp not null
+);
+
 create table if not exists ml.candidat_commande (
     etablissement_id        text primary key,
     sessions_table_jour_3m  numeric(8, 4) not null,
