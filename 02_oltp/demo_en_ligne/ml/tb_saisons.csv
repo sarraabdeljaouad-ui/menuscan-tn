@@ -1,0 +1,17 @@
+etablissement_id,annee,date_debut,date_fin,jours,commandes_servies,ca_servi,panier_moyen,part_soir,commandes_par_jour,plats_en_tete,annee_precedente,ca_precedent,commandes_precedentes,panier_precedent,part_soir_precedente,commandes_par_jour_precedentes,plats_en_tete_precedents
+ETB0005,2024,2024-03-11,2024-04-09,30,35,613.800,17.537,0.9714,1.17,"Chicha menthe, Capucin, Eau minérale 0,5 L",,,,,,,
+ETB0005,2025,2025-03-01,2025-03-29,29,54,1078.500,19.972,0.9444,1.86,"Chicha menthe, Gaufre chocolat, Jus d'orange",2024,613.800,35,17.537,0.9714,1.17,"Chicha menthe, Capucin, Eau minérale 0,5 L"
+ETB0005,2026,2026-02-19,2026-03-19,29,48,1019.400,21.238,0.8958,1.66,"Chicha menthe, Gaufre chocolat, Chocolat chaud",2025,1078.500,54,19.972,0.9444,1.86,"Chicha menthe, Gaufre chocolat, Jus d'orange"
+ETB0019,2025,2025-03-01,2025-03-29,29,66,1893.200,28.685,0.9545,2.28,"Chicha raisin, Chicha pomme, Thé aux pignons",,,,,,,
+ETB0019,2026,2026-02-19,2026-03-19,29,60,1954.700,32.578,0.9333,2.07,"Chicha pomme, Chicha raisin, Thé aux pignons",2025,1893.200,66,28.685,0.9545,2.28,"Chicha raisin, Chicha pomme, Thé aux pignons"
+ETB0057,2025,2025-03-01,2025-03-29,29,13,349.400,26.877,1.0000,0.45,"Mojito sans alcool, Tacos poulet, Frites fromage",,,,,,,
+ETB0057,2026,2026-02-19,2026-03-19,29,18,388.500,21.583,0.9444,0.62,"Burger poulet, Crème caramel, Frites fromage",2025,349.400,13,26.877,1.0000,0.45,"Mojito sans alcool, Tacos poulet, Frites fromage"
+ETB0133,2026,2026-02-19,2026-03-19,29,88,1393.400,15.834,0.9545,3.03,"Crêpe fromage, Citronnade, Eau minérale 0,5 L",,,,,,,
+ETB0173,2026,2026-02-19,2026-03-19,29,55,820.600,14.920,0.9455,1.90,"Thé glacé, Capucin, Eau minérale 0,5 L",,,,,,,
+ETB0184,2026,2026-02-19,2026-03-19,29,51,728.600,14.286,0.9608,1.76,"Thé vert, Mille-feuille, Infusion verveine",,,,,,,
+ETB0185,2026,2026-02-19,2026-03-19,29,35,581.800,16.623,0.9143,1.21,"Infusion verveine, Crêpe Nutella, Thé vert",,,,,,,
+ETB0193,2026,2026-02-19,2026-03-19,29,63,1062.900,16.871,0.8889,2.17,"Cappuccino, Soda canette, Thé à la menthe",,,,,,,
+ETB0205,2026,2026-02-19,2026-03-19,29,66,1049.500,15.902,0.9545,2.28,"Pancakes, Gaufre chocolat, Cappuccino",,,,,,,
+ETB0208,2026,2026-02-19,2026-03-19,29,14,289.300,20.664,0.7143,0.48,"Salade verte, Burger classique, Tacos viande hachée",,,,,,,
+ETB0216,2026,2026-02-19,2026-03-19,29,42,690.100,16.431,0.8333,1.45,"Frites fromage, Frites, Crème caramel",,,,,,,
+ETB0240,2026,2026-02-19,2026-03-19,29,5,297.900,59.580,1.0000,0.17,"Brochettes de poulet, Soda canette, Poisson du jour",,,,,,,

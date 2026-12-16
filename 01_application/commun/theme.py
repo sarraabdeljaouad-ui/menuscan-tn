@@ -8,8 +8,8 @@ MARINE, BLEU, CLAIR, FOND, BORD = "#1E3A8A", "#1D4ED8", "#DBE7FF", "#F3F6FC", "#
 TEXTE, GRIS, ORANGE = "#0F172A", "#475569", "#F59E0B"
 VIOLET, VIOLET_CLAIR = "#5B21B6", "#EDE9FE"  # servi, à encaisser
 CASES = {  # plan de salle : état -> (libellé, fond, texte), du plus urgent au moins urgent
-    "appel": ("Appel", ORANGE, "#422006"), "commande": ("Commande", BLEU, "#FFFFFF"),
-    "encaisser": ("À encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#64748B")}
+    "appel": ("Appel", ORANGE, "#422006"), "commande": ("Commande en cours", BLEU, "#FFFFFF"),
+    "encaisser": ("Servi, à encaisser", VIOLET_CLAIR, VIOLET), "menu": ("Menu ouvert", CLAIR, MARINE), "libre": ("Libre", "#F1F5F9", "#475569")}  # V9 : contraste 7,0 au lieu de 4,34
 
 CSS = f"""
 <style>
@@ -18,7 +18,7 @@ CSS = f"""
 .block-container {{ padding-top: 2.2rem; }}
 [class*="st-key-carte"] [data-testid="stHorizontalBlock"], .st-key-barre [data-testid="stHorizontalBlock"], .st-key-entete [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 8px; }}
 [class*="st-key-carte"] [data-testid="stColumn"], .st-key-barre [data-testid="stColumn"], .st-key-entete [data-testid="stColumn"] {{ min-width: 0 !important; }}
-[class*="st-key-carte"] .stButton button {{ min-height: 38px; padding: 0 6px; }}
+[class*="st-key-carte"] .stButton button {{ min-height: 44px; padding: 0 6px; }}
 [data-testid="stIconMaterial"], .material-symbols-rounded {{ font-family: "Material Symbols Rounded" !important; }}
 h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sans-serif !important; font-weight: 800 !important; color: {TEXTE}; letter-spacing: -0.01em; }}
 .stApp {{ background: {FOND}; }}
@@ -28,18 +28,38 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [data-testid="stSidebar"] [data-testid="stPopoverButton"] {{ background: transparent !important; border: 1px solid rgba(255,255,255,.3) !important; color: #FFFFFF !important; }}
 [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {{ background: rgba(255,255,255,0.16); }}
 [data-testid="stSidebar"] [data-testid="stSelectbox"] input, [data-testid="stSidebar"] [data-testid="stSelectbox"] button, [data-testid="stSidebar"] [data-testid="stSelectbox"] [role="group"] {{ color: {TEXTE} !important; -webkit-text-fill-color: {TEXTE}; background: #FFFFFF; }}
-.st-key-entete .stButton button {{ background: transparent !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px; min-height: 40px; }}
+.st-key-entete .stButton button {{ background: transparent !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px; min-height: 44px; }}
 [data-testid="stButtonGroup"] button[data-selected="true"] {{ background: {BLEU} !important; border-color: {BLEU} !important; }}
 [data-testid="stButtonGroup"] button[data-selected="true"] p {{ color: #FFFFFF !important; }}
-.stButton button, .stFormSubmitButton > button {{ border-radius: 12px; min-height: 42px; font-weight: 600; }}
+.stButton button, .stFormSubmitButton > button, [data-testid="stPopover"] button {{ border-radius: 12px; min-height: 44px; font-weight: 600; }}  /* V8 : 44 px au moins */
 .stButton button[kind="primary"] {{ background: {BLEU}; border-color: {BLEU}; }}
 .stTextInput input, .stTextArea textarea {{ border-radius: 14px; }}
 [class*="st-key-carte"] {{ background: #FFFFFF; border-radius: 18px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
-[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; min-height: 260px; }}
+[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; }}  /* V2 : plus de hauteur fixe, une colonne vide reste basse */
 .st-key-entete {{ background: {MARINE}; border-radius: 0 0 24px 24px; padding: 18px 18px 22px; }}
 .st-key-entete * {{ color: #FFFFFF; }}
 .st-key-barre {{ position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(680px, calc(100% - 28px)); z-index: 999; background: #FFFFFF; border-radius: 20px; padding: 8px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }}
 .st-key-barre .stButton button[kind="primary"] {{ background: {MARINE}; border-color: {MARINE}; min-height: 52px; font-size: 16px; }}
+/* Client 3 et 4 (tâche 12) : stepper du panier, bouton d'envoi collé en bas, boutons du suivi */
+[class*="st-key-pas_"] {{ border: 1px solid #CBD5E1; border-radius: 14px; padding: 0 4px; background: #FFFFFF; }}
+[class*="st-key-pas_"] .stButton button {{ font-size: 22px; font-weight: 600; color: #0F172A; min-height: 44px; }}
+.st-key-barre_envoi {{ position: sticky; bottom: 0; z-index: 50; background: #F4F6FB; padding: 10px 0 6px; }}
+.st-key-barre_envoi .stButton button {{ min-height: 56px; font-size: 17px; font-weight: 700; }}
+.st-key-autre_chose .stButton button {{ background: #FFFFFF; border: 1px solid #CBD5E1; color: {BLEU}; font-weight: 700; min-height: 60px; }}
+[class*="st-key-cloche_suivi"] button {{ background: #FEF3C7 !important; border: 1px solid #FCD34D !important; color: #422006 !important; min-height: 60px; font-weight: 700; }}
+.st-key-b_demande_add .stButton button {{ background: {MARINE}; border-color: {MARINE}; min-height: 52px; font-weight: 700; }}
+/* Tableaux des maquettes (tâche 12 bis) */
+.st-key-bandeau_encaisser {{ background: #EDE9FE; border-radius: 14px; padding: 6px 16px; color: #4C1D95; }}
+.st-key-bandeau_encaisser .stButton button {{ color: #5B21B6; font-weight: 700; }}
+.tab-maquette {{ overflow-x: auto; }}
+.tab-maquette table {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
+.tab-maquette table, .tab-maquette th, .tab-maquette td, .tab-maquette tr {{ border-left: none !important; border-right: none !important; border-top: none !important; }}
+.tab-maquette table {{ border: none !important; }}
+.grille {{ margin-bottom: 14px; }}
+.tab-maquette th {{ background: #F8FAFD; color: #475569; font-weight: 600; font-size: 13px; padding: 10px 12px; border-bottom: 1px solid #E2E8F5 !important; white-space: nowrap; }}
+.tab-maquette td {{ padding: 10px 12px; border-bottom: 1px solid #EEF2F8 !important; color: #0F172A; }}
+.tab-maquette tr.total td {{ border-bottom: none !important; border-top: 1px solid #E2E8F5 !important; }}
+.tab-maquette tbody tr:hover td {{ background: #F8FAFF; }}
 .espace-bas {{ height: 96px; }}
 .badge {{ display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }}
 .kpi {{ background: #FFFFFF; border-radius: 20px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); height: 100%; }}
@@ -49,14 +69,68 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .grille {{ display: grid; gap: 14px; }}
 .st-key-plan [data-testid="stHorizontalBlock"], [class*="st-key-appel_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 6px; }}
 .st-key-plan [data-testid="stColumn"], [class*="st-key-appel_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
-[class*="st-key-case_"] .stButton button {{ min-height: 58px; padding: 2px; border: none; line-height: 1.1; border-radius: 12px; }}
-[class*="st-key-case_"] .stButton button p {{ font-size: 10px; font-weight: 600; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-[class*="st-key-case_"] .stButton button p strong {{ display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; }}
+/* Plan de salle (tâche 11, maquette Serveur 1, V3) : grandes cases, numéro en haut, état écrit en 12 px au moins, aligné à gauche */
+[class*="st-key-case_"] .stButton button {{ min-height: 96px; padding: 10px 12px; border: none; line-height: 1.2; border-radius: 16px;
+  display: flex; align-items: stretch; justify-content: flex-start; text-align: left; }}
+[class*="st-key-case_"] .stButton button > div, [class*="st-key-case_"] .stButton button [data-testid="stMarkdownContainer"] {{ width: 100%; text-align: left; justify-content: flex-start; }}
+[class*="st-key-case_"] .stButton button p {{ font-size: 13px; font-weight: 600; color: inherit !important; white-space: normal; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; min-height: 74px; margin: 0; }}
+[class*="st-key-case_"] .stButton button p strong {{ display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; }}
+[class*="st-key-case_"] .stButton button p {{ word-break: normal; overflow-wrap: normal; hyphens: none; }}
+@media (max-width: 640px) {{
+  [class*="st-key-case_"] .stButton button {{ padding: 8px; min-height: 84px; }}
+  [class*="st-key-case_"] .stButton button p {{ font-size: 12px; min-height: 66px; }}
+  [class*="st-key-case_"] .stButton button p strong {{ font-size: 20px; }}
+  .st-key-service [data-testid="stHorizontalBlock"]:has(.st-key-file) {{ flex-direction: column-reverse; }}  /* téléphone : la file avant le plan */
+}}
+/* Fenêtre d'une table (tâche 12, maquette Serveur 2) */
+[class*="st-key-f_commande_"], [class*="st-key-f_addition_"] {{ background: #FFFFFF; border-radius: 20px; padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+[class*="st-key-b_liberer_"] .stButton button {{ background: #0F172A; border-color: #0F172A; color: #FFFFFF; min-height: 52px; font-weight: 700; }}
+[class*="st-key-b_liberer_"] .stButton button:disabled {{ background: #CBD5E1; border-color: #CBD5E1; }}
+[class*="st-key-prendre_cmd_"] .stButton button {{ border: 2px dashed #CBD5E1; background: transparent; min-height: 48px; font-weight: 600; }}
+.legende-plan {{ display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: #334155; margin: 2px 0 10px; }}
+.legende-plan span.c {{ width: 16px; height: 16px; border-radius: 4px; display: inline-block; vertical-align: -3px; margin-right: 6px; }}
+/* File « À faire maintenant » */
+.st-key-file {{ background: #FFFFFF; border-radius: 22px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+[class*="st-key-tache_"] {{ border: 1px solid {BORD}; border-radius: 16px; padding: 12px 14px; }}
+[class*="st-key-tache_"] .stButton button {{ min-height: 44px; font-weight: 700; }}
+[class*="st-key-tache_appel_"] .stButton button, [class*="st-key-tache_addition_"] .stButton button {{ background: {ORANGE}; border-color: {ORANGE}; color: #422006; }}
+[class*="st-key-tache_servir_"] .stButton button {{ background: {BLEU}; border-color: {BLEU}; color: #FFFFFF; }}
+[class*="st-key-tache_nouvelle_"] .stButton button {{ background: #EEF3FF; border-color: #EEF3FF; color: {BLEU}; }}
+[class*="st-key-tache_verifier_"] .stButton button {{ background: {VIOLET_CLAIR}; border-color: {VIOLET_CLAIR}; color: {VIOLET}; }}
 [class*="st-key-case_"] .stButton button:hover {{ filter: brightness(0.95); outline: 2px solid {MARINE}; }}
 [class*="st-key-appel_"] {{ background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 16px; padding: 10px 14px; }}
 .st-key-barre [data-testid="stPopover"] button {{ min-height: 52px; border-radius: 12px; }}
 [class*="st-key-carte_art_"] {{ position: relative; }}
 [class*="st-key-voile_"] {{ position: absolute !important; inset: 0; width: auto !important; z-index: 1; margin: 0 !important; }}
+.st-key-bandeau_cartes {{ background: #EFF5FF; border: 1px solid #C9D9F5; border-radius: 18px; padding: 14px 18px; }}
+.st-key-tableau_menu {{ background: #FFFFFF; border-radius: 18px; padding: 6px 16px 10px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+.st-key-tableau_menu [data-testid="stHorizontalBlock"] {{ border-bottom: 1px solid #EEF2F8; padding: 6px 0 12px; flex-wrap: nowrap !important; }}
+.st-key-tableau_menu [data-testid="stColumn"] {{ min-width: 0 !important; }}
+.st-key-tableau_menu .stButton button, .st-key-tableau_menu [data-testid="stPopover"] button {{ min-height: 44px; }}
+[class*="st-key-compteur_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 8px; }}
+[class*="st-key-compteur_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
+[class*="st-key-compteur_"] .stButton button {{ min-height: 44px; border-radius: 12px; }}
+[class*="st-key-compteur_"] .stButton button p {{ font-size: 26px; font-weight: 700; line-height: 1; }}
+[class*="st-key-compteur_"] .stMarkdown p, [class*="st-key-compteur_"] .stMarkdown div {{ margin: 0; line-height: 44px; }}
+.st-key-populaires {{ background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 10px 12px; }}
+.st-key-populaires [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap !important; gap: 8px; }}
+.st-key-populaires [data-testid="stColumn"] {{ flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; }}
+.st-key-populaires .stButton button {{ min-height: 44px; border-radius: 16px; background: #FFFFFF; padding: 4px 10px; }}
+.st-key-populaires .stButton button p {{ white-space: nowrap; font-size: 14px; }}
+[class*="st-key-recherche_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: 6px; }}
+[class*="st-key-recherche_"] [data-testid="stColumn"] {{ min-width: 0 !important; }}
+[class*="st-key-defil_"] {{ position: relative; padding: 0 46px; }}
+[class*="st-key-defil_"] [role="radiogroup"] {{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }}
+[class*="st-key-defil_"] [role="radiogroup"]::-webkit-scrollbar {{ display: none; }}
+[class*="st-key-defil_"] [role="radiogroup"] button {{ flex: 0 0 auto; }}
+.fleche-defil {{ position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; z-index: 2; }}
+.fleche-defil.gauche {{ left: 0; }}
+.fleche-defil.droite {{ right: 0; }}
+.fleche-defil:disabled {{ color: #CBD5E1; cursor: default; }}
+[class*="st-key-carte_parcours"], [class*="st-key-carte_affluence"], .st-key-carte_regarder, .st-key-carte_appels_stats {{ background: #FFFFFF; border-radius: 18px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
+.st-key-kpi_tb .kpi .v {{ font-size: 26px !important; white-space: nowrap; }}
+.entete-menu {{ font-size: 14px; font-weight: 600; color: #475569; }}
 [class*="st-key-voile_"] .stButton, [class*="st-key-voile_"] button {{ width: 100% !important; height: 100% !important; opacity: 0; cursor: pointer; }}
 [class*="st-key-carte_art_"] [data-testid="stElementContainer"]:not([class*="st-key-voile_"]),
 [class*="st-key-carte_art_"] [data-testid="stHorizontalBlock"] {{ position: relative; z-index: 2; pointer-events: none; }}
@@ -69,7 +143,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [class*="st-key-a_"] {{ align-self: flex-end !important; }}
 [class*="st-key-a_"] .stButton {{ justify-content: flex-end; }}
 [class*="st-key-p_"] .stButton button, [class*="st-key-m_"] .stButton button,
-[class*="st-key-pp_"] .stButton button, [class*="st-key-pm_"] .stButton button {{ width: 36px !important; height: 36px; min-height: 36px !important; border-radius: 50% !important; padding: 0 !important; }}
+[class*="st-key-pp_"] .stButton button, [class*="st-key-pm_"] .stButton button {{ width: 44px !important; height: 44px; min-height: 44px !important; border-radius: 50% !important; padding: 0 !important; }}
 [class*="st-key-a_"] .stButton button p, [class*="st-key-p_"] .stButton button p, [class*="st-key-pp_"] .stButton button p {{ font-size: 22px; font-weight: 500; line-height: 1; }}
 /* Panier vide : seule la cloche reste, en bas à gauche (les boutons de Streamlit Cloud sont à droite) */
 .st-key-cloche_flottante {{ position: fixed; bottom: 14px; left: 14px; width: auto !important; z-index: 999; }}
@@ -81,7 +155,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 [class*="st-key-case_commande_"] .stButton button {{ background: {BLEU}; color: #FFFFFF; }}
 [class*="st-key-case_encaisser_"] .stButton button {{ background: {VIOLET_CLAIR}; color: {VIOLET}; }}
 [class*="st-key-case_menu_"] .stButton button {{ background: {CLAIR}; color: {MARINE}; }}
-[class*="st-key-case_libre_"] .stButton button {{ background: #F1F5F9; color: #64748B; }}
+[class*="st-key-case_libre_"] .stButton button {{ background: #F1F5F9; color: #475569; outline: 2px dashed #CBD5E1; outline-offset: -2px; }}  /* V9 */
 </style>
 """
 
@@ -183,3 +257,97 @@ def icone_categorie(nom_categorie, rang, cle=None):
     return (f'<div style="width:52px;height:52px;flex:none;border-radius:14px;background:{fond};display:flex;align-items:center;justify-content:center">'
             f'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{MARINE}" stroke-width="1.8" '
             f'stroke-linecap="round" stroke-linejoin="round"><path d="{ICONES[cle]}"/></svg></div>')
+
+
+
+_SCRIPT_DEFIL = """<script>
+// Évolutions 2.2 : flèches ‹ › qui font glisser la rangée de catégories d'une bulle à la fois (la rangée reste entière).
+const doc = window.parent.document;
+function pas(rg, sens) {
+  const r = rg.getBoundingClientRect();
+  const bulles = [...rg.querySelectorAll('button')];
+  if (sens > 0) {
+    const b = bulles.find(x => x.getBoundingClientRect().right > r.right + 1);
+    return b ? b.getBoundingClientRect().right - r.right + 8 : 0;
+  }
+  const b = bulles.slice().reverse().find(x => x.getBoundingClientRect().left < r.left - 1);
+  return b ? b.getBoundingClientRect().left - r.left - 8 : 0;
+}
+function installer() {
+  doc.querySelectorAll('[class*="st-key-defil_"]').forEach(c => {
+    const rg = c.querySelector('[role="radiogroup"]');
+    if (!rg) return;
+    let g = c.querySelector(':scope > .fleche-defil.gauche'), d = c.querySelector(':scope > .fleche-defil.droite');
+    if (!g) {
+      g = doc.createElement('button'); g.className = 'fleche-defil gauche'; g.type = 'button'; g.textContent = '\u2039';
+      g.title = 'Catégorie précédente'; c.appendChild(g);
+      d = doc.createElement('button'); d.className = 'fleche-defil droite'; d.type = 'button'; d.textContent = '\u203a';
+      d.title = 'Catégorie suivante'; c.appendChild(d);
+    }
+    const maj = () => {
+      g.disabled = rg.scrollLeft <= 1;
+      d.disabled = rg.scrollLeft + rg.clientWidth >= rg.scrollWidth - 1;
+    };
+    g.onclick = () => rg.scrollBy({left: pas(rg, -1), behavior: 'smooth'});
+    d.onclick = () => rg.scrollBy({left: pas(rg, 1), behavior: 'smooth'});
+    rg.onscroll = maj;
+    maj();
+  });
+}
+installer();
+setInterval(installer, 400);
+</script>"""
+
+
+def pills_defilantes(label, options, key, default=None, format_func=str):
+    """Rangée de bulles (st.pills) qui reste entière sur une ligne, avec deux flèches ‹ › qui la font glisser d'une bulle
+    (évolutions 2.2). Les flèches sont ajoutées dans la page par un petit script : elles ne relancent pas l'application."""
+    import streamlit.components.v1 as components
+    with st.container(key=f"defil_{key}"):
+        choix = st.pills(label, options, default=default, key=key, format_func=format_func, label_visibility="collapsed")
+    components.html(_SCRIPT_DEFIL, height=0)
+    return choix
+
+
+# ---------- Tableaux et pastilles des maquettes (tâche 12 bis, passe visuelle Gérant 4 à 7 et Succès client 2) ----------
+def badge(texte, fond="#F1F5F9", couleur="#334155"):
+    return (f'<span style="display:inline-block;background:{fond};color:{couleur};border-radius:999px;padding:2px 10px;'
+            f'font-size:12px;font-weight:700;white-space:nowrap">{texte}</span>')
+
+
+def tableau_html(entetes, lignes, droite=(), total=None, gras=(), note=None):
+    """Tableau HTML au style des maquettes : en-tête gris clair, lignes fines, colonnes numériques à droite.
+    entetes : libellés ; lignes : listes de cellules déjà formatées (HTML permis) ; droite : indices alignés à droite ;
+    total : ligne finale en gras ; gras : indices de colonnes en gras ; note : texte gris sous le tableau."""
+    def cellule(i, v, balise="td", fort=False):
+        al = "right" if i in droite else "left"
+        poids = "font-weight:700;" if (fort or i in gras) else ""
+        return f'<{balise} style="text-align:{al};{poids}">{v}</{balise}>'
+    tete = "".join(cellule(i, h, "th") for i, h in enumerate(entetes))
+    corps = "".join("<tr>" + "".join(cellule(i, v) for i, v in enumerate(l)) + "</tr>" for l in lignes)
+    if total:
+        corps += '<tr class="total">' + "".join(cellule(i, v, fort=True) for i, v in enumerate(total)) + "</tr>"
+    bas = f'<div style="font-size:13px;color:#475569;margin-top:8px">{note}</div>' if note else ""
+    return f'<div class="tab-maquette"><table><thead><tr>{tete}</tr></thead><tbody>{corps}</tbody></table></div>{bas}'
+
+
+# Ajout AJ-4 (évolutions 2.2, PO-A3) : bandeau de la démonstration publique, dans les deux applications.
+# Seulement si DEMO_EN_LIGNE vaut « 1 » (db.demo_en_ligne()). La note complète est dans docs/3-Exploitation.
+NOTE_DONNEES = "https://github.com/sarraabdeljaouad-ui/menuscan-tn/blob/main/docs/3-Exploitation/Protection%20des%20donnees.md"
+BANDEAU_DEMO = {
+    "fr": ("Démonstration publique : n'y saisissez aucune donnée personnelle réelle (nom, téléphone, e-mail). "
+           "Tout est effacé chaque nuit.", "Protection des données"),
+    "ar": ("عرض توضيحي عام: لا تُدخل أي بيانات شخصية حقيقية (الاسم، الهاتف، البريد الإلكتروني). "
+           "يُحذف كل شيء كل ليلة.", "حماية البيانات"),
+}
+
+
+def bandeau_demo(langues=("fr",)):
+    """Bandeau jaune « pas de données personnelles réelles », dans une ou deux langues (AJ-4)."""
+    lignes = "".join(
+        f'<div dir="{"rtl" if l == "ar" else "ltr"}" style="text-align:{"right" if l == "ar" else "left"}">'
+        f'{BANDEAU_DEMO[l][0]} <a href="{NOTE_DONNEES}" target="_blank" rel="noopener" style="color:#7C2D12;font-weight:600">'
+        f'{BANDEAU_DEMO[l][1]}</a></div>' for l in langues)
+    st.markdown(f'<div role="note" style="background:#FEF3C7;border:1px solid #FCD34D;color:#7C2D12;border-radius:12px;'
+                f'padding:8px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.45">{lignes}</div>', unsafe_allow_html=True)
+

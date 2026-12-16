@@ -5,8 +5,9 @@
   1. convertit les 20 fichiers Parquet de 03_generateur/demo_data en CSV, au format de la couche de référence,
      en décalant toutes les dates d'un nombre entier de semaines pour que la dernière journée d'activité du jeu
      (30/06/2026) tombe dans les 7 derniers jours : les tableaux du gérant ne sont jamais vides ;
-  2. lance 02_oltp/charger_base_app.py --reinitialiser : schéma, chargement, 12 migrations, contrôles qualité ;
-  3. charge les résultats ML des 20 établissements (02_oltp/demo_en_ligne/ml/) et note la copie dans ml_copie ;
+  2. lance 02_oltp/charger_base_app.py --reinitialiser : schéma, chargement, migrations, contrôles qualité ;
+  3. charge les résultats ML et les indicateurs de la Vue 360 des établissements de la démo (02_oltp/demo_en_ligne/ml/)
+     et note la copie dans ml_copie ;
   4. recrée les séquences d'identifiants, supprimées avec le schéma : une application restée allumée pendant
      la remise à zéro ne les recrée pas (elle ne le fait qu'au démarrage) et planterait à la première commande.
 
@@ -66,7 +67,13 @@ def decaler(table, jours):
     return table
 
 
-ML = ["ml_score_resiliation", "ml_candidat_commande", "ml_recommandation_plat", "ml_registre_modele"]
+# Résultats ML et, depuis les évolutions 2.2, indicateurs de la Vue 360 établissement (même photo que les scores, non décalée)
+ML = ["ml_score_resiliation", "ml_score_historique", "ml_candidat_commande", "ml_recommandation_plat", "ml_registre_modele",
+      "vue360_etablissement", "vue360_usage_mensuel", "vue360_historique", "ingenierie_menu",
+      "tb_indicateurs", "tb_affluence", "tb_appels", "tb_alertes", "ml_suivi_derive", "ml_derive_variables",
+      "ml_groupe_temoin", "ml_mesure_temoin",
+      "ingenierie_historique", "ml_elasticite_categorie", "ml_mesure_ab",
+      "tb_saisons", "suggestion_carte", "prevision_affluence", "prevision_evaluation"]
 
 
 def convertir(dossier, jours):
@@ -138,6 +145,23 @@ def creer_sequences():
         cnx.close()
 
 
+def charger_allergenes():
+    """Allergènes types des recettes, pour la démonstration seulement (voir LISEZMOI_allergenes.md). Liste fermée de l'UE."""
+    lignes = list(csv.DictReader(open(ICI / "allergenes_demo.csv", encoding="utf-8")))
+    cnx = connecter()
+    try:
+        with cnx.cursor() as cur:
+            n = 0
+            for l in lignes:
+                codes = [c for c in (l["allergenes"] or "").split("|") if c]
+                cur.execute("UPDATE menuscan.articles SET allergenes = %s::VARCHAR(20)[] WHERE nom_article = %s", (codes, l["nom_article"]))
+                n += cur.rowcount
+        cnx.commit()
+        print(f"   {n} articles renseignés")
+    finally:
+        cnx.close()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--sans-decalage", action="store_true", help="garde les dates d'origine (janvier à juin 2026)")
@@ -155,6 +179,8 @@ def main():
     charger_ml()
     print("4. Séquences d'identifiants")
     creer_sequences()
+    print("5. Allergènes de démonstration (allergenes_demo.csv)")
+    charger_allergenes()
     print("\nDémonstration prête.")
 
 

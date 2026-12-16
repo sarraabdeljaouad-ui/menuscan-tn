@@ -14,8 +14,12 @@ from sqlalchemy import text
 from . import chargement, config
 
 SCRIPT_DDL = config.RACINE / "00_commun" / "sql" / "01_schema_ml.sql"
-ORDRE = ["score_resiliation", "candidat_commande", "regle_association", "recommandation_plat",
-         "elasticite_categorie", "registre_modele"]
+ORDRE = ["score_resiliation", "score_historique", "candidat_commande", "regle_association", "recommandation_plat",
+         "elasticite_categorie", "registre_modele", "suivi_derive", "derive_variables",
+         "groupe_temoin", "mesure_temoin", "mesure_ab"]
+# Tables publiées seulement par la chaîne de nuit (scorer_resiliation.py, évolutions 2.2 tâche 13) : hors du contrôle P8,
+# qui suit aussi la publication complète du notebook 04
+NUIT = ["suivi_derive", "derive_variables", "groupe_temoin", "mesure_temoin", "mesure_ab"]
 
 
 def creer_schema() -> None:
@@ -71,8 +75,19 @@ CONTROLES = [
     ("P7", "Élasticités : intervalle qui ne contient pas l'estimation",
      "select count(*) from ml.elasticite_categorie where elasticite not between bas_95 and haut_95"),
     ("P8", "Journal : tables jamais publiées",
-     "select count(*) from unnest(array[" + ", ".join(f"'{t}'" for t in ORDRE) + "]) t(nom) "
+     "select count(*) from unnest(array[" + ", ".join(f"'{t}'" for t in ORDRE if t not in NUIT) + "]) t(nom) "
      "where not exists (select 1 from ml.journal_publication j where j.nom_table = t.nom)"),
+    ("P9", "Suivi de la dérive : AUC glissante hors de son intervalle à 95 %",
+     "select count(*) from ml.suivi_derive where auc_glissante not between bas_95 and haut_95"),
+    ("P10", "Suivi de la dérive : mois de test absent (si le suivi est publié)",
+     "select case when count(*) = 0 then 0 else (select count(*) from generate_series('2025-12-01'::date, '2026-11-01'::date, "
+     "interval '1 month') g(m) where not exists (select 1 from ml.suivi_derive s where s.mois_observe = g.m)) end "
+     "from ml.suivi_derive"),
+    ("P11", "Groupe témoin : mois où les témoins ne font pas 20 % des alertes (arrondi au plus proche)",
+     "select count(*) from (select mois_observe, count(*) filter (where groupe = 'temoin') t, count(*) n "
+     "from ml.groupe_temoin group by mois_observe) g where t <> floor(0.20 * n + 0.5)"),
+    ("P12", "Test A/B : taux hors de 0 à 1, ou prises plus nombreuses que les commandes",
+     "select count(*) from ml.mesure_ab where taux not between 0 and 1 or prises > commandes"),
 ]
 
 

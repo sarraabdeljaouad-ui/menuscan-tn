@@ -12,6 +12,7 @@ import hashlib
 import json
 import secrets
 from datetime import date, datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import streamlit as st
@@ -106,7 +107,7 @@ def _preparer(eng):
     with eng.begin() as c:
         ok = c.execute(text("""SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'menuscan' AND table_name = 'migrations')""")).scalar()
         faites = {r[0] for r in c.execute(text("SELECT migration_id FROM migrations"))} if ok else set()
-        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite"} - faites)
+        manquantes = sorted({"001_parcours_commande", "002_comptes_equipe", "003_persistance", "004_service_salle", "005_gestion_menu", "006_gestion_tables", "007_fiche_article", "008_avis", "009_cout_revient", "010_resultats_ml", "011_registre_ml", "012_mode_souhaite", "013_journal_contacts", "014_vue360", "015_historique_scores", "016_ingenierie_menu", "017_menu_saisonnier", "018_tableau_bord", "019_parametres_service", "020_reglements_transferts", "021_partage_suivi"} - faites)
         if manquantes:
             raise MigrationManquante(f"Migration manquante ({', '.join(manquantes)}). Lancer : python 02_oltp/charger_base_app.py --migrer")
         for seq, (table, col, pref, _) in SEQUENCES.items():
@@ -181,8 +182,28 @@ def table_et_etablissement(table_id):
         WHERE t.table_id = :t""", t=table_id, j=maintenant().date())
 
 
+# Visibilité d'un article (évolutions 2.2, migration 017, D-69) : horaires du jour (une fin plus tôt que le début passe minuit)
+# et cartes saisonnières (un article rattaché à une carte n'est visible que pendant ses dates). Les prix ne changent pas.
+VISIBLE_HEURE = """(a.heure_debut IS NULL
+       OR (a.heure_debut < a.heure_fin AND CAST(:h AS TIME) >= a.heure_debut AND CAST(:h AS TIME) < a.heure_fin)
+       OR (a.heure_debut > a.heure_fin AND (CAST(:h AS TIME) >= a.heure_debut OR CAST(:h AS TIME) < a.heure_fin)))"""
+EN_SAISON = """(NOT EXISTS (SELECT 1 FROM articles_carte ac WHERE ac.article_id = a.article_id)
+       OR EXISTS (SELECT 1 FROM articles_carte ac JOIN cartes k USING (carte_id)
+                  WHERE ac.article_id = a.article_id AND CAST(:j AS DATE) BETWEEN k.date_debut AND k.date_fin))"""
+
+# Liste fermée des 14 allergènes de l'UE (PO-10, tranché le 13/12/2026) : code -> (français, arabe). Traduction à relire.
+ALLERGENES = {
+    "gluten": ("Gluten", "الغلوتين"), "crustaces": ("Crustacés", "القشريات"), "oeufs": ("Œufs", "البيض"),
+    "poissons": ("Poissons", "الأسماك"), "arachides": ("Arachides", "الفول السوداني"), "soja": ("Soja", "الصويا"),
+    "lait": ("Lait", "الحليب"), "fruits_a_coque": ("Fruits à coque", "المكسرات"), "celeri": ("Céleri", "الكرفس"),
+    "moutarde": ("Moutarde", "الخردل"), "sesame": ("Sésame", "السمسم"), "sulfites": ("Sulfites", "الكبريتيت"),
+    "lupin": ("Lupin", "الترمس"), "mollusques": ("Mollusques", "الرخويات"),
+}
+
+
 def menu(etablissement_id):
-    """Articles proposés aujourd'hui (entre leur date d'ajout et de retrait, hors rupture du jour), prix en vigueur (DQ-06),
+    """Articles proposés maintenant (entre leur date d'ajout et de retrait, hors rupture du jour, dans leurs horaires et en saison
+    depuis la migration 017), prix en vigueur (DQ-06), allergènes,
     description et rang de popularité sur 30 jours. Le statut_article n'est pas utilisé : c'est une photo à la date d'arrêté du jeu."""
     n = maintenant()
     return lire("""
@@ -192,7 +213,7 @@ def menu(etablissement_id):
             WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_commande BETWEEN :d AND :n
             GROUP BY l.article_id ORDER BY q DESC LIMIT 5)
         SELECT c.categorie_id, c.nom_categorie, c.ordre_affichage, a.article_id, a.nom_article, a.description, p.prix_ttc,
-               (pop.article_id IS NOT NULL) AS populaire
+               (pop.article_id IS NOT NULL) AS populaire, a.allergenes
         FROM articles a
         JOIN categories_menu c USING (categorie_id)
         JOIN articles_prix_historique p ON p.article_id = a.article_id
@@ -201,8 +222,9 @@ def menu(etablissement_id):
         WHERE a.etablissement_id = :e
               AND CAST(:j AS DATE) >= a.date_ajout AND (a.date_retrait IS NULL OR a.date_retrait > CAST(:j AS DATE))
               AND NOT EXISTS (SELECT 1 FROM ruptures r WHERE r.article_id = a.article_id AND r.jour = CAST(:j AS DATE))
+              AND """ + VISIBLE_HEURE + " AND " + EN_SAISON + """
         ORDER BY c.ordre_affichage, (pop.article_id IS NULL), a.nom_article""",
-                e=etablissement_id, j=n.date(), d=n - timedelta(days=30), n=n)
+                e=etablissement_id, j=n.date(), d=n - timedelta(days=30), n=n, h=n.time())
 
 
 def delai_moyen(etablissement_id):
@@ -327,14 +349,15 @@ def etablissements_commande():
 
 def commandes_actives(etablissement_id):
     return lire(f"""
-        SELECT c.commande_id, c.statut_commande, c.date_heure_commande, c.montant_total_ttc, c.note, t.numero_table, t.zone,
+        SELECT c.commande_id, c.statut_commande, c.date_heure_commande, c.date_heure_prete, c.montant_total_ttc, c.note, c.nb_articles,
+               t.table_id, t.numero_table, t.zone,
                STRING_AGG(l.quantite || ' ' || LOWER(a.nom_article) || COALESCE(' (' || LOWER(l.options) || ')', ''), ' · ' ORDER BY l.ligne_id) AS detail
         FROM commandes c
         JOIN tables_salle t USING (table_id)
         JOIN lignes_commande l USING (commande_id)
         JOIN articles a ON a.article_id = l.article_id
         WHERE c.etablissement_id = :e AND c.statut_commande IN {ACTIVES}
-        GROUP BY c.commande_id, t.numero_table, t.zone
+        GROUP BY c.commande_id, t.table_id, t.numero_table, t.zone
         ORDER BY c.date_heure_commande""", e=etablissement_id)
 
 
@@ -372,6 +395,41 @@ def indicateurs(etablissement_id):
                 glissante=glissante)
 
 
+def indicateurs_jour(etablissement_id):
+    """Évolutions 2.2 (tâche 10) : chiffres d'aujourd'hui pour la période « Aujourd'hui » du tableau de bord (état en direct,
+    calculé par l'application ; les autres périodes viennent de l'entrepôt, D-57)."""
+    n = maintenant()
+    j0 = datetime.combine(n.date(), datetime.min.time())
+    c = un("""SELECT COUNT(*) AS n, COALESCE(SUM(montant_total_ttc), 0) AS ca, AVG(montant_total_ttc) AS panier,
+                     AVG(EXTRACT(EPOCH FROM date_heure_service - date_heure_commande) / 60) AS delai
+              FROM commandes WHERE etablissement_id = :e AND statut_commande = 'servie' AND date_heure_commande BETWEEN :d AND :f""",
+           e=etablissement_id, d=j0, f=n)
+    s = un("""SELECT COUNT(*) AS s, AVG(CASE WHEN a_commande THEN 1.0 ELSE 0 END) AS t FROM sessions
+              WHERE etablissement_id = :e AND debut_session BETWEEN :d AND :f""", e=etablissement_id, d=j0, f=n)
+    a = un("SELECT COUNT(*) AS n, AVG(note) AS note FROM avis WHERE etablissement_id = :e AND date_heure BETWEEN :d AND :f",
+           e=etablissement_id, d=j0, f=n)
+    return dict(n=c["n"], ca=float(c["ca"]), panier=c["panier"], delai=c["delai"], sessions=s["s"], taux=s["t"],
+                nb_avis=a["n"], note=a["note"])
+
+
+# ---------- Tableau de bord du gérant (évolutions 2.2, migration 018, D-66) : copies des modèles dbt app_tableau_bord_* ----------
+
+def tb_indicateurs(etablissement_id):
+    return lire("SELECT * FROM tb_indicateurs WHERE etablissement_id = :e ORDER BY ordre", e=etablissement_id)
+
+
+def tb_affluence(etablissement_id):
+    return lire("SELECT jour_semaine, heure, commandes_servies FROM tb_affluence WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def tb_appels(etablissement_id):
+    return un("SELECT * FROM tb_appels WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def tb_alertes(etablissement_id):
+    return lire("SELECT rang, type_alerte, texte, lien FROM tb_alertes WHERE etablissement_id = :e ORDER BY rang", e=etablissement_id)
+
+
 def meilleures_ventes(etablissement_id):
     n = maintenant()
     return lire("""
@@ -393,7 +451,9 @@ def ventes_par_heure(etablissement_id, jours=30):
 
 def etat_tables(etablissement_id):
     """État de chaque table : appel en attente, commande en cours, servi à encaisser, menu ouvert (30 min) ou libre.
-    Une table encaissée redevient libre, sauf si un client y a de nouveau ouvert le menu après l'encaissement."""
+    Une table encaissée redevient libre, sauf si un client y a de nouveau ouvert le menu après l'encaissement.
+    Détails pour le texte des cases (tâche 11, maquette Serveur 1) : motif et mode du plus ancien appel, nouvelles commandes,
+    commandes prêtes, début de la plus ancienne commande en cours, montant servi à encaisser et heure du premier service."""
     n = maintenant()
     return lire(f"""
         SELECT t.table_id, t.numero_table, t.zone,
@@ -402,11 +462,43 @@ def etat_tables(etablissement_id):
                EXISTS (SELECT 1 FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'servie'
                        AND c.date_heure_reglement IS NULL) AS a_encaisser,
                EXISTS (SELECT 1 FROM sessions s WHERE s.table_id = t.table_id AND s.fin_session BETWEEN :o AND :n
-                       AND s.fin_session > COALESCE((SELECT MAX(c.date_heure_reglement) FROM commandes c WHERE c.table_id = t.table_id),
-                                                    TIMESTAMP '1900-01-01')) AS ouvert
+                       AND s.fin_session > COALESCE((SELECT MAX(c.date_heure_reglement) FROM commandes c WHERE c.table_id = t.table_id
+                                                     AND c.date_heure_reglement <= :n),
+                                                    TIMESTAMP '1900-01-01')) AS ouvert,
+               (SELECT a.motif FROM appels a WHERE a.table_id = t.table_id AND a.date_heure_prise IS NULL
+                ORDER BY a.date_heure_appel LIMIT 1) AS appel_motif,
+               (SELECT a.mode_souhaite FROM appels a WHERE a.table_id = t.table_id AND a.date_heure_prise IS NULL
+                ORDER BY a.date_heure_appel LIMIT 1) AS appel_mode,
+               (SELECT COUNT(*) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'nouvelle') AS nb_nouvelles,
+               (SELECT COUNT(*) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'prete') AS nb_pretes,
+               (SELECT MIN(c.date_heure_commande) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande IN {ACTIVES}) AS debut_commande,
+               (SELECT SUM(c.montant_total_ttc) FROM commandes c WHERE c.table_id = t.table_id AND c.statut_commande = 'servie'
+                AND c.date_heure_reglement IS NULL) AS montant_a_encaisser,
+               (SELECT MIN(COALESCE(c.date_heure_service, c.date_heure_commande)) FROM commandes c WHERE c.table_id = t.table_id
+                AND c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL) AS servie_depuis
         FROM tables_salle t WHERE t.etablissement_id = :e AND (t.date_retrait IS NULL OR t.date_retrait > CAST(:n AS DATE))
         ORDER BY t.numero_table""",
                 e=etablissement_id, n=n, o=n - timedelta(minutes=30))
+
+
+# ---------- Paramètres du service (évolutions 2.2, migration 019, D-59) ----------
+SEUIL_A_VERIFIER = 20  # minutes, valeur par défaut tant que le gérant n'a rien réglé
+
+
+def seuil_a_verifier(etablissement_id):
+    r = un("SELECT seuil_a_verifier_min FROM parametres_etablissement WHERE etablissement_id = :e", e=etablissement_id)
+    return int(r["seuil_a_verifier_min"]) if r else SEUIL_A_VERIFIER
+
+
+def changer_seuil(etablissement_id, minutes):
+    """Réglage du gérant, borné comme la contrainte de la migration (5 à 120 minutes)."""
+    minutes = int(minutes)
+    if not 5 <= minutes <= 120:
+        raise ValueError("Le seuil doit être compris entre 5 et 120 minutes.")
+    with moteur().begin() as c:
+        c.execute(text("""INSERT INTO parametres_etablissement (etablissement_id, seuil_a_verifier_min, date_maj) VALUES (:e, :m, :n)
+                          ON CONFLICT (etablissement_id) DO UPDATE SET seuil_a_verifier_min = :m, date_maj = :n"""),
+                  dict(e=etablissement_id, m=minutes, n=maintenant()))
 
 
 def derniere_addition(session_id):
@@ -431,6 +523,24 @@ def detail_table(etablissement_id, table_id):
         WHERE c.etablissement_id = :e AND c.table_id = :t
           AND (c.statut_commande IN {ACTIVES} OR (c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL))
         GROUP BY c.commande_id ORDER BY c.date_heure_commande""", e=etablissement_id, t=table_id)
+    # Tâche 12 (maquette Serveur 2) : lignes de chaque commande, quantités déjà réglées par article, montant déjà réglé
+    ids = tuple(c["commande_id"] for c in cmd) or ("-",)
+    lignes = lire("""
+        SELECT l.ligne_id, l.commande_id, l.quantite, l.prix_unitaire_ttc, l.montant_ligne_ttc, l.options, a.nom_article,
+               COALESCE((SELECT SUM(r.quantite) FROM reglements r WHERE r.ligne_id = l.ligne_id), 0) AS quantite_reglee
+        FROM lignes_commande l JOIN articles a ON a.article_id = l.article_id
+        WHERE l.commande_id IN :ids ORDER BY l.commande_id, l.ligne_id""", ids=ids)
+    regles = {r["commande_id"]: r for r in lire("""
+        SELECT commande_id, SUM(montant) AS regle, MIN(partage) AS partage, MAX(parts_total) AS parts_total,
+               COUNT(DISTINCT encaissement_id) AS encaissements
+        FROM reglements WHERE commande_id IN :ids GROUP BY commande_id""", ids=ids)}
+    for c in cmd:
+        c["lignes"] = [l for l in lignes if l["commande_id"] == c["commande_id"]]
+        c["regle"] = regles.get(c["commande_id"], {}).get("regle") or Decimal(0)
+    partage = partage_en_cours(table_id)
+    parts_payees = int(partage["payees"]) if partage and partage["partage"] == "par_personne" else 0
+    origine = un("""SELECT BOOL_OR(s.appareil = 'serveur') AS equipe, BOOL_OR(s.appareil <> 'serveur') AS qr FROM commandes c
+                    JOIN sessions s USING (session_id) WHERE c.commande_id IN :ids""", ids=ids)
     appels = [a for a in appels_en_attente(etablissement_id) if a["table_id"] == table_id]
     # Mode annoncé par le client à sa dernière demande d'addition, même déjà prise en charge, depuis la première
     # commande servie qui reste à encaisser : il sera coché d'avance à l'encaissement.
@@ -438,7 +548,11 @@ def detail_table(etablissement_id, table_id):
     mode = un("""SELECT mode_souhaite FROM appels WHERE etablissement_id = :e AND table_id = :t AND motif = 'addition'
                  AND mode_souhaite IS NOT NULL AND date_heure_appel >= :d ORDER BY date_heure_appel DESC LIMIT 1""",
               e=etablissement_id, t=table_id, d=debut) if debut else None
-    return dict(commandes=cmd, appels=appels, mode_souhaite=mode["mode_souhaite"] if mode else None)
+    return dict(commandes=cmd, appels=appels, mode_souhaite=mode["mode_souhaite"] if mode else None,
+                partage=partage["partage"] if partage else None, parts_total=partage["parts_total"] if partage else None,
+                parts_payees=parts_payees, ouverte=min((c["date_heure_commande"] for c in cmd), default=None),
+                origine=("par QR et par l'équipe" if origine["equipe"] and origine["qr"] else "par l'équipe" if origine["equipe"]
+                         else "par QR" if origine["qr"] else None))
 
 
 # ---------- Écriture ----------
@@ -547,16 +661,154 @@ def avancer(etablissement_id, commande_id):
                   dict(s=suivant, h=maintenant(), c=commande_id))
 
 
-def encaisser(etablissement_id, table_id, mode_reglement):
-    """Encaisse toutes les commandes servies et non réglées de la table ; clôt les demandes d'addition. Renvoie le montant encaissé."""
+MILLIEME = Decimal("0.001")
+
+_PARTAGE_EN_COURS = """
+    SELECT partage_id, MIN(partage) AS partage, MAX(parts_total) AS parts_total, COUNT(DISTINCT encaissement_id) AS payees
+    FROM reglements
+    WHERE partage_id = (SELECT r.partage_id FROM reglements r WHERE r.table_id = :t
+                          AND r.reglement_id > COALESCE((SELECT MAX(x.reglement_id) FROM reglements x
+                                                         WHERE x.table_id = :t AND x.libere_table), 0)
+                        ORDER BY r.reglement_id DESC LIMIT 1)
+    GROUP BY partage_id"""
+
+
+def partage_en_cours(table_id, c=None):
+    """Partage commencé à la table et pas encore terminé (migration 021) : type, nombre de parts, parts déjà payées.
+    Toutes ses parts comptent, y compris celles des commandes déjà entièrement réglées. None sans partage en cours."""
+    if c is not None:
+        r = c.execute(text(_PARTAGE_EN_COURS), dict(t=table_id)).mappings().first()
+        return dict(r) if r else None
+    return un(_PARTAGE_EN_COURS, t=table_id)
+PARTAGES = ("un_seul", "par_personne", "par_article")
+
+
+def encaisser(etablissement_id, table_id, mode_reglement, partage="un_seul", lignes=None, parts_total=None):
+    """Encaisse tout ou partie de l'addition de la table (tâche 12, maquette Serveur 2, migration 020).
+    - un_seul : tout le reste dû ;
+    - par_personne : une part du reste (reste / parts restantes, la dernière part prend l'arrondi) ;
+    - par_article : les unités choisies, lignes = {ligne_id: quantité}.
+    Chaque encaissement est réparti sur les commandes, de la plus ancienne à la plus récente. Une commande entièrement
+    réglée reçoit date_heure_reglement et le mode qui en a réglé le plus. Le partage choisi au premier encaissement
+    reste le même jusqu'à ce que la table soit libérée. Renvoie dict(montant, reste, libere)."""
+    if partage not in PARTAGES:
+        raise ValueError("Partage inconnu.")
+    h, enc = maintenant(), "E" + secrets.token_hex(6)
+    with moteur().begin() as c:
+        cmds = c.execute(text("""
+            SELECT c.commande_id, c.montant_total_ttc,
+                   COALESCE((SELECT SUM(r.montant) FROM reglements r WHERE r.commande_id = c.commande_id), 0) AS regle
+            FROM commandes c WHERE c.etablissement_id = :e AND c.table_id = :t AND c.statut_commande = 'servie'
+              AND c.date_heure_reglement IS NULL ORDER BY c.date_heure_commande, c.commande_id FOR UPDATE"""),
+            dict(e=etablissement_id, t=table_id)).mappings().all()
+        reste = {r["commande_id"]: Decimal(r["montant_total_ttc"]) - Decimal(r["regle"]) for r in cmds}
+        du = sum(reste.values(), Decimal(0))
+        if du <= 0:
+            raise ValueError("Rien à encaisser à cette table.")
+        ids = tuple(reste) or ("-",)
+        cours = partage_en_cours(table_id, c)
+        if cours and cours["partage"] != partage:
+            raise ValueError("Un partage est déjà commencé à cette table : continuez avec le même.")
+        partage_id = cours["partage_id"] if cours else enc
+        deja = [cours] if cours else []
+        lignes_reg = []  # (commande_id, ligne_id, quantite, montant)
+        part, n = None, None
+        if partage == "par_article":
+            if not lignes or not any(q > 0 for q in lignes.values()):
+                raise ValueError("Choisissez au moins un article.")
+            dispo = {r["ligne_id"]: r for r in c.execute(text("""
+                SELECT l.ligne_id, l.commande_id, l.quantite, l.prix_unitaire_ttc,
+                       COALESCE((SELECT SUM(r.quantite) FROM reglements r WHERE r.ligne_id = l.ligne_id), 0) AS reglee
+                FROM lignes_commande l WHERE l.commande_id IN :ids"""), dict(ids=ids)).mappings()}
+            for lid, q in lignes.items():
+                if q <= 0:
+                    continue
+                l = dispo.get(lid)
+                if l is None or q > l["quantite"] - l["reglee"]:
+                    raise ValueError("Article déjà réglé ou absent de l'addition.")
+                lignes_reg.append((l["commande_id"], lid, q, (Decimal(l["prix_unitaire_ttc"]) * q).quantize(MILLIEME)))
+        else:
+            if partage == "par_personne":
+                n = int(deja[0]["parts_total"]) if deja else int(parts_total or 0)
+                if not 2 <= n <= 20:
+                    raise ValueError("Le nombre de personnes va de 2 à 20.")
+                payees = int(deja[0]["payees"]) if deja else 0
+                restantes = n - payees
+                part = payees + 1
+                a_payer = du if restantes <= 1 else (du / restantes).quantize(MILLIEME, rounding=ROUND_HALF_UP)
+            else:
+                a_payer = du
+            for cid, r in reste.items():  # de la plus ancienne commande à la plus récente
+                if a_payer <= 0:
+                    break
+                m = min(r, a_payer)
+                if m > 0:
+                    lignes_reg.append((cid, None, None, m))
+                    a_payer -= m
+        for cid, lid, q, m in lignes_reg:
+            c.execute(text("""INSERT INTO reglements (encaissement_id, partage_id, etablissement_id, table_id, commande_id, ligne_id, quantite,
+                                                       montant, mode_reglement, partage, part_numero, parts_total, date_heure_reglement)
+                              VALUES (:enc, :pid, :e, :t, :c, :l, :q, :m, :mode, :p, :pn, :pt, :h)"""),
+                      dict(enc=enc, pid=partage_id, e=etablissement_id, t=table_id, c=cid, l=lid, q=q, m=m, mode=mode_reglement,
+                           p=partage, pn=part, pt=n, h=h))
+        # commandes entièrement réglées : date et mode principal, comme avant la migration 020
+        c.execute(text("""
+            UPDATE commandes c SET date_heure_reglement = :h,
+                   mode_reglement = (SELECT r.mode_reglement FROM reglements r WHERE r.commande_id = c.commande_id
+                                     GROUP BY r.mode_reglement ORDER BY SUM(r.montant) DESC, r.mode_reglement LIMIT 1)
+            WHERE c.commande_id IN :ids AND c.date_heure_reglement IS NULL
+              AND (SELECT SUM(r.montant) FROM reglements r WHERE r.commande_id = c.commande_id) >= c.montant_total_ttc - 0.0005"""),
+                  dict(h=h, ids=ids))
+        encaisse = sum((m for *_, m in lignes_reg), Decimal(0))
+        libere = encaisse >= du
+        if libere:
+            c.execute(text("UPDATE reglements SET libere_table = TRUE WHERE encaissement_id = :enc"), dict(enc=enc))
+            c.execute(text("""UPDATE appels SET date_heure_prise = :h WHERE etablissement_id = :e AND table_id = :t
+                              AND motif = 'addition' AND date_heure_prise IS NULL"""), dict(h=h, e=etablissement_id, t=table_id))
+    return dict(montant=encaisse, reste=du - encaisse, libere=libere)
+
+
+def regle_visite(commande_ids):
+    """Montant déjà réglé (règlements partiels compris) des commandes d'une visite, pour l'écran du client."""
+    if not commande_ids:
+        return Decimal(0)
+    r = un("SELECT COALESCE(SUM(montant), 0) AS m FROM reglements WHERE commande_id IN :ids", ids=tuple(commande_ids))
+    return r["m"]
+
+
+def table_occupee(c, table_id):
+    return c.execute(text(f"""
+        SELECT EXISTS (SELECT 1 FROM commandes WHERE table_id = :t AND (statut_commande IN {ACTIVES}
+                       OR (statut_commande = 'servie' AND date_heure_reglement IS NULL)))
+            OR EXISTS (SELECT 1 FROM appels WHERE table_id = :t AND date_heure_prise IS NULL)"""), dict(t=table_id)).scalar()
+
+
+def transferer(etablissement_id, source, cible):
+    """Déplace sur une table libre les commandes en cours, les commandes servies à encaisser, les appels en attente et les
+    sessions de ces commandes (le client garde son suivi). Journalisé dans transferts_table. Renvoie le nombre de commandes."""
     h = maintenant()
     with moteur().begin() as c:
-        total = c.execute(text("""UPDATE commandes SET mode_reglement = :m, date_heure_reglement = :h
-                                  WHERE etablissement_id = :e AND table_id = :t AND statut_commande = 'servie' AND date_heure_reglement IS NULL
-                                  RETURNING montant_total_ttc"""), dict(m=mode_reglement, h=h, e=etablissement_id, t=table_id)).scalars().all()
-        c.execute(text("""UPDATE appels SET date_heure_prise = :h WHERE etablissement_id = :e AND table_id = :t
-                          AND motif = 'addition' AND date_heure_prise IS NULL"""), dict(h=h, e=etablissement_id, t=table_id))
-    return sum(total)
+        ok = c.execute(text("""SELECT COUNT(*) FROM tables_salle WHERE etablissement_id = :e AND table_id IN (:s, :c)
+                               AND (date_retrait IS NULL OR date_retrait > CAST(:h AS DATE))"""),
+                       dict(e=etablissement_id, s=source, c=cible, h=h)).scalar()
+        if ok != 2 or source == cible:
+            raise ValueError("Table inconnue.")
+        if table_occupee(c, cible):
+            raise ValueError("La table choisie n'est pas libre.")
+        ids = c.execute(text(f"""UPDATE commandes SET table_id = :c WHERE etablissement_id = :e AND table_id = :s
+                                 AND (statut_commande IN {ACTIVES} OR (statut_commande = 'servie' AND date_heure_reglement IS NULL))
+                                 RETURNING commande_id, session_id"""), dict(e=etablissement_id, s=source, c=cible)).mappings().all()
+        c.execute(text("UPDATE appels SET table_id = :c WHERE table_id = :s AND date_heure_prise IS NULL"), dict(s=source, c=cible))
+        sessions = tuple({r["session_id"] for r in ids if r["session_id"]}) or ("-",)
+        c.execute(text("UPDATE sessions SET table_id = :c WHERE session_id IN :ss"), dict(c=cible, ss=sessions))
+        cours = partage_en_cours(source, c)
+        c.execute(text("UPDATE reglements SET table_id = :c WHERE commande_id IN :ids OR partage_id = :p"),
+                  dict(c=cible, ids=tuple(r["commande_id"] for r in ids) or ("-",), p=cours["partage_id"] if cours else "-"))
+        if not ids:
+            raise ValueError("Rien à transférer : la table n'a ni commande en cours ni addition.")
+        c.execute(text("""INSERT INTO transferts_table (etablissement_id, table_source, table_cible, nb_commandes, date_heure_transfert)
+                          VALUES (:e, :s, :c, :n, :h)"""), dict(e=etablissement_id, s=source, c=cible, n=len(ids), h=h))
+    return len(ids)
 
 
 def prendre_appel(etablissement_id, appel_id, utilisateur_id):
@@ -615,6 +867,26 @@ def commandes_visite(commande_ids):
     """Statut et montant des commandes d'un client pendant sa visite, dans l'ordre."""
     return lire("""SELECT commande_id, statut_commande, montant_total_ttc, date_heure_commande, date_heure_reglement, mode_reglement FROM commandes
                    WHERE commande_id = ANY(:ids) ORDER BY date_heure_commande""", ids=list(commande_ids))
+
+
+def visite_table(table_id):
+    """Commandes de la visite en cours à une table (en cours, ou servies et pas encore réglées), dans l'ordre.
+    Vide dès que la table est libérée. Sert au client qui rescanne le QR ou qui rejoint la table (tâche 12 bis)."""
+    return [r["commande_id"] for r in lire(f"""
+        SELECT commande_id FROM commandes WHERE table_id = :t
+          AND (statut_commande IN {ACTIVES} OR (statut_commande = 'servie' AND date_heure_reglement IS NULL))
+          AND date_heure_commande >= :d
+        ORDER BY date_heure_commande""", t=table_id, d=maintenant() - timedelta(hours=DUREE_ETAT_CLIENT_HEURES))]
+
+
+def lignes_visite(commande_ids):
+    """Articles de toutes les commandes de la visite (hors annulées), pour « Mes commandes » (maquette Client 4)."""
+    if not commande_ids:
+        return []
+    return lire("""SELECT l.commande_id, l.quantite, a.nom_article, l.montant_ligne_ttc, l.options FROM lignes_commande l
+                   JOIN articles a USING (article_id) JOIN commandes c USING (commande_id)
+                   WHERE l.commande_id = ANY(:ids) AND c.statut_commande <> 'annulee'
+                   ORDER BY c.date_heure_commande, l.ligne_id""", ids=list(commande_ids))
 
 
 # ---------- Activité des tables (gérant, lot 2) ----------
@@ -678,13 +950,77 @@ def carte(etablissement_id):
                EXISTS (SELECT 1 FROM ruptures r WHERE r.article_id = a.article_id AND r.jour = :j) AS rupture,
                (a.date_retrait IS NOT NULL AND a.date_retrait <= :j) AS retire,
                (a.date_ajout > :j) AS a_venir,
-               pr.prix_ttc AS prochain_prix, pr.date_debut AS prochain_date
+               pr.prix_ttc AS prochain_prix, pr.date_debut AS prochain_date,
+               a.heure_debut, a.heure_fin, a.allergenes,
+               """ + EN_SAISON + """ AS en_saison,
+               (SELECT string_agg(k.nom || ' (' || to_char(k.date_debut, 'DD/MM') || ' au ' || to_char(k.date_fin, 'DD/MM') || ')',
+                                  ', ' ORDER BY k.date_debut)
+                FROM articles_carte ac JOIN cartes k USING (carte_id)
+                WHERE ac.article_id = a.article_id AND k.date_fin >= CAST(:j AS DATE)) AS cartes
         FROM articles a JOIN categories_menu c USING (categorie_id)
         LEFT JOIN LATERAL (SELECT q.prix_ttc, q.date_debut FROM articles_prix_historique q
                            WHERE q.article_id = a.article_id AND q.date_debut > :j AND q.motif_changement = 'modification_gerant'
                            ORDER BY q.date_debut LIMIT 1) pr ON TRUE
         LEFT JOIN articles_prix_historique p ON p.article_id = a.article_id AND :j BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '2099-12-31')
         WHERE a.etablissement_id = :e ORDER BY c.ordre_affichage, a.nom_article""", e=etablissement_id, j=j)
+
+
+def cartes_saisonnieres(etablissement_id):
+    """Cartes programmées non terminées, avec leurs articles (évolutions 2.2, migration 017)."""
+    return lire("""SELECT k.carte_id, k.nom, k.date_debut, k.date_fin,
+                          CAST(:j AS DATE) BETWEEN k.date_debut AND k.date_fin AS active,
+                          array_remove(array_agg(a.nom_article ORDER BY a.nom_article), NULL) AS articles
+                   FROM cartes k LEFT JOIN articles_carte ac USING (carte_id) LEFT JOIN articles a USING (article_id)
+                   WHERE k.etablissement_id = :e AND k.date_fin >= CAST(:j AS DATE)
+                   GROUP BY k.carte_id ORDER BY k.date_debut""", e=etablissement_id, j=maintenant().date())
+
+
+def programmer_carte(etablissement_id, nom, date_debut, date_fin, articles):
+    """Carte saisonnière saisie par le gérant (D-69 : dates saisies, jamais calculées). Les prix ne changent pas."""
+    nom = (nom or "").strip()
+    if not nom:
+        raise ValueError("Donnez un nom à la carte (ex. : Ramadan, Été).")
+    if date_fin < date_debut:
+        raise ValueError("La date de fin doit être après la date de début.")
+    if date_fin < maintenant().date():
+        raise ValueError("Cette carte serait déjà terminée : choisissez une date de fin à venir.")
+    if not articles:
+        raise ValueError("Choisissez au moins un article pour cette carte.")
+    with moteur().begin() as c:
+        cid = c.execute(text("""INSERT INTO cartes (etablissement_id, nom, date_debut, date_fin, cree_le)
+                                VALUES (:e, :n, :d1, :d2, :h) RETURNING carte_id"""),
+                        dict(e=etablissement_id, n=nom[:40], d1=date_debut, d2=date_fin, h=maintenant())).scalar()
+        for aid in articles:
+            if _article(c, etablissement_id, aid):
+                c.execute(text("INSERT INTO articles_carte (carte_id, article_id) VALUES (:c, :a) ON CONFLICT DO NOTHING"),
+                          dict(c=cid, a=aid))
+    return cid
+
+
+def supprimer_carte(etablissement_id, carte_id):
+    """Supprime une carte : ses articles redeviennent permanents s'ils ne sont dans aucune autre carte."""
+    with moteur().begin() as c:
+        c.execute(text("DELETE FROM cartes WHERE carte_id = :c AND etablissement_id = :e"), dict(c=carte_id, e=etablissement_id))
+
+
+def changer_visibilite(etablissement_id, article_id, heure_debut, heure_fin):
+    """Horaires de visibilité d'un article (None, None = toute la journée)."""
+    if (heure_debut is None) != (heure_fin is None) or (heure_debut is not None and heure_debut == heure_fin):
+        raise ValueError("Choisissez une heure de début et une heure de fin différentes, ou « Toute la journée ».")
+    with moteur().begin() as c:
+        if _article(c, etablissement_id, article_id):
+            c.execute(text("UPDATE articles SET heure_debut = :d, heure_fin = :f WHERE article_id = :a"),
+                      dict(d=heure_debut, f=heure_fin, a=article_id))
+
+
+def changer_allergenes(etablissement_id, article_id, allergenes):
+    """Allergènes d'un article : None = non renseigné, liste vide = aucun des 14 (PO-10)."""
+    if allergenes is not None and not set(allergenes) <= set(ALLERGENES):
+        raise ValueError("Allergène inconnu.")
+    with moteur().begin() as c:
+        if _article(c, etablissement_id, article_id):
+            c.execute(text("UPDATE articles SET allergenes = :l WHERE article_id = :a"),
+                      dict(l=None if allergenes is None else sorted(allergenes, key=list(ALLERGENES).index), a=article_id))
 
 
 def categories(etablissement_id):
@@ -913,22 +1249,39 @@ def cloture(etablissement_id, jour):
     fin = min(datetime.combine(jour, datetime.max.time()), maintenant())
     p = dict(e=etablissement_id, d=debut, f=fin)
     r = {}
-    r["reglements"] = lire("""SELECT mode_reglement, COUNT(*) AS n, SUM(montant_total_ttc) AS montant FROM commandes
-                              WHERE etablissement_id = :e AND date_heure_reglement BETWEEN :d AND :f
-                              GROUP BY mode_reglement ORDER BY montant DESC""", **p)
-    r["commandes"] = un("""SELECT COUNT(*) FILTER (WHERE statut_commande = 'servie') AS servies,
-                                  COALESCE(SUM(montant_total_ttc) FILTER (WHERE statut_commande = 'servie'), 0) AS chiffre,
+    # Encaissé par mode : les règlements réels (addition partagée, tâche 12), plus les commandes réglées d'un coup
+    # avant la migration 020 (sans ligne dans reglements). Une addition payée en espèces et par carte compte dans les deux.
+    r["reglements"] = lire("""
+        WITH enc AS (
+            SELECT mode_reglement, commande_id, montant FROM reglements
+            WHERE etablissement_id = :e AND date_heure_reglement BETWEEN :d AND :f
+            UNION ALL
+            SELECT c.mode_reglement, c.commande_id, c.montant_total_ttc FROM commandes c
+            WHERE c.etablissement_id = :e AND c.date_heure_reglement BETWEEN :d AND :f
+              AND NOT EXISTS (SELECT 1 FROM reglements r WHERE r.commande_id = c.commande_id))
+        SELECT mode_reglement, COUNT(DISTINCT commande_id) AS n, SUM(montant) AS montant FROM enc
+        GROUP BY mode_reglement ORDER BY montant DESC""", **p)
+    # Le jeu simulé contient des commandes déjà passées mais servies ou réglées plus tard dans la journée :
+    # une commande n'est « servie » que si son service a eu lieu avant la fin du bilan, sinon elle est encore en cours.
+    servie = "statut_commande = 'servie' AND date_heure_service <= :f"
+    r["commandes"] = un(f"""SELECT COUNT(*) FILTER (WHERE {servie}) AS servies,
+                                  COALESCE(SUM(montant_total_ttc) FILTER (WHERE {servie}), 0) AS chiffre,
                                   COUNT(*) FILTER (WHERE statut_commande = 'annulee') AS annulees,
                                   COALESCE(SUM(montant_total_ttc) FILTER (WHERE statut_commande = 'annulee'), 0) AS montant_annule,
-                                  COUNT(*) FILTER (WHERE statut_commande IN ('nouvelle', 'en_prepa', 'prete')) AS en_cours,
+                                  COUNT(*) FILTER (WHERE statut_commande IN ('nouvelle', 'en_prepa', 'prete')
+                                                   OR (statut_commande = 'servie' AND date_heure_service > :f)) AS en_cours,
                                   AVG(EXTRACT(EPOCH FROM date_heure_service - date_heure_commande) / 60)
-                                      FILTER (WHERE statut_commande = 'servie') AS delai
+                                      FILTER (WHERE {servie}) AS delai
                            FROM commandes WHERE etablissement_id = :e AND date_heure_commande BETWEEN :d AND :f""", **p)
-    r["a_encaisser"] = lire("""SELECT t.numero_table, COUNT(*) AS n, SUM(c.montant_total_ttc) AS montant FROM commandes c
-                               JOIN tables_salle t USING (table_id)
-                               WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_reglement IS NULL
-                                 AND c.date_heure_commande <= :f
-                               GROUP BY t.numero_table ORDER BY t.numero_table""", **p)
+    r["a_encaisser"] = lire("""SELECT t.table_id, t.numero_table, COUNT(*) AS n,
+                                      SUM(c.montant_total_ttc) - COALESCE(SUM((SELECT SUM(g.montant) FROM reglements g
+                                                                               WHERE g.commande_id = c.commande_id
+                                                                                 AND g.date_heure_reglement <= :f)), 0) AS montant,
+                                      MIN(COALESCE(c.date_heure_service, c.date_heure_commande)) AS servie_a
+                               FROM commandes c JOIN tables_salle t USING (table_id)
+                               WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_service <= :f
+                                 AND (c.date_heure_reglement IS NULL OR c.date_heure_reglement > :f)
+                               GROUP BY t.table_id, t.numero_table ORDER BY t.numero_table""", **p)
     r["annulations"] = lire("""SELECT COALESCE(motif_annulation, 'non précisé') AS motif, COUNT(*) AS n FROM commandes
                                WHERE etablissement_id = :e AND statut_commande = 'annulee' AND date_heure_commande BETWEEN :d AND :f
                                GROUP BY 1 ORDER BY 2 DESC""", **p)
@@ -941,7 +1294,8 @@ def cloture(etablissement_id, jour):
                                  a.cout_revient, SUM(l.quantite * a.cout_revient) AS cout
                           FROM lignes_commande l JOIN commandes c USING (commande_id) JOIN articles a ON a.article_id = l.article_id
                           JOIN categories_menu c2 ON c2.categorie_id = a.categorie_id
-                          WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_commande BETWEEN :d AND :f
+                          WHERE c.etablissement_id = :e AND c.statut_commande = 'servie' AND c.date_heure_service <= :f
+                            AND c.date_heure_commande BETWEEN :d AND :f
                           GROUP BY a.article_id, a.nom_article, c2.nom_categorie, a.cout_revient ORDER BY montant DESC""", **p)
     return r
 
@@ -967,9 +1321,15 @@ def scores_resiliation():
     """Établissements scorés (K19) avec leur ville, leur formule actuelle et leurs 3 facteurs, du plus au moins risqué."""
     return lire("""
         SELECT s.etablissement_id, e.nom_etablissement, v.ville AS nom_ville, f.nom_formule, s.probabilite, s.rang, s.alerte,
-               s.facteur_1, s.facteur_2, s.facteur_3, s.mrr_ht, s.mois_observe, s.version_modele, e.gerant_prenom
+               s.facteur_1, s.facteur_2, s.facteur_3, s.mrr_ht, s.mois_observe, s.version_modele, e.gerant_prenom,
+               gt.groupe,                                           -- groupe témoin (amélioration A4, migration 023)
+               s.probabilite * s.mrr_ht AS perte_attendue,          -- procédure MS-DATA-PRC-001 : probabilité × MRR
+               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente
         FROM ml_score_resiliation s
         JOIN etablissements e USING (etablissement_id)
+        LEFT JOIN ml_score_historique hp ON hp.etablissement_id = s.etablissement_id
+             AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
+        LEFT JOIN ml_groupe_temoin gt ON gt.etablissement_id = s.etablissement_id AND gt.mois_observe = s.mois_observe
         JOIN ref_villes v USING (ville_id)
         LEFT JOIN abonnements a ON a.etablissement_id = s.etablissement_id
              AND CAST(:j AS DATE) BETWEEN a.date_debut AND COALESCE(a.date_fin, DATE '2099-12-31')
@@ -1007,10 +1367,196 @@ def registre_modeles():
                 "FROM ml_registre_modele ORDER BY modele, mesure")
 
 
+# Indicateur K24 du référentiel des KPI (AJ-2).
+def suivi_derive():
+    """Suivi de la dérive du modèle de résiliation (migration 022, tâche 13) : une ligne par mois de test."""
+    return lire("""SELECT mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante,
+                          bas_95, haut_95, statut, seuil, version_modele FROM ml_suivi_derive ORDER BY mois_observe""")
+
+
+# Indicateur K25 du référentiel des KPI (AJ-2).
+def derive_variables():
+    """PSI de chaque variable du modèle, mois par mois, contre l'apprentissage (migration 022, tâche 13)."""
+    return lire("SELECT mois_observe, variable, psi, niveau FROM ml_derive_variables ORDER BY mois_observe, variable")
+
+
+# Indicateur K26 du référentiel des KPI (AJ-2).
+def mesure_temoin():
+    """Mesure du groupe témoin (migration 023, amélioration A4) : une ligne par mois et une ligne « Ensemble »."""
+    return lire("""SELECT periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin,
+                          taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne
+                   FROM ml_mesure_temoin ORDER BY mois_observe NULLS LAST""")
+
+
+def tb_saisons(etablissement_id):
+    """Chaque Ramadan des données comparé au précédent (C3, migration 025), le plus récent d'abord."""
+    return lire("SELECT * FROM tb_saisons WHERE etablissement_id = :e ORDER BY annee DESC", e=etablissement_id)
+
+
+def suggestion_carte(etablissement_id):
+    """Plats suggérés pour une carte du soir pendant le Ramadan (C2, migration 025), avec leur disponibilité actuelle."""
+    return lire("""SELECT s.*, a.date_retrait IS NULL OR a.date_retrait > CAST(:j AS DATE) AS a_la_carte
+                   FROM suggestion_carte s LEFT JOIN articles a USING (article_id)
+                   WHERE s.etablissement_id = :e ORDER BY s.rang""", e=etablissement_id, j=maintenant().date())
+
+
+def prevision_affluence(etablissement_id):
+    """Commandes attendues par jour de la semaine et par heure (C4, migration 025), calculées par dbt."""
+    return lire("SELECT jour_semaine, heure, commandes_prevues FROM prevision_affluence WHERE etablissement_id = :e",
+                e=etablissement_id)
+
+
+# Indicateur K28 du référentiel des KPI (AJ-2).
+def prevision_evaluation(etablissement_id):
+    """Erreur de la prévision sur les 4 dernières semaines, contre la prévision naïve (C4, migration 025)."""
+    return un("SELECT * FROM prevision_evaluation WHERE etablissement_id = :e", e=etablissement_id)
+
+
+def journal_chaine(limite=10):
+    """Échecs de la chaîne de nuit signalés par Airflow (AJ-1, migration 025), les plus récents d'abord."""
+    return lire("SELECT * FROM journal_chaine ORDER BY date_heure DESC LIMIT :n", n=limite)
+
+
 def historique_copies(limite=30):
     """Dernières copies des résultats de l'entrepôt vers l'application : une ligne par copie, lignes par table."""
     return lire("""SELECT copie_le, publie_le,
                           max(lignes) FILTER (WHERE nom_table = 'ml_score_resiliation') AS scores,
                           max(lignes) FILTER (WHERE nom_table = 'ml_candidat_commande') AS candidats,
-                          max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations
+                          max(lignes) FILTER (WHERE nom_table = 'ml_recommandation_plat') AS recommandations,
+                          count(*) AS tables
                    FROM ml_copie GROUP BY copie_le, publie_le ORDER BY copie_le DESC LIMIT :n""", n=limite)
+
+
+# ---------- Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, migrations 013 et 014) ----------
+# Indicateurs : copies du schéma application de l'entrepôt (règle R1, décision D-57), aucun recalcul ici.
+# Journal des contacts : lu et écrit en direct (procédure MS-DATA-PRC-001, section 6).
+
+CANAUX_CONTACT = {"telephone": "Téléphone", "message": "Message", "visite": "Visite"}
+TRANSMIS = {"finance": "Finance", "technique": "Produit et technique"}
+
+
+def vue360_liste():
+    """Établissements de la Vue 360, les alertes d'abord puis du plus au moins risqué, avec leur dernier contact."""
+    return lire("""
+        SELECT v.etablissement_id, v.nom_etablissement, v.ville, v.statut_etablissement, s.probabilite, s.alerte,
+               (SELECT max(c.date_heure) FROM contacts_etablissement c WHERE c.etablissement_id = v.etablissement_id) AS dernier_contact
+        FROM vue360_etablissement v LEFT JOIN ml_score_resiliation s USING (etablissement_id)
+        ORDER BY s.alerte IS NOT TRUE, s.probabilite DESC NULLS LAST, v.nom_etablissement""")
+
+
+def vue360(etablissement_id):
+    """Fiche de l'établissement : indicateurs copiés, score de résiliation et coordonnées du gérant."""
+    return un("""
+        SELECT v.*, e.gerant_prenom, e.gerant_nom, e.telephone, e.email,
+               s.probabilite, s.rang, s.alerte, s.facteur_1, s.facteur_2, s.facteur_3, s.mois_observe, s.mrr_ht,
+               hp.probabilite AS probabilite_precedente, hp.alerte AS alerte_precedente, gt.groupe
+        FROM vue360_etablissement v
+        JOIN etablissements e USING (etablissement_id)
+        LEFT JOIN ml_score_resiliation s USING (etablissement_id)
+        LEFT JOIN ml_score_historique hp ON hp.etablissement_id = v.etablissement_id
+             AND hp.mois_observe = CAST(s.mois_observe - INTERVAL '1 month' AS DATE)
+        LEFT JOIN ml_groupe_temoin gt ON gt.etablissement_id = s.etablissement_id AND gt.mois_observe = s.mois_observe
+        WHERE v.etablissement_id = :e""", e=etablissement_id)
+
+
+def vue360_usage(etablissement_id):
+    return lire("""SELECT mois, sessions, sessions_avec_commande FROM vue360_usage_mensuel
+                   WHERE etablissement_id = :e ORDER BY mois""", e=etablissement_id)
+
+
+def vue360_historique(etablissement_id):
+    return lire("""SELECT date_evenement, type_evenement, libelle, alerte FROM vue360_historique
+                   WHERE etablissement_id = :e ORDER BY date_evenement DESC, type_evenement""", e=etablissement_id)
+
+
+def contacts(etablissement_id):
+    """Journal des contacts de l'établissement, les plus récents d'abord."""
+    return lire("""SELECT c.contact_id, c.date_heure, c.canal, c.joint, c.suite_donnee, c.transmis_a, c.prochaine_action,
+                          c.probabilite_alerte, u.prenom AS auteur
+                   FROM contacts_etablissement c LEFT JOIN utilisateurs u ON u.utilisateur_id = c.auteur_id
+                   WHERE c.etablissement_id = :e ORDER BY c.date_heure DESC, c.contact_id DESC""", e=etablissement_id)
+
+
+def noter_contact(etablissement_id, auteur_id, canal, joint, suite_donnee, transmis_a=None, prochaine_action=None):
+    """Note un contact. Le score en vigueur est gardé avec le contact (revue mensuelle, effet des appels)."""
+    suite = (suite_donnee or "").strip()
+    if canal not in CANAUX_CONTACT:
+        raise ValueError("Canal inconnu.")
+    if transmis_a not in (None, *TRANSMIS):
+        raise ValueError("Service inconnu.")
+    if not suite:
+        raise ValueError("Indiquez la suite donnée.")
+    if prochaine_action is not None and prochaine_action < maintenant().date():
+        raise ValueError("La prochaine action ne peut pas être dans le passé.")
+    with moteur().begin() as c:
+        if not c.execute(text("SELECT 1 FROM vue360_etablissement WHERE etablissement_id = :e"), dict(e=etablissement_id)).first():
+            raise ValueError("Établissement inconnu.")
+        c.execute(text("""
+            INSERT INTO contacts_etablissement (etablissement_id, date_heure, auteur_id, canal, joint, suite_donnee, transmis_a,
+                                                prochaine_action, mois_alerte, probabilite_alerte)
+            SELECT :e, :h, :a, :c, :j, :s, :t, :p, s.mois_observe, s.probabilite
+            FROM (SELECT 1) x LEFT JOIN ml_score_resiliation s ON s.etablissement_id = :e"""),
+                  dict(e=etablissement_id, h=maintenant(), a=auteur_id, c=canal, j=bool(joint), s=suite[:1000],
+                       t=transmis_a, p=prochaine_action))
+
+
+def derniers_contacts():
+    """Dernier contact noté par établissement, avec son issue (colonne de la page Établissements à risque)."""
+    return {r["etablissement_id"]: (r["date_heure"], r["joint"]) for r in lire(
+        """SELECT DISTINCT ON (etablissement_id) etablissement_id, date_heure, joint FROM contacts_etablissement
+           ORDER BY etablissement_id, date_heure DESC, contact_id DESC""")}
+
+
+# Bond de score (évolutions 2.2, amélioration A2) : nouvelle alerte, ou probabilité au moins doublée avec au moins
+# 5 points de plus que le mois précédent. Seuils proposés le 13/12/2026, à ajuster à la revue mensuelle.
+BOND_FACTEUR, BOND_POINTS = 2.0, 0.05
+
+
+def evolution_score(p, p_prec, alerte, alerte_prec):
+    """Libellé de l'évolution du score d'un mois à l'autre, et vrai s'il s'agit d'un bond à signaler."""
+    if p_prec is None or p_prec != p_prec:  # aucun score le mois précédent (établissement mis en service ce mois-ci)
+        return "nouveau score", bool(alerte)
+    ecart = float(p) - float(p_prec)
+    texte = f"{ecart * 100:+.1f} pts".replace(".", ",")
+    if alerte and not alerte_prec:
+        return texte + " · nouvelle alerte", True
+    if float(p) >= BOND_FACTEUR * float(p_prec) and ecart >= BOND_POINTS:
+        return texte + " · bond", True
+    return texte, False
+
+
+def ingenierie_menu(etablissement_id):
+    """Ingénierie de menu (évolutions 2.2, migration 016) : classe K22 de chaque article, calculée par dbt (D-57).
+    La copie est faite chaque nuit par 02_oltp/copier_resultats_ml.py ; l'application ne recalcule rien.
+    date_maj_cout (B3) et prix_actuel (B4) viennent de la base de l'application : état du jour, pas un indicateur."""
+    return lire("""SELECT i.*, a.date_maj_cout, a.cout_revient AS cout_actuel,
+                          (SELECT p.prix_ttc FROM articles_prix_historique p WHERE p.article_id = i.article_id
+                             AND CAST(:j AS DATE) BETWEEN p.date_debut AND COALESCE(p.date_fin, DATE '2099-12-31')) AS prix_actuel
+                   FROM ingenierie_menu i LEFT JOIN articles a USING (article_id)
+                   WHERE i.etablissement_id = :e
+                   ORDER BY i.classe IS NULL, i.quantite_ajustee DESC, i.nom_article""", e=etablissement_id, j=maintenant().date())
+
+
+def ingenierie_historique(etablissement_id):
+    """Classe de chaque plat mois par mois sur les 6 derniers mois complets (B2, migration 024), calculée par dbt."""
+    return lire("SELECT article_id, mois, classe FROM ingenierie_historique WHERE etablissement_id = :e ORDER BY mois",
+                e=etablissement_id)
+
+
+def elasticites():
+    """Élasticités prix par catégorie de la phase 7 (migration 024), pour la simulation de prix (B4)."""
+    return {r["categorie"]: r for r in lire("SELECT * FROM ml_elasticite_categorie")}
+
+
+# Indicateur K27 du référentiel des KPI (AJ-2).
+def mesure_ab():
+    """Test A/B de « Souvent pris avec » (B5, migration 024) : une ligne par groupe de tables."""
+    return lire("SELECT * FROM ml_mesure_ab ORDER BY groupe")
+
+
+def groupe_ab(table_id):
+    """Groupe d'une table pour le test A/B (B5) : « B » voit « Souvent pris avec » sur la fiche plat, « A » ne le voit pas.
+    Même tirage que 08_analyse_ml (modeles.groupe_ab) : empreinte SHA-256 du code de la table, une table garde son groupe."""
+    import hashlib
+    h = hashlib.sha256(f"menuscan-b5|{table_id}".encode()).hexdigest()
+    return "B" if int(h[:15], 16) / 16 ** 15 < 0.5 else "A"

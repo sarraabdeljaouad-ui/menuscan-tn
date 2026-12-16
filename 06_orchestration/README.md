@@ -7,21 +7,25 @@
 Jusqu'à la phase 4, la chaîne se lançait à la main, en 4 commandes et dans cet ordre. Airflow les lance à ta place, dans le même ordre, et s'arrête à la première erreur :
 
 ```
-verifier_sources  →  ingerer  →  controler_volumes  →  dbt_build  →  controler_entrepot
-                  →  scorer_resiliation  →  copier_application        (ajoutées en phase 8, T8.2)
+controle_demarrage  →  verifier_sources  →  ingerer  →  controler_volumes  →  ingerer_application  →  dbt_build
+                    →  controler_entrepot  →  scorer_resiliation  →  copier_application
 ```
+
+`scorer_resiliation` et `copier_application` sont arrivées en phase 8 (T8.2), `ingerer_application` avec les évolutions 2.2 (D-63), `controle_demarrage` avec l'ajout AJ-1 (section 7).
 
 | Tâche | Commande lancée (depuis la racine du dépôt) | Échoue si |
 |---|---|---|
+| `controle_demarrage` | rien, sauf essai de l'alerte (section 7) | l'exécution est lancée avec `{"simuler_echec": true}` |
 | `verifier_sources` | vérifie que `menuscan_dataset/donnees_brutes` existe | le dossier manque |
 | `ingerer` | `python 04_ingestion/ingerer.py` | un fichier ne se charge pas |
 | `controler_volumes` | `python 04_ingestion/controler.py` | un volume ne correspond pas |
+| `ingerer_application` | `python 04_ingestion/ingerer_application.py` | une table de l'application ne se copie pas dans `raw` |
 | `dbt_build` | `python 05_dbt/lancer_dbt.py build` | un modèle ou un test dbt échoue |
 | `controler_entrepot` | `python 05_dbt/controler_entrepot.py` | le script plante |
-| `scorer_resiliation` | `python 08_analyse_ml/03_machine_learning/scorer_resiliation.py` | le modèle exporté manque, ou un des 8 contrôles du schéma `ml` est en écart |
+| `scorer_resiliation` | `python 08_analyse_ml/03_machine_learning/scorer_resiliation.py` | le modèle exporté manque, ou un des 12 contrôles du schéma `ml` est en écart |
 | `copier_application` | `python 02_oltp/copier_resultats_ml.py` | une migration manque, ou un nombre de lignes copiées diffère de la source |
 
-**Phase 8 :** `scorer_resiliation` ne réentraîne pas le modèle. Il applique le modèle validé au jalon J8, exporté en JSON (`08_analyse_ml/06_exports/modeles/resiliation_v1.json`), au dernier mois de données, et recalcule les candidats à la formule Commande. Il publie ces deux tables dans le schéma `ml` ; les règles d'association et les élasticités, issues d'une analyse, ne changent pas. Le modèle exporté en JSON se lit avec numpy seul : l'environnement Python d'Airflow n'a pas besoin de scikit-learn, et l'image n'est pas à reconstruire. Prérequis : avoir exécuté une fois les notebooks de la phase 7 (`08_analyse_ml/00_ordre_execution.md`), qui créent le schéma `ml` et le fichier du modèle.
+**Phase 8 :** `scorer_resiliation` ne réentraîne pas le modèle. Il applique le modèle validé au jalon J8, exporté en JSON (`08_analyse_ml/06_exports/modeles/resiliation_v1.json`), au dernier mois de données, et recalcule les candidats à la formule Commande. Il publie ces deux tables dans le schéma `ml`, avec, depuis les évolutions 2.2, l'historique des scores sur 3 mois et le suivi de la dérive du modèle (AUC glissante sur 3 mois, PSI des variables ; tâche 13) le groupe témoin des alertes (amélioration A4) et la mesure du test A/B des suggestions (B5) ; les règles d'association et les élasticités, issues d'une analyse, ne changent pas. Le modèle exporté en JSON se lit avec numpy seul : l'environnement Python d'Airflow n'a pas besoin de scikit-learn, et l'image n'est pas à reconstruire. Prérequis : avoir exécuté une fois les notebooks de la phase 7 (`08_analyse_ml/00_ordre_execution.md`), qui créent le schéma `ml` et le fichier du modèle.
 
 Le DAG (le fichier qui décrit la chaîne) est `dags/menuscan_chaine_complete.py`. Il n'ajoute aucun traitement : il appelle les mêmes scripts que toi. Il tourne **tous les jours à minuit, heure de Tunis**, et peut aussi être lancé à la main. Minuit laisse environ 25 minutes de marge après la chaîne TuniShop (22 h, 1 h 34 au plus sur l'historique de SQL Server Agent).
 
@@ -119,7 +123,24 @@ menuscan_demo_36_mois :  preparer_demo → mois_2024_01 → mois_2024_02 → …
 
 Les journaux des tâches sont aussi écrits dans `06_orchestration/logs/` (exclu de Git).
 
-## 7. Si quelque chose ne marche pas
+## 7. Alerte en cas d'échec (ajout AJ-1, PO-A1)
+
+Une chaîne de nuit qui échoue sans prévenir laisse l'application montrer des chiffres de la veille. Depuis l'ajout AJ-1, quand une tâche échoue pour de bon (après ses reprises), Airflow appelle `outils/signaler_echec.py`, qui :
+
+1. ajoute une ligne à `06_orchestration/logs/echecs_chaine.log` (date, tâche, exécution, message) ;
+2. écrit la même information dans la table `journal_chaine` de la base de l'application (migration 025), affichée dans **Pilotage ML**, carte « Chaîne de nuit : échecs signalés ».
+
+Le script ne lève jamais d'erreur : si la base est injoignable, la ligne du fichier reste. Pas d'e-mail ni de messagerie : le poste n'a pas de serveur d'envoi, et un secret de plus serait à gérer (limite notée).
+
+**Essayer l'alerte sans rien casser :** page du DAG, bouton *Trigger*, cocher *Trigger DAG w/ config* (ou ouvrir l'onglet de configuration selon la version), coller `{"simuler_echec": true}`, puis *Trigger*. La tâche `controle_demarrage` échoue aussitôt (sans reprise), les suivantes ne partent pas (`upstream_failed`), et la carte de Pilotage ML affiche l'échec. En ligne de commande :
+
+```powershell
+docker exec menuscan_airflow_scheduler airflow dags trigger menuscan_chaine_complete --conf '{\"simuler_echec\": true}'
+```
+
+La remise à zéro de la démonstration en ligne (GitHub Actions) a son propre contrôle : `02_oltp/demo_en_ligne/controler_demo.py` fait échouer le workflow si une table clé est vide, et GitHub envoie alors son avis d'échec habituel ; le badge du README passe au rouge.
+
+## 8. Si quelque chose ne marche pas
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
@@ -129,7 +150,7 @@ Les journaux des tâches sont aussi écrits dans `06_orchestration/logs/` (exclu
 | PC très lent | Docker manque de mémoire | `docker stats --no-stream` ; arrêter Airflow quand il ne sert pas |
 | Tâche `dbt_build` rouge | Un test dbt échoue | Ouvrir les *Logs* de la tâche, chercher `FAIL` |
 
-## 8. Vérifié (26/11/2026)
+## 9. Vérifié (26/11/2026)
 
 ### Environnement de test
 

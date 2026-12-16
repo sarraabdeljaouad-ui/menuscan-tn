@@ -1,0 +1,109 @@
+version: 2
+
+# Évolutions 2.2 (D-63) : tables de l'application copiées dans raw par 04_ingestion/ingerer_application.py.
+# Les données sont déjà contrôlées par l'application (contraintes de la base) : pas de préparation ni de quarantaine,
+# seulement le typage. Les tests vérifient que la copie garde ces contraintes.
+models:
+  - name: stg_app_contacts
+    description: "Journal des contacts du succès client (Vue 360 établissement), sans l'auteur du contact."
+    columns:
+      - name: contact_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+      - name: canal
+        data_tests:
+          - accepted_values: {arguments: {values: ['telephone', 'message', 'visite']}}
+      - name: joint
+        data_tests: [not_null]
+      - name: transmis_a
+        data_tests:
+          - accepted_values: {arguments: {values: ['finance', 'technique']}}
+  - name: stg_app_ruptures
+    description: "Ruptures du jour signalées dans l'application, sans le compte qui les a signalées."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "article_id || '-' || jour"
+    columns:
+      - name: article_id
+        data_tests: [not_null]
+      - name: jour
+        data_tests: [not_null]
+  - name: stg_app_couts_revient
+    description: "Coûts de revient saisis par les gérants. Un article créé dans l'application peut ne pas exister dans le jeu généré."
+    columns:
+      - name: article_id
+        data_tests: [unique, not_null]
+      - name: cout_revient
+        data_tests: [not_null]
+  - name: stg_app_appels
+    description: "Appels des clients et prise en charge, sans identifiant de serveur (D-60)."
+    columns:
+      - name: appel_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+      - name: motif
+        data_tests:
+          - accepted_values: {arguments: {values: ['serveur', 'addition', 'eau']}}
+      - name: delai_prise_min
+        description: "Minutes entre l'appel et sa prise en charge ; vide si l'appel n'a pas été pris."
+  - name: stg_app_avis
+    description: "Notes des clients après le service (1 à 5), sans le commentaire libre."
+    columns:
+      - name: commande_id
+        data_tests: [unique, not_null]
+      - name: note
+        data_tests:
+          - accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}
+  - name: stg_app_cartes
+    description: "Cartes saisonnières programmées par le gérant (D-69)."
+    columns:
+      - name: carte_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+  - name: stg_app_articles_carte
+    description: "Articles de chaque carte saisonnière."
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "carte_id || '-' || article_id"
+    columns:
+      - name: carte_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_app_cartes'), field: carte_id}}
+  - name: stg_app_reglements
+    description: "Règlements partagés d'une addition (tâche 12, migration 020)."
+    columns:
+      - name: reglement_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}
+      - name: montant
+        data_tests: [not_null]
+      - name: mode_reglement
+        data_tests:
+          - accepted_values: {arguments: {values: ['especes', 'carte_bancaire', 'ticket_restaurant']}}
+      - name: partage
+        data_tests:
+          - accepted_values: {arguments: {values: ['un_seul', 'par_personne', 'par_article']}}
+  - name: stg_app_transferts
+    description: "Transferts de table (tâche 12, migration 020)."
+    columns:
+      - name: transfert_id
+        data_tests: [unique, not_null]
+      - name: etablissement_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_etablissements'), field: etablissement_id}}

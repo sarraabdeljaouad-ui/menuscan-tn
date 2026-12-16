@@ -10,6 +10,7 @@ Projet de portfolio de **Sarra Abdeljaouad**. MenuScan TN est une startup tunisi
 - **`intermediate`** : correspondance des établissements, horodatages corrigés, reconstitution des sessions, commandes, revenu récurrent mensuel.
 - **`marts`** : le modèle en étoile lu par Power BI (dimensions `dim_*`, faits `fait_*`), dont la table des comptes de gérants pour la sécurité par ligne.
 - **`qualite`** : corrections appliquées, lignes en quarantaine et bilan de qualité.
+- **`application`** (évolutions 2.2) : indicateurs calculés pour l'application et copiés dans sa base, qui ne recalcule rien (D-57) : Vue 360 établissement, ingénierie de menu et son historique, tableau de bord du gérant (périodes, affluence, appels, alertes, comparaison des Ramadans), suggestion de carte, prévision d'affluence et son évaluation. Les tables `stg_app_*` du staging lisent les tables de l'application copiées dans `raw` (D-63).
 - **`referentiels`** (seeds) et **snapshot** `snp_etablissements` : correspondance des libellés, taux de coût par catégorie, historique des établissements.
 
 ## Naviguer
@@ -20,7 +21,9 @@ Projet de portfolio de **Sarra Abdeljaouad**. MenuScan TN est une startup tunisi
 
 ## Qualité
 
-La construction complète exécute les modèles, le snapshot et les tests : 302 étapes, toutes au vert. Les contrôles DQ-01 à DQ-27 donnent 0 violation.
+La construction complète exécute les modèles, le snapshot et les tests : 410 étapes, toutes au vert (version 2.2, décembre 2026). Les contrôles DQ-01 à DQ-27 donnent 0 violation.
+
+Les indicateurs (K01 à K28) sont définis dans le référentiel du projet ; leur emplacement dans dbt, l'application et Power BI est dans `docs/2-Guides techniques/Dictionnaire des KPI.md`.
 
 Code source : [github.com/sarraabdeljaouad-ui/menuscan-tn](https://github.com/sarraabdeljaouad-ui/menuscan-tn)
 {% enddocs %}

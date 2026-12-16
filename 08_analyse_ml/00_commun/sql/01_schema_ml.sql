@@ -18,6 +18,82 @@ create table if not exists ml.score_resiliation (
     publie_le           timestamp not null
 );
 
+-- Évolutions 2.2 (amélioration A2) : scores des 3 derniers mois, même modèle, pour repérer les bonds de risque
+create table if not exists ml.score_historique (
+    etablissement_id    text not null,
+    mois_observe        date not null,
+    probabilite         numeric(7, 5) not null check (probabilite between 0 and 1),
+    rang                integer not null,
+    alerte              boolean not null,
+    publie_le           timestamp not null,
+    primary key (etablissement_id, mois_observe)
+);
+
+-- Évolutions 2.2 (tâche 13, amélioration A5) : suivi de la dérive du modèle de résiliation, publié par la chaîne de nuit
+create table if not exists ml.suivi_derive (
+    mois_observe            date primary key,
+    etablissements          integer not null,
+    resiliations            integer not null,
+    auc_mois                numeric(5, 3),
+    resiliations_fenetre    integer,
+    auc_glissante           numeric(5, 3),
+    bas_95                  numeric(5, 3),
+    haut_95                 numeric(5, 3),
+    statut                  text not null check (statut in ('Conforme', 'À surveiller', 'Revue à avancer', 'Non calculable')),
+    seuil                   numeric(4, 2) not null,
+    version_modele          text not null,
+    publie_le               timestamp not null
+);
+
+create table if not exists ml.derive_variables (
+    mois_observe        date not null,
+    variable            text not null,
+    psi                 numeric(7, 4) not null check (psi >= 0),
+    niveau              text not null check (niveau in ('stable', 'modérée', 'forte')),
+    publie_le           timestamp not null,
+    primary key (mois_observe, variable)
+);
+
+-- Évolutions 2.2 (amélioration A4, PO-13) : groupe témoin, 20 % des alertes tirées chaque mois, à ne pas appeler
+create table if not exists ml.groupe_temoin (
+    etablissement_id    text not null,
+    mois_observe        date not null,
+    probabilite         numeric(7, 5) not null,
+    groupe              text not null check (groupe in ('temoin', 'contact')),
+    publie_le           timestamp not null,
+    primary key (etablissement_id, mois_observe)
+);
+
+create table if not exists ml.mesure_temoin (
+    periode                 text primary key,
+    mois_observe            date,
+    alertes_contact         integer not null,
+    resiliations_contact    integer not null,
+    alertes_temoin          integer not null,
+    resiliations_temoin     integer not null,
+    taux_contact            numeric(6, 4),
+    taux_temoin             numeric(6, 4),
+    ecart_points            numeric(6, 2),
+    bas_95                  numeric(6, 2),
+    haut_95                 numeric(6, 2),
+    campagne                text not null,
+    publie_le               timestamp not null
+);
+
+-- Évolutions 2.2 (amélioration B5) : test A/B de « Souvent pris avec », une ligne par groupe de tables (A sans, B avec)
+create table if not exists ml.mesure_ab (
+    groupe          text primary key check (groupe in ('A', 'B')),
+    tables          integer not null,
+    commandes       integer not null,
+    prises          integer not null,
+    taux            numeric(6, 4),
+    ecart_points    numeric(6, 2),
+    bas_95          numeric(6, 2),
+    haut_95         numeric(6, 2),
+    campagne        text not null,
+    publie_le       timestamp not null
+);
+
 create table if not exists ml.candidat_commande (
     etablissement_id        text primary key,
     sessions_table_jour_3m  numeric(8, 4) not null,

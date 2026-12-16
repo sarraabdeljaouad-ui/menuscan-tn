@@ -1,0 +1,128 @@
+# Intégration continue de MenuScan TN (version 2, évolutions 2.2 : décision D-63 et tâche 3 de la note MS-DATA-V22-CON-001).
+# À chaque envoi sur main et à chaque pull request, rejoue la chaîne sur une base PostgreSQL neuve :
+#   générateur (graine 2027) -> ingestion -> dbt build -> contrôles de l'entrepôt (critère J5)
+#   -> base de l'application avec migrations et contrôles qualité -> chargement de la démo en ligne,
+# et lance les tests unitaires de l'analyse. Rien n'est envoyé vers Neon ni vers un autre service.
+name: Intégration continue
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "00_cadrage/**", "07_powerbi/**", "09_recette/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "00_cadrage/**", "07_powerbi/**", "09_recette/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests-unitaires:
+    name: Tests unitaires de l'analyse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dépendances
+        run: pip install numpy pandas scikit-learn statsmodels mlxtend sqlalchemy psycopg2-binary pytest openpyxl
+      - name: Tests (26 attendus)
+        working-directory: 08_analyse_ml
+        run: python -m pytest -q tests
+      - name: Dictionnaire des KPI à jour et cohérent avec le code (ajout AJ-2)
+        run: python outils/dictionnaire_kpi.py --verifier
+
+  chaine-complete:
+    name: Chaîne complète sur base neuve
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: menuscan
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: menuscan_app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U menuscan -d menuscan_app"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: menuscan
+      POSTGRES_PASSWORD: ci
+      PGPASSWORD: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dépendances
+        run: pip install numpy pandas pyarrow sqlalchemy psycopg2-binary "dbt-core==1.12.7" dbt-postgres
+
+      - name: Fichier .env (lu par lancer_dbt.py)
+        run: |
+          printf "POSTGRES_USER=menuscan\nPOSTGRES_PASSWORD=ci\nPOSTGRES_HOST=127.0.0.1\nPOSTGRES_PORT=5432\n" > .env
+
+      - name: Bases de données
+        run: |
+          psql -h 127.0.0.1 -U menuscan -d menuscan_app -c "CREATE DATABASE menuscan_dwh;"
+          psql -h 127.0.0.1 -U menuscan -d menuscan_app -c "CREATE DATABASE menuscan_demo;"
+
+      # Le jeu complet n'est régénéré que si le générateur a changé (environ 3 minutes sinon).
+      - name: Cache du jeu de données
+        id: cache-jeu
+        uses: actions/cache@v4
+        with:
+          path: menuscan_dataset
+          key: jeu-${{ hashFiles('03_generateur/generateur/**') }}
+      - name: Génération du jeu complet (graine 2027)
+        if: steps.cache-jeu.outputs.cache-hit != 'true'
+        env:
+          MENUSCAN_OUT: ${{ github.workspace }}/menuscan_dataset
+        run: python 03_generateur/generateur/generer_menuscan.py
+
+      - name: Ingestion des 124 fichiers bruts
+        run: python 04_ingestion/ingerer.py --reinitialiser
+      - name: Contrôle des volumes de l'ingestion
+        run: python 04_ingestion/controler.py
+      - name: Base de l'application, migrations et contrôles qualité
+        run: python 02_oltp/charger_base_app.py --reinitialiser
+      - name: Copie des tables de l'application dans raw (évolutions 2.2, D-63)
+        run: python 04_ingestion/ingerer_application.py
+      - name: dbt build (modèles, snapshot, tests)
+        run: python 05_dbt/lancer_dbt.py build
+      - name: Documentation dbt générable (ajout AJ-3)
+        run: python 05_dbt/lancer_dbt.py docs generate
+      - name: Contrôles de l'entrepôt et critère J5 (au moins 95 % des anomalies retrouvées)
+        run: |
+          python 05_dbt/controler_entrepot.py
+          grep "Critère du jalon J5 : au moins 95 % (atteint)" 05_dbt/rapport_validation.md
+
+      - name: Chargement de la démonstration en ligne (base locale, pas Neon)
+        env:
+          POSTGRES_DB: menuscan_demo
+          POSTGRES_SSLMODE: disable
+        run: python 02_oltp/demo_en_ligne/charger_demo_en_ligne.py
+      - name: Contrôle de la démonstration chargée (ajout AJ-1, aucune table vide)
+        env:
+          POSTGRES_DB: menuscan_demo
+          POSTGRES_SSLMODE: disable
+        run: python 02_oltp/demo_en_ligne/controler_demo.py
+
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-ci
+          path: |
+            04_ingestion/rapport_ingestion.md
+            05_dbt/rapport_validation.md
+            02_oltp/rapport_chargement.md
+          if-no-files-found: ignore

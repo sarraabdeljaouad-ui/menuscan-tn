@@ -95,3 +95,27 @@ Durée mesurée : 6 secondes sur l'environnement de test.
 - Pour chaque fichier, le nombre d'enregistrements compté directement dans le fichier est égal au nombre de lignes lues, au nombre de lignes écrites et au nombre de lignes en base : aucun écart.
 - Une relance saute les 124 fichiers (aucune ligne écrite).
 - Un fichier modifié est rechargé sans doublon ; une ligne avec une colonne de trop et une ligne JSON tronquée partent dans `raw.rejets` avec leur contenu.
+
+## Tables de l'application (évolutions 2.2, décision D-63)
+
+D-35 gardait les données de l'application hors de l'entrepôt. D-63 la prolonge : les tables de l'application utiles à l'analyse entrent dans `raw`, et dbt seul calcule les indicateurs qui en dépendent (D-57). Le script `ingerer_application.py` en prend un **instantané complet** : chaque table cible est vidée puis remplie, dans une seule transaction, tout en texte.
+
+```powershell
+python 02_oltp/charger_base_app.py --migrer     # base de l'application à jour
+python 04_ingestion/ingerer_application.py      # copie dans raw, avant dbt
+python 05_dbt/lancer_dbt.py build
+```
+
+| Table de l'application | Table de `raw` | Modèle dbt | Sert à |
+|---|---|---|---|
+| `contacts_etablissement` (013) | `raw.application_contacts` | `stg_app_contacts` | Revue mensuelle des contacts (succès client) |
+| `ruptures` (005) | `raw.application_ruptures` | `stg_app_ruptures` | Ingénierie de menu : ruptures exclues (D-62) |
+| `articles.cout_revient` (009) | `raw.application_couts_revient` | `stg_app_couts_revient` | Ingénierie de menu Pro (D-67) |
+| `appels` (004, 012) | `raw.application_appels` | `stg_app_appels` | Délai de prise en charge des appels (D-60) |
+| `avis` (008) | `raw.application_avis` | `stg_app_avis` | Notes des clients |
+| `cartes`, `articles_carte` (017) | `raw.application_cartes`, `raw.application_articles_carte` | `stg_app_cartes`, `stg_app_articles_carte` | Hors saison dans l'ingénierie de menu, rappel du tableau de bord (D-69) |
+| `reglements`, `transferts_table` (020) | `raw.application_reglements`, `raw.application_transferts` | `stg_app_reglements`, `stg_app_transferts` | Addition partagée et transferts de table (tâche 12) |
+
+**Minimisation des données :** aucun identifiant de compte (auteur d'un contact, serveur, gérant), aucun commentaire libre des clients, pas de statistiques par serveur (D-60). 
+
+Les tables de `raw` sont créées vides par `journal.sql` : dbt fonctionne même sans copie (démonstration mensuelle). Chaque copie est tracée dans `raw.extractions_application` (lignes, empreinte SHA-256, statut). Après `ingerer.py --reinitialiser`, relancer `ingerer_application.py`. Dans Airflow, la tâche `ingerer_application` du DAG `menuscan_chaine_complete` passe entre `controler_volumes` et `dbt_build`.

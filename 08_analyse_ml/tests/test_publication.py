@@ -10,6 +10,9 @@ def test_toutes_les_tables_publiees_existent_dans_le_script():
 
 
 def test_controle_journal_couvre_toutes_les_tables():
-    """P8 cherche, pour chaque table publiable, au moins une ligne de journal."""
-    p8 = dict((c, sql) for c, _, sql in publication.CONTROLES)["P8"]
-    assert all(f"'{t}'" in p8 for t in publication.ORDRE)
+    """P8 cherche, pour chaque table publiée par le notebook 04, au moins une ligne de journal ; les tables de la chaîne
+    de nuit seule (suivi de la dérive, tâche 13) ont leurs propres contrôles P9 et P10."""
+    controles = dict((c, sql) for c, _, sql in publication.CONTROLES)
+    assert all(f"'{t}'" in controles["P8"] for t in publication.ORDRE if t not in publication.NUIT)
+    assert all(f"'{t}'" not in controles["P8"] for t in publication.NUIT)
+    assert "ml.suivi_derive" in controles["P9"] and "ml.suivi_derive" in controles["P10"]

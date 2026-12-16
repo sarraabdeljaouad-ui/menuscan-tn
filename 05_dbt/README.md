@@ -47,7 +47,7 @@ python 05_dbt/lancer_dbt.py debug
 | `docs generate` puis `docs serve` | Construit puis ouvre dans le navigateur la documentation du projet, avec le graphe de lignage. `Ctrl+C` pour arrêter |
 | `test --select "path:tests/dq"` | Lance seulement les 27 tests des règles DQ-01 à DQ-27 |
 
-Un `build` complet prend environ 30 secondes sur l'environnement de test (plus sur un portable). La dernière ligne doit être `Done. PASS=302 WARN=0 ERROR=0`.
+Un `build` complet prend environ 30 secondes sur l'environnement de test (plus sur un portable). La dernière ligne doit être `Done. PASS=410 WARN=0 ERROR=0` (version 2.2, jalon 5).
 
 **Si un test échoue**, dbt affiche `FAIL` et le nom du test. Pour voir la requête et les lignes fautives : `python 05_dbt/lancer_dbt.py test --select <nom_du_modèle> --store-failures`. Les lignes en erreur sont alors enregistrées dans le schéma `dbt_test__audit`.
 
@@ -232,3 +232,5 @@ Copy-Item 05_dbt/target/static_index.html docs/dbt/index.html
 ```
 
 Le fichier contient le chemin local du projet (`root_path`). La version publiée le remplace par `menuscan-tn/05_dbt`.
+
+Depuis l'ajout AJ-3 (évolutions 2.2), tous les modèles des marts et du schéma application ont une description pour chaque colonne (reprise du dictionnaire de l'entrepôt MS-DATA-DIC-001). L'intégration continue vérifie que la documentation se génère sur une base neuve (étape « Documentation dbt générable ») ; la publication de `docs/dbt/index.html` reste manuelle, avec les deux commandes ci-dessus.

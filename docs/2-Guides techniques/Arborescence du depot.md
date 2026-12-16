@@ -14,8 +14,12 @@ menuscan-tn/
 ├── requirements.txt              ← bibliothèques Python
 ├── docker-compose.yml            ← PostgreSQL, puis Airflow (phase 5)
 ├── .env.example                  ← modèle des variables d'environnement (sans mot de passe réel)
-├── .github/workflows/            ← remise à zéro nocturne de la démonstration en ligne (version 2)
-├── outils/verifier_poste.py      ← vérification du poste de travail (réserve RV-02)
+├── .github/workflows/            ← intégration continue et remise à zéro nocturne de la démonstration en ligne
+├── outils/                       ← scripts d'appoint
+│   ├── verifier_poste.py         (vérification du poste de travail, réserve RV-02)
+│   ├── scenario_service.py, scenario_cout_ancien.py  (scénarios de test de l'application, version 2.2)
+│   ├── signaler_echec.py         (alerte d'échec de la chaîne Airflow, ajout AJ-1)
+│   └── dictionnaire_kpi.py       (génère et contrôle le dictionnaire des KPI, ajout AJ-2)
 │
 ├── 00_cadrage/                   ← phase 0
 │   ├── 1-Cadrage et besoins métier/        (6 documents Word)
@@ -109,18 +113,22 @@ menuscan-tn/
     ├── index.html                (page d'accueil du site de démonstration)
     ├── .nojekyll                 (sert les fichiers tels quels sur GitHub Pages)
     ├── dbt/index.html            (documentation dbt autonome)
-    ├── assets/                   (captures recadrées, icône du site)
+    ├── assets/                   (captures recadrées, GIF d'une commande, icône du site)
     ├── 1-Presentation du projet/
     │   ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
     │   ├── MenuScan_Resume.pdf       (résumé des 10 phases, une page)
     │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 18 pages, D-48)
-    │   └── Presentation du projet.md
+    │   ├── MenuScan_PowerBI_Startup.pdf, MenuScan_PowerBI_Etablissement.pdf   (export des rapports, tâche 15)
+    │   ├── Presentation du projet.md
+    │   └── Questions du jury.md   (préparation de la soutenance, tâche 15)
     ├── 2-Guides techniques/
     │   ├── Installation du poste de travail.md
     │   ├── Arborescence du depot.md
-    │   └── Conventions de nommage et de codage.md
+    │   ├── Conventions de nommage et de codage.md
+    │   └── Dictionnaire des KPI.md   (généré par outils/dictionnaire_kpi.py, ajout AJ-2)
     └── 3-Exploitation/
-        └── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+        ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+        └── Protection des donnees.md   (ajout AJ-4)
 ```
 
 ## Ce qui n'est pas dans le dépôt

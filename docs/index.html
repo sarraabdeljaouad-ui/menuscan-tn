@@ -110,7 +110,7 @@ footer a{color:var(--blanc)}
     <div class="chiffre"><b>403</b><small>établissements simulés, 2024 à 2026</small></div>
     <div class="chiffre"><b>1,6 M</b><small>événements de navigation, 296 166 sessions</small></div>
     <div class="chiffre"><b>124</b><small>fichiers bruts, plus de 30 000 anomalies</small></div>
-    <div class="chiffre"><b>302</b><small>étapes dbt au vert : modèles, tests, snapshot</small></div>
+    <div class="chiffre"><b>410</b><small>étapes dbt au vert : modèles, tests, snapshot</small></div>
     <div class="chiffre"><b>49 / 49</b><small>contrôles de recette Power BI</small></div>
   </div>
 
@@ -154,7 +154,7 @@ footer a{color:var(--blanc)}
       <div class="fleche">→</div>
       <div class="etape retour"><b>Application Streamlit</b><small>scores et recommandations affichés à l'équipe et aux gérants</small></div>
     </div>
-    <div class="orchestre"><b>Airflow</b> orchestre toute la chaîne en un DAG de 7 tâches : vérifier les sources, ingérer, contrôler les volumes, construire dbt, contrôler l'entrepôt, scorer la résiliation, copier dans l'application. Exécution complète du 29/11/2026 : 3 min 24.</div>
+    <div class="orchestre"><b>Airflow</b> orchestre toute la chaîne en un DAG de 9 tâches : contrôle de démarrage, vérifier les sources, ingérer, contrôler les volumes, copier les tables de l'application, construire dbt, contrôler l'entrepôt, scorer la résiliation, copier dans l'application. Un échec est signalé dans l'application (version 2.2).</div>
     <h3 style="margin:28px 0 10px">Pile technique</h3>
     <div class="pile">
       <span>PostgreSQL</span><span>Docker Compose</span><span>Python (pandas, NumPy)</span><span>dbt Core</span><span>Apache Airflow</span><span>Power BI Desktop (PBIP, TMDL)</span><span>scikit-learn</span><span>MLflow</span><span>Streamlit</span>
@@ -164,7 +164,7 @@ footer a{color:var(--blanc)}
   <section id="captures">
     <h2>Captures</h2>
     <p class="intro">Clique sur une capture pour l'ouvrir en grand.</p>
-    <div class="onglets"><a href="#startup">Rapport Startup</a><a href="#etablissement">Rapport Établissement</a><a href="#app">Application et orchestration</a></div>
+    <div class="onglets"><a href="#startup">Rapport Startup</a><a href="#etablissement">Rapport Établissement</a><a href="#app">Application et orchestration</a><a href="#v22">Évolutions 2.2</a></div>
 
     <h3 id="startup">Rapport Startup</h3>
     <div class="galerie">
@@ -187,8 +187,19 @@ footer a{color:var(--blanc)}
     <div class="galerie">
       <figure><a href="assets/captures/app_risques.jpg"><img src="assets/captures/app_risques.jpg" alt="Application : établissements à risque" loading="lazy"></a><figcaption><b>Succès client · Établissements à risque</b><span>Score, revenu menacé et 3 facteurs par établissement</span></figcaption></figure>
       <figure><a href="assets/captures/app_recommandations.jpg"><img src="assets/captures/app_recommandations.jpg" alt="Application : plats recommandés pour un gérant" loading="lazy"></a><figcaption><b>Espace gérant · Plats recommandés</b><span>Plats souvent commandés ensemble, pour la carte et le service</span></figcaption></figure>
-      <figure><a href="assets/captures/airflow_chaine.jpg"><img src="assets/captures/airflow_chaine.jpg" alt="Airflow : exécution du DAG en 7 tâches" loading="lazy"></a><figcaption><b>Airflow · Chaîne complète</b><span>7 tâches, de la vérification des sources à la copie dans l'application ; 3 min 24 le 29/11/2026</span></figcaption></figure>
+      <figure><a href="assets/captures/airflow_chaine.jpg"><img src="assets/captures/airflow_chaine.jpg" alt="Airflow : exécution du DAG en 7 tâches" loading="lazy"></a><figcaption><b>Airflow · Chaîne complète</b><span>Version 1 : 7 tâches, de la vérification des sources à la copie dans l'application ; 3 min 24 le 29/11/2026</span></figcaption></figure>
       <figure><a href="assets/captures/mlflow_runs.png"><img src="assets/captures/mlflow_runs.png" alt="MLflow : comparaison des essais" loading="lazy"></a><figcaption><b>MLflow · Comparaison des essais</b><span>Choix du modèle de résiliation sur la période de validation</span></figcaption></figure>
+    </div>
+
+    <h3 id="v22" style="margin-top:30px">Évolutions 2.2 : l'application au quotidien</h3>
+    <figure style="margin:0 0 16px"><img src="assets/menuscan_commande.gif" alt="Une commande de bout en bout : le client commande depuis la table, le gérant l'accepte, la prépare et la sert" loading="lazy" style="width:100%;border-radius:12px"><figcaption><b>Une commande de bout en bout</b><span>À gauche le téléphone du client, à droite l'espace du gérant</span></figcaption></figure>
+    <div class="galerie">
+      <figure><a href="assets/captures/v22_tableau_bord.jpg"><img src="assets/captures/v22_tableau_bord.jpg" alt="Tableau de bord du gérant" loading="lazy"></a><figcaption><b>Gérant · Tableau de bord</b><span>Service en direct, parcours client K20, affluence par heure, prévision de la semaine</span></figcaption></figure>
+      <figure><a href="assets/captures/v22_ingenierie_menu.jpg"><img src="assets/captures/v22_ingenierie_menu.jpg" alt="Ingénierie de menu" loading="lazy"></a><figcaption><b>Gérant · Ingénierie de menu</b><span>Chaque plat classé selon sa popularité et sa marge (K22)</span></figcaption></figure>
+      <figure><a href="assets/captures/v22_client_menu.jpg"><img src="assets/captures/v22_client_menu.jpg" alt="Menu client sur téléphone" loading="lazy"></a><figcaption><b>Client · Menu</b><span>En français ou en arabe, commande depuis la table</span></figcaption></figure>
+      <figure><a href="assets/captures/v22_risques.jpg"><img src="assets/captures/v22_risques.jpg" alt="Établissements à risque" loading="lazy"></a><figcaption><b>Succès client · Établissements à risque</b><span>Score du mois suivant, évolution, groupe témoin</span></figcaption></figure>
+      <figure><a href="assets/captures/v22_vue360.jpg"><img src="assets/captures/v22_vue360.jpg" alt="Vue 360 établissement" loading="lazy"></a><figcaption><b>Succès client · Vue 360</b><span>Risque, usage, facturation, support et historique avant d'appeler</span></figcaption></figure>
+      <figure><a href="assets/captures/v22_pilotage_ml.jpg"><img src="assets/captures/v22_pilotage_ml.jpg" alt="Pilotage ML" loading="lazy"></a><figcaption><b>Succès client · Pilotage ML</b><span>Registre des modèles, AUC glissante, dérive des variables, échecs de la chaîne</span></figcaption></figure>
     </div>
   </section>
 
@@ -215,6 +226,12 @@ footer a{color:var(--blanc)}
         <p class="gros">749 recommandations</p>
         <p>3 règles entre catégories et 10 entre plats, retenues après correction des tests multiples.</p>
         <p>Elles couvrent 45 des 55 établissements en formule Pro.</p>
+      </div>
+      <div class="carte">
+        <h3>Suivi et prévision (v2.2)</h3>
+        <p class="gros">AUC glissante 0,780</p>
+        <p>Sur 3 mois à fin novembre 2026, au-dessus du seuil de 0,75 ; dérive des variables mesurée chaque mois.</p>
+        <p>Prévision d'affluence : meilleure que « comme la semaine dernière » pour 124 établissements sur 167.</p>
       </div>
     </div>
     <div class="limite"><b>Limites, dites franchement.</b> Les données sont simulées : les chiffres montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. La précision des alertes reste modeste : le score sert à prioriser les appels du succès client, pas à prédire chaque départ. La sécurité par ligne est testée dans Power BI Desktop ; la rattacher à de vrais comptes demanderait le service Power BI.</div>

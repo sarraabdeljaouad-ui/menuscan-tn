@@ -34,7 +34,7 @@ with centre:
         st.markdown(f'<div style="font-weight:700;margin:16px 0 6px">Démonstration : entrez en un clic</div>', unsafe_allow_html=True)
         for ident, libelle, aide in (
                 ("gerant.etb0005", "Gérant · Café Les Arcades", "formule Commande : commandes, encaissement, clôture, menu, QR codes"),
-                ("gerant.etb0019", "Gérant · formule Pro", "en plus : plats recommandés par le modèle"),
+                ("gerant.etb0019", "Gérant · formule Pro", "en plus : ingénierie de menu et plats recommandés"),
                 ("serveur.etb0005", "Serveur · Café Les Arcades", "appels, commandes et tables, sans chiffre d'affaires"),
                 ("succes.client", "Succès client · MenuScan", "établissements à risque de résiliation, pilotage ML")):
             if st.button(libelle, key=f"demo_{ident}", help=aide, width="stretch", icon=":material/login:"):

@@ -66,9 +66,12 @@ accueil = st.Page("vues/accueil.py", title="Accueil", icon=":material/home:", de
 if u is None:
     pages = [accueil, st.Page("vues/connexion.py", title="Se connecter", icon=":material/login:", url_path="connexion")]
 elif u["role"] == "menuscan":  # équipe MenuScan : aucun établissement, seulement l'espace Succès client
-    pages = [st.Page("vues/risques.py", title="Établissements à risque", icon=":material/monitor_heart:", url_path="risques",
+    # Menu latéral en sections, comme les maquettes des évolutions 2.2 (D-56)
+    pages = {"Suivi des établissements": [st.Page("vues/risques.py", title="Établissements à risque", icon=":material/monitor_heart:", url_path="risques",
                      default=True),
-             st.Page("vues/pilotage_ml.py", title="Pilotage ML", icon=":material/model_training:", url_path="pilotage-ml")]
+             st.Page("vues/vue360_etablissement.py", title="Vue 360 établissement", icon=":material/contact_page:",
+                     url_path="vue-360"),  # évolutions 2.2 (écran E1)
+             st.Page("vues/pilotage_ml.py", title="Pilotage ML", icon=":material/model_training:", url_path="pilotage-ml")]}
     with st.sidebar:
         st.markdown(f"""<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:8px">
           <b>MenuScan TN</b><br><span style="color:#C7D7F5">Succès client · {e(u['identifiant'])}</span></div>""", unsafe_allow_html=True)
@@ -82,8 +85,13 @@ else:
         pages.append(st.Page("vues/activite.py", title="Activité des tables", icon=":material/table_restaurant:", url_path="activite"))
         pages.append(st.Page("vues/cloture.py", title="Clôture de la journée", icon=":material/point_of_sale:", url_path="cloture"))
         pages.append(st.Page("vues/qr_codes.py", title="Tables et QR codes", icon=":material/qr_code_2:", url_path="qr"))
-        pages.append(st.Page("vues/recommandations.py", title="Plats recommandés", icon=":material/recommend:",
-                             url_path="recommandations"))
+        # Menu latéral en deux sections, comme la maquette Gérant 3 des évolutions 2.2 (D-56)
+        pages = {"Opérations": pages,
+                 "Analyses (Pro)": [
+                     st.Page("vues/ingenierie.py", title="Ingénierie de menu", icon=":material/scatter_plot:",
+                             url_path="ingenierie-menu"),
+                     st.Page("vues/recommandations.py", title="Plats recommandés", icon=":material/recommend:",
+                             url_path="recommandations")]}
     with st.sidebar:
         role = "Gérant" if u["role"] == "gerant" else "Serveur"
         st.markdown(f"""<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:8px">
@@ -97,6 +105,8 @@ else:
                 st.button("Confirmer", type="primary", on_click=deconnecter, kwargs=dict(tous=True), width="stretch")
 
 navigation = st.navigation(pages)
+if DEMO:   # ajout AJ-4 : bandeau sur toutes les pages de l'équipe, en français et en arabe
+    theme.bandeau_demo(("fr", "ar"))
 if DEMO:  # après st.navigation : le paramètre reste sur la page affichée, même après un changement de page
     if etat.get("utilisateur") and etat.get("jeton"):
         if st.query_params.get("s") != etat.jeton:
