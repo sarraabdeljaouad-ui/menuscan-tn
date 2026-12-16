@@ -152,6 +152,7 @@ if not table_id and db.demo_en_ligne():
                 '<b>« Gérant · Café Les Arcades »</b> : vous êtes connecté, sans rien taper.'),
             (3, "Votre commande arrive en direct sur le tableau du gérant : acceptez-la, préparez-la, servez-la. "
                 "Le suivi du client se met à jour tout seul.")))
+    theme.bandeau_demo(("fr", "ar"))   # ajout AJ-4
     st.markdown('<div class="titre" style="font-size:24px;line-height:1.2">Démonstration MenuScan TN</div>'
                 f'<div style="background:#fff;border-radius:16px;padding:14px 16px;margin:8px 0 12px">'
                 f'<div style="font-weight:700;margin-bottom:8px">Essayez en trois minutes</div>{etapes}</div>'
@@ -318,6 +319,8 @@ with st.container(key="entete"):
                 unsafe_allow_html=True)
     c2.button("FR · ع" if etat.get("langue", "fr") == "fr" else "ع · FR", key="langue_btn", on_click=changer_langue,
               help="Français / العربية", width="stretch")
+if db.demo_en_ligne():   # ajout AJ-4 : bandeau dans la langue du client
+    theme.bandeau_demo(("ar",) if ARABE else ("fr",))
 
 articles = db.menu(etab)
 noms = {a["article_id"]: a for a in articles}

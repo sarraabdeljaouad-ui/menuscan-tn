@@ -105,6 +105,8 @@ else:
                 st.button("Confirmer", type="primary", on_click=deconnecter, kwargs=dict(tous=True), width="stretch")
 
 navigation = st.navigation(pages)
+if DEMO:   # ajout AJ-4 : bandeau sur toutes les pages de l'équipe, en français et en arabe
+    theme.bandeau_demo(("fr", "ar"))
 if DEMO:  # après st.navigation : le paramètre reste sur la page affichée, même après un changement de page
     if etat.get("utilisateur") and etat.get("jeton"):
         if st.query_params.get("s") != etat.jeton:

@@ -232,3 +232,5 @@ Copy-Item 05_dbt/target/static_index.html docs/dbt/index.html
 ```
 
 Le fichier contient le chemin local du projet (`root_path`). La version publiée le remplace par `menuscan-tn/05_dbt`.
+
+Depuis l'ajout AJ-3 (évolutions 2.2), tous les modèles des marts et du schéma application ont une description pour chaque colonne (reprise du dictionnaire de l'entrepôt MS-DATA-DIC-001). L'intégration continue vérifie que la documentation se génère sur une base neuve (étape « Documentation dbt générable ») ; la publication de `docs/dbt/index.html` reste manuelle, avec les deux commandes ci-dessus.

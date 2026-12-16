@@ -98,6 +98,8 @@ jobs:
         run: python 04_ingestion/ingerer_application.py
       - name: dbt build (modèles, snapshot, tests)
         run: python 05_dbt/lancer_dbt.py build
+      - name: Documentation dbt générable (ajout AJ-3)
+        run: python 05_dbt/lancer_dbt.py docs generate
       - name: Contrôles de l'entrepôt et critère J5 (au moins 95 % des anomalies retrouvées)
         run: |
           python 05_dbt/controler_entrepot.py

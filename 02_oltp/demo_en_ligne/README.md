@@ -78,6 +78,7 @@ Mot de passe commun : `Demo2026!`. Gérant formule Commande : `gerant.etb0005` ;
 - Les scores et recommandations viennent des modèles entraînés sur le jeu complet ; la démo n'en montre que les 13 établissements actifs (2 en alerte).
 - Neon et Streamlit Cloud mettent en veille ce qui ne sert pas : la première ouverture peut prendre quelques secondes, voire une minute pour réveiller une application.
 - Les comptes et leur mot de passe sont publics : la remise à zéro nocturne efface tout changement.
+- Un bandeau des deux applications demande de ne saisir aucune donnée personnelle réelle (ajout AJ-4) ; voir `docs/3-Exploitation/Protection des donnees.md`.
 - La dernière journée d'activité du jeu tombe entre 1 et 7 jours avant la remise à zéro : les indicateurs du gérant portent donc toujours sur les 30 derniers jours en démonstration (et non « depuis le 1er du mois »), et la comparaison avec le même jour de la semaine précédente peut être vide.
 - GitHub ne garantit pas l'heure des tâches programmées : en décembre 2026, une nuit a été sautée et les autres exécutions sont parties avec un retard de moins d'une heure à plus de 16 heures. D'où les deux horaires : une remise à zéro faite deux fois ne pose aucun problème. Au besoin, « Run workflow » dans l'onglet Actions la lance tout de suite.
 - GitHub désactive les tâches programmées d'un dépôt public après 60 jours sans commit (il prévient par e-mail). Pour les relancer : onglet Actions, « Remise à zéro de la démo », « Enable workflow ».

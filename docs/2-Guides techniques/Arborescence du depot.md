@@ -122,9 +122,11 @@ menuscan-tn/
     ├── 2-Guides techniques/
     │   ├── Installation du poste de travail.md
     │   ├── Arborescence du depot.md
-    │   └── Conventions de nommage et de codage.md
+    │   ├── Conventions de nommage et de codage.md
+    │   └── Dictionnaire des KPI.md   (généré par outils/dictionnaire_kpi.py, ajout AJ-2)
     └── 3-Exploitation/
-        └── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+        ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+        └── Protection des donnees.md   (ajout AJ-4)
 ```
 
 ## Ce qui n'est pas dans le dépôt

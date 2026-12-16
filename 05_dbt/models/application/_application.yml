@@ -3,10 +3,18 @@ version: 2
 models:
   - name: app_vue360_periode
     description: "Période des indicateurs de la Vue 360 établissement : les vue360_mois derniers mois jusqu'à date_arrete (une ligne)."
+    columns:
+      - name: date_debut
+        description: 'Premier jour de la période des indicateurs : début du mois, vue360_mois mois avant date_arrete.'
+      - name: date_fin
+        description: "Dernier jour de la période : date d'arrêté des données (var date_arrete, 31/12/2026)."
+      - name: nb_mois
+        description: Nombre de mois de la période (var vue360_mois, 6 par défaut).
   - name: app_vue360_etablissement
     description: "Vue 360 établissement (évolutions 2.2, E1) : K12, K13, K17, K18 de l'établissement et du parc sur la période. Copié dans l'application (D-56)."
     columns:
       - name: etablissement_id
+        description: Identifiant (ETB0001...).
         data_tests:
           - unique
           - not_null
@@ -14,10 +22,74 @@ models:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
-      - name: k12_sessions_table_jour
-        data_tests: [not_null]
+      - name: nom_etablissement
+        description: Nom de l'établissement.
+      - name: ville
+        description: Ville de l'établissement.
+      - name: formule_actuelle_id
+        description: Formule au 31/12/2026 (FRM01 à FRM03).
+      - name: formule_actuelle
+        description: Nom de la formule actuelle.
+      - name: prix_mensuel_ht
+        description: Prix mensuel HT de la formule actuelle (DT).
+      - name: formule_inclut_commande
+        description: Vrai si la formule actuelle permet la commande à table.
+      - name: periodicite_facturation
+        description: Facturation mensuelle ou annuelle.
+      - name: date_signature
+        description: Date de signature du contrat.
+      - name: date_mise_en_service
+        description: Date de mise en service du menu.
+      - name: nom_canal
+        description: Canal d'acquisition.
+      - name: nb_tables
+        description: Nombre de tables (dénominateur de K12).
+      - name: statut_etablissement
+        description: actif ou resilie au 31/12/2026.
+      - name: date_resiliation
+        description: Date de résiliation, vide si actif.
+      - name: date_debut
+        description: Début de la période (app_vue360_periode).
+      - name: date_fin
+        description: Fin de la période (app_vue360_periode).
+      - name: nb_mois
+        description: Nombre de mois de la période.
+      - name: sessions
+        description: Sessions de l'établissement sur la période (fait_session).
       - name: tables_jours
+        description: Tables × jours de service sur la période, entre la mise en service et la résiliation (comme la mesure K12 de Power BI).
         data_tests: [not_null]
+      - name: k12_sessions_table_jour
+        description: "K12 de l'établissement : sessions / tables_jours."
+        data_tests: [not_null]
+      - name: k12_parc
+        description: 'K12 du parc sur la période : toutes les sessions / tous les tables_jours.'
+      - name: sessions_formule_commande
+        description: Sessions faites sous une formule avec commande (dénominateur de K13).
+      - name: k13_taux_commande
+        description: 'K13 : part des sessions avec commande, sous une formule avec commande ; vide sinon.'
+      - name: k13_parc_formule
+        description: K13 du parc pour la formule actuelle de l'établissement.
+      - name: factures_emises
+        description: Factures émises sur la période, de montant TTC positif (dénominateur de K17).
+      - name: factures_payees_retard
+        description: Factures payées en retard sur la période.
+      - name: factures_impayees
+        description: Factures impayées sur la période.
+      - name: k17_taux_retard
+        description: 'K17 : part des factures payées en retard.'
+      - name: k17_taux_retard_parc
+        description: K17 du parc sur la période.
+      - name: tickets
+        description: Tickets de support ouverts sur la période.
+      - name: tickets_resolus
+        description: Tickets résolus parmi eux.
+      - name: k18_delai_median_h
+        description: 'K18 : délai médian de résolution (heures), tickets résolus.'
+      - name: k18_satisfaction
+        description: 'K18 : satisfaction moyenne (sur 5), tickets résolus.'
+      - name: k18_satisfaction_parc
+        description: 'K18 : satisfaction moyenne du parc sur la période.'
   - name: app_vue360_usage_mensuel
     description: "Vue 360 établissement : sessions par mois sur la période, mois sans session à 0."
     data_tests:
@@ -25,19 +97,33 @@ models:
           arguments:
             column_name: "etablissement_id || '-' || mois"
     columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: mois
+        description: Premier jour du mois.
       - name: sessions
+        description: Sessions du mois ; 0 si aucune.
         data_tests: [not_null]
+      - name: sessions_avec_commande
+        description: Sessions du mois terminées par une commande.
   - name: app_vue360_historique
     description: "Vue 360 établissement : signature, changements de formule, factures en retard ou impayées, tickets, résiliation."
     columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: date_evenement
+        description: Date de l'événement.
       - name: type_evenement
+        description: signature, formule, facture, ticket ou resiliation.
         data_tests:
           - accepted_values:
               arguments:
                 values: ['signature', 'formule', 'facture', 'ticket', 'resiliation']
       - name: libelle
+        description: Texte affiché dans la Vue 360 (catégories et motifs en français).
         data_tests: [not_null]
       - name: alerte
+        description: 'Vrai pour un événement défavorable : facture en retard ou impayée, ticket mal noté ou non résolu, descente de formule, résiliation.'
         data_tests: [not_null]
   - name: app_ingenierie_menu
     description: "Ingénierie de menu (évolutions 2.2, B1) : classe K22 de chaque article proposé des établissements Pro actifs, sur les N derniers jours, jours de rupture exclus (D-62), coût saisi ou estimé (D-67)."
@@ -47,18 +133,63 @@ models:
             column_name: "article_id"
     columns:
       - name: etablissement_id
+        description: Identifiant de l'établissement.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: article_id
+        description: Identifiant de l'article.
+      - name: nom_article
+        description: Nom de l'article.
+      - name: nom_categorie
+        description: Catégorie du menu de l'article.
+      - name: statut_article
+        description: Statut de l'article (proposé ou retiré) ; un article retiré mais servi sur la période est gardé, comme K22.
+      - name: date_debut
+        description: Premier jour de la période d'analyse (var ingenierie_jours avant la date de fin).
+      - name: date_fin
+        description: "Dernier jour de la période : veille du calcul, sans dépasser la date d'arrêté (macro date_fin_analyse)."
+      - name: nb_jours
+        description: Nombre de jours de la période.
+      - name: vues_fiche
+        description: Fiches de l'article ouvertes par les clients sur la période.
+      - name: commandes
+        description: Commandes servies contenant l'article.
+      - name: quantite
+        description: Quantité servie sur la période.
+      - name: jours_rupture
+        description: Jours de rupture déclarés dans l'application (D-62).
+      - name: jours_hors_saison
+        description: Jours où l'article était hors de toutes ses cartes saisonnières (D-69).
+      - name: jours_disponibles
+        description: Jours de la période moins les jours où l'article n'était pas proposé (rupture ou hors saison, comptés une fois).
+      - name: quantite_ajustee
+        description: 'Quantité ramenée aux jours disponibles : quantité × jours de la période / jours disponibles.'
+      - name: ca_ttc
+        description: Chiffre d'affaires TTC de l'article sur la période.
       - name: statut_cout
+        description: 'Origine du coût : « saisi » par le gérant, « estimé » avec le taux de la catégorie, ou « sans coût » (D-67).'
         data_tests:
           - accepted_values:
               arguments:
                 values: ['saisi', 'estimé', 'sans coût']
+      - name: cout_revient
+        description: Coût de revient unitaire utilisé (saisi, ou prix × taux estimé de la catégorie).
+      - name: marge_ttc
+        description: Marge TTC de l'article sur la période (K21).
+      - name: marge_unitaire
+        description: Marge TTC par unité servie.
+      - name: nb_plats
+        description: Nombre d'articles classés de l'établissement (dénominateur du seuil de popularité).
+      - name: seuil_popularite
+        description: "Seuil de popularité : 0,7 × quantité ajustée de l'établissement / nombre d'articles classés (K22)."
+      - name: seuil_marge_unitaire
+        description: 'Seuil de rentabilité : marge moyenne pondérée par les quantités (K22).'
       - name: classe
+        description: "Classe K22 : Vedette, Cheval de labour, Énigme, Poids mort ; vide si l'article n'est pas classé."
         data_tests:
           - accepted_values:
               arguments:
@@ -71,15 +202,32 @@ models:
             column_name: "article_id || '|' || mois"
     columns:
       - name: etablissement_id
+        description: Identifiant de l'établissement.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: article_id
+        description: Identifiant de l'article.
+      - name: nom_article
+        description: Nom de l'article.
+      - name: nom_categorie
+        description: Catégorie du menu de l'article.
       - name: mois
+        description: Premier jour du mois classé (mois complets, var ingenierie_historique_mois).
         data_tests: [not_null]
+      - name: quantite
+        description: Quantité servie dans le mois.
+      - name: quantite_ajustee
+        description: Quantité ramenée aux jours disponibles du mois.
+      - name: marge_unitaire
+        description: Marge TTC par unité servie dans le mois (coût actuel appliqué à tous les mois).
+      - name: statut_cout
+        description: 'Origine du coût : « saisi » ou « estimé » (D-67).'
       - name: classe
+        description: Classe K22 du mois.
         data_tests:
           - not_null
           - accepted_values:
@@ -92,8 +240,43 @@ models:
           arguments:
             column_name: "etablissement_id || '|' || annee"
     columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: annee
+        description: Année du Ramadan.
+      - name: date_debut
+        description: Premier jour de Ramadan de l'année (dim_date.est_ramadan).
+      - name: date_fin
+        description: Dernier jour de Ramadan de l'année, sans dépasser la date de fin d'analyse.
+      - name: jours
+        description: Nombre de jours de Ramadan de l'année.
+      - name: commandes_servies
+        description: Commandes servies pendant ce Ramadan.
+      - name: ca_servi
+        description: Chiffre d'affaires TTC servi pendant ce Ramadan.
+      - name: panier_moyen
+        description: K14 pendant ce Ramadan.
       - name: part_soir
+        description: Part des commandes servies le soir, de 19 h à 2 h, comme K23.
         data_tests: [not_null]
+      - name: commandes_par_jour
+        description: Commandes servies par jour de Ramadan (comparable d'une année à l'autre).
+      - name: plats_en_tete
+        description: Les 3 articles les plus servis pendant ce Ramadan.
+      - name: annee_precedente
+        description: Année du Ramadan précédent de l'établissement ; vide s'il n'y en a pas.
+      - name: ca_precedent
+        description: Chiffre servi pendant le Ramadan précédent.
+      - name: commandes_precedentes
+        description: Commandes servies pendant le Ramadan précédent.
+      - name: panier_precedent
+        description: Panier moyen du Ramadan précédent.
+      - name: part_soir_precedente
+        description: Part du soir du Ramadan précédent.
+      - name: commandes_par_jour_precedentes
+        description: Commandes par jour du Ramadan précédent.
+      - name: plats_en_tete_precedents
+        description: Les 3 articles les plus servis pendant le Ramadan précédent.
   - name: app_suggestion_carte
     description: "Suggestion de carte tirée de K23 (évolutions 2.2, C2) : 8 plats les plus servis le soir pendant le dernier Ramadan, pour les établissements dont la part du soir y monte d'au moins 20 points."
     data_tests:
@@ -101,8 +284,27 @@ models:
           arguments:
             column_name: "etablissement_id || '|' || rang"
     columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: annee_ramadan
+        description: Année du dernier Ramadan des données.
+      - name: rang
+        description: Rang de l'article parmi les plus servis le soir (1 à 8).
       - name: article_id
+        description: Identifiant de l'article.
         data_tests: [not_null]
+      - name: nom_article
+        description: Nom de l'article.
+      - name: nom_categorie
+        description: Catégorie du menu de l'article.
+      - name: quantite_soir
+        description: Quantité servie le soir (de 19 h à 2 h, comme K23) pendant ce Ramadan.
+      - name: commandes_ramadan
+        description: Commandes servies pendant ce Ramadan (au moins 20 pour une suggestion).
+      - name: part_soir_ramadan
+        description: Part des commandes du soir pendant ce Ramadan.
+      - name: part_soir_hors
+        description: Part des commandes du soir hors Ramadan ; l'écart doit atteindre var suggestion_carte_ecart (0,20).
   - name: app_prevision_affluence
     description: "Prévision d'affluence (évolutions 2.2, C4) : commandes servies attendues par jour de la semaine et par heure, moyenne des 8 dernières semaines hors Ramadan."
     data_tests:
@@ -110,20 +312,50 @@ models:
           arguments:
             column_name: "etablissement_id || '|' || jour_semaine || '|' || heure"
     columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: jour_semaine
+        description: 'Jour de la semaine (dim_date.jour_semaine : 1 = lundi, 7 = dimanche).'
+      - name: heure
+        description: Heure de service (0 à 23, heure de Tunis).
       - name: commandes_prevues
+        description: 'Commandes servies attendues : moyenne des mêmes jour et heure sur var prevision_semaines (8) semaines, jours de Ramadan exclus.'
         data_tests: [not_null]
   - name: app_prevision_evaluation
     description: "Évaluation de la prévision d'affluence (évolutions 2.2, C4) : erreur moyenne par jour sur les 4 dernières semaines, contre la prévision naïve (même jour de la semaine précédente)."
     columns:
       - name: etablissement_id
+        description: Identifiant de l'établissement.
         data_tests: [unique, not_null]
+      - name: date_debut
+        description: Premier jour de la période d'évaluation (var prevision_eval_jours, 28 jours).
+      - name: date_fin
+        description: Dernier jour de la période d'évaluation (macro date_fin_analyse).
+      - name: jours
+        description: Jours évalués.
+      - name: commandes_par_jour
+        description: Commandes servies par jour sur la période d'évaluation.
       - name: erreur_moyenne
+        description: 'K28 : erreur absolue moyenne de la prévision, en commandes par jour.'
         data_tests: [not_null]
+      - name: erreur_naive
+        description: Erreur de la prévision naïve « même jour de la semaine précédente », pour comparaison.
   - name: app_tableau_bord_periodes
     description: "Tableau de bord du gérant (tâche 10) : périodes du filtre (30 derniers jours, dernier Ramadan des données)."
     columns:
       - name: periode
+        description: 'Code de la période du filtre : « 30j » ou « ramadan ».'
         data_tests: [unique, not_null]
+      - name: ordre
+        description: Ordre d'affichage dans le filtre.
+      - name: date_debut
+        description: Premier jour de la période.
+      - name: date_fin
+        description: Dernier jour de la période (veille du calcul ou date d'arrêté pour « 30j » ; fin du dernier Ramadan pour « ramadan »).
+      - name: debut_precedente
+        description: Premier jour de la période de comparaison (les N jours d'avant) ; vide pour le Ramadan.
+      - name: fin_precedente
+        description: Dernier jour de la période de comparaison ; vide pour le Ramadan.
   - name: app_tableau_bord
     description: "Tableau de bord du gérant (tâche 10, D-66) : indicateurs par établissement actif et par période (K13, K14, K20, délai, avis)."
     data_tests:
@@ -132,25 +364,85 @@ models:
             column_name: "etablissement_id || '-' || periode"
     columns:
       - name: etablissement_id
+        description: Identifiant de l'établissement.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: periode
+        description: Code de la période (app_tableau_bord_periodes).
+      - name: ordre
+        description: Ordre d'affichage de la période.
+      - name: date_debut
+        description: Premier jour de la période.
+      - name: date_fin
+        description: Dernier jour de la période.
+      - name: ca_servi
+        description: Chiffre d'affaires TTC des commandes servies.
       - name: commandes_servies
+        description: Nombre de commandes servies.
         data_tests: [not_null]
+      - name: articles_servis
+        description: Unités servies (D-58).
+      - name: panier_moyen
+        description: 'K14 : chiffre servi / commandes servies.'
+      - name: taux_commande
+        description: 'K13 : sessions terminées par une commande / sessions des formules avec commande.'
+      - name: delai_service
+        description: Délai moyen de service des commandes servies, en minutes.
+      - name: ca_precedent
+        description: Chiffre servi de la période de comparaison.
+      - name: commandes_precedentes
+        description: Commandes servies de la période de comparaison.
+      - name: panier_precedent
+        description: Panier moyen de la période de comparaison.
+      - name: delai_precedent
+        description: Délai moyen de service de la période de comparaison.
+      - name: sessions
+        description: Sessions (scans du QR code) de la période ; première étape de K20.
+      - name: sessions_article
+        description: Sessions avec au moins une fiche article ouverte (K20).
+      - name: sessions_avec_commande_possible
+        description: Sessions faites sous une formule avec commande (dénominateur de K13).
+      - name: sessions_panier
+        description: Sessions des formules avec commande où un article a été ajouté au panier (K20).
+      - name: sessions_commande
+        description: Sessions terminées par une commande (K20).
+      - name: nb_avis
+        description: Avis laissés dans l'application sur la période (D-63).
+      - name: note_moyenne
+        description: Note moyenne de ces avis, sur 5.
   - name: app_tableau_bord_affluence
     description: "Tableau de bord du gérant (TB-7) : commandes servies par jour de la semaine et par heure, sur 30 jours."
     data_tests:
       - unique:
           arguments:
             column_name: "etablissement_id || '-' || jour_semaine || '-' || heure"
+    columns:
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
+      - name: jour_semaine
+        description: 'Jour de la semaine (dim_date.jour_semaine : 1 = lundi, 7 = dimanche).'
+      - name: heure
+        description: Heure de service (0 à 23, heure de Tunis).
+      - name: commandes_servies
+        description: Commandes servies sur les 30 derniers jours à ce jour et cette heure (TB-7).
   - name: app_tableau_bord_appels
     description: "Tableau de bord du gérant (D-60) : prise en charge des appels faits dans l'application, sans détail par serveur."
     columns:
       - name: etablissement_id
+        description: Identifiant de l'établissement.
         data_tests: [unique, not_null]
+      - name: appels
+        description: Appels faits dans l'application sur 30 jours.
+      - name: appels_pris
+        description: Appels pris en charge par un serveur.
+      - name: delai_moyen_min
+        description: Délai moyen avant prise en charge, en minutes.
+      - name: part_moins_3_min
+        description: Part des appels pris en charge en moins de 3 minutes.
   - name: app_tableau_bord_alertes
     description: "« À regarder cette semaine » (PO-12) : 3 alertes au plus par établissement, types dans un ordre fixe, plus grand écart d'abord."
     data_tests:
@@ -158,14 +450,24 @@ models:
           arguments:
             column_name: "etablissement_id || '-' || rang"
     columns:
-      - name: type_alerte
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['plats', 'delai', 'carte']
+      - name: etablissement_id
+        description: Identifiant de l'établissement.
       - name: rang
+        description: Rang de l'alerte (1 à 3).
         data_tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3]
                 quote: false
+      - name: type_alerte
+        description: 'Type : « plats », « delai » ou « carte » (PO-12).'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['plats', 'delai', 'carte']
+      - name: texte
+        description: Texte affiché au gérant.
+      - name: lien
+        description: "Page de l'application qu'ouvre le lien « Voir » : « menu » ou « tableau »."
+      - name: ecart
+        description: Écart qui classe les alertes d'un même type (le plus grand d'abord).

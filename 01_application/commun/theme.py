@@ -329,3 +329,25 @@ def tableau_html(entetes, lignes, droite=(), total=None, gras=(), note=None):
         corps += '<tr class="total">' + "".join(cellule(i, v, fort=True) for i, v in enumerate(total)) + "</tr>"
     bas = f'<div style="font-size:13px;color:#475569;margin-top:8px">{note}</div>' if note else ""
     return f'<div class="tab-maquette"><table><thead><tr>{tete}</tr></thead><tbody>{corps}</tbody></table></div>{bas}'
+
+
+# Ajout AJ-4 (évolutions 2.2, PO-A3) : bandeau de la démonstration publique, dans les deux applications.
+# Seulement si DEMO_EN_LIGNE vaut « 1 » (db.demo_en_ligne()). La note complète est dans docs/3-Exploitation.
+NOTE_DONNEES = "https://github.com/sarraabdeljaouad-ui/menuscan-tn/blob/main/docs/3-Exploitation/Protection%20des%20donnees.md"
+BANDEAU_DEMO = {
+    "fr": ("Démonstration publique : n'y saisissez aucune donnée personnelle réelle (nom, téléphone, e-mail). "
+           "Tout est effacé chaque nuit.", "Protection des données"),
+    "ar": ("عرض توضيحي عام: لا تُدخل أي بيانات شخصية حقيقية (الاسم، الهاتف، البريد الإلكتروني). "
+           "يُحذف كل شيء كل ليلة.", "حماية البيانات"),
+}
+
+
+def bandeau_demo(langues=("fr",)):
+    """Bandeau jaune « pas de données personnelles réelles », dans une ou deux langues (AJ-4)."""
+    lignes = "".join(
+        f'<div dir="{"rtl" if l == "ar" else "ltr"}" style="text-align:{"right" if l == "ar" else "left"}">'
+        f'{BANDEAU_DEMO[l][0]} <a href="{NOTE_DONNEES}" target="_blank" rel="noopener" style="color:#7C2D12;font-weight:600">'
+        f'{BANDEAU_DEMO[l][1]}</a></div>' for l in langues)
+    st.markdown(f'<div role="note" style="background:#FEF3C7;border:1px solid #FCD34D;color:#7C2D12;border-radius:12px;'
+                f'padding:8px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.45">{lignes}</div>', unsafe_allow_html=True)
+

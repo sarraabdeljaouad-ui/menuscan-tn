@@ -6,7 +6,7 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.
 
-**Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client : entrée en un clic par rôle sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)).
+**Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client : entrée en un clic par rôle sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)). Démonstration publique : n'y saisissez aucune donnée personnelle réelle ([protection des données](docs/3-Exploitation/Protection%20des%20donnees.md)).
 
 **Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 18 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
 

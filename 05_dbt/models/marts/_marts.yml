@@ -5,65 +5,189 @@ models:
     description: "Dimension date : un jour par ligne du 01/01/2024 au 31/12/2026, clé AAAAMMJJ."
     columns:
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests: [unique, not_null]
+      - name: date
+        description: Date (AAAA-MM-JJ), clé.
+      - name: annee
+        description: Année.
+      - name: trimestre
+        description: Trimestre (1-4).
+      - name: mois
+        description: Mois (1-12).
+      - name: nom_mois
+        description: Nom du mois en français.
+      - name: premier_jour_mois
+        description: Premier jour du mois de la date.
+      - name: annee_mois
+        description: Mois au format AAAA-MM.
+      - name: semaine_iso
+        description: Semaine ISO.
+      - name: jour_semaine
+        description: 1 = lundi ... 7 = dimanche.
+      - name: nom_jour
+        description: Nom du jour.
+      - name: est_weekend
+        description: Samedi ou dimanche.
+      - name: est_jour_ferie
+        description: Jour férié national ou religieux (dates religieuses indicatives).
+      - name: nom_jour_ferie
+        description: Libellé du jour férié.
+      - name: est_ramadan
+        description: Jour du mois de Ramadan (dates indicatives).
+      - name: periode_activite
+        description: normale, ete (juillet-août), ramadan, aid_el_fitr.
   - name: dim_heure
     description: "Dimension heure : 24 lignes, avec le moment de la journée (convention du projet)."
     columns:
       - name: heure
+        description: Heure (0 à 23) de l'événement, vers dim_heure.
         data_tests: [unique, not_null]
+      - name: libelle
+        description: Libellé de l'heure (ex. 08:00).
+      - name: moment_journee
+        description: 'Moment de la journée : matin (6-10 h), midi (11-14 h), après-midi (15-18 h), soir (19-22 h), nuit (autres heures).'
   - name: dim_ville
     description: "Dimension ville."
     columns:
       - name: ville_id
+        description: Identifiant (V01-V08).
         data_tests: [unique, not_null]
+      - name: ville
+        description: Nom de la ville.
+      - name: gouvernorat
+        description: Gouvernorat.
+      - name: region
+        description: Grande région.
+      - name: est_cotiere
+        description: Ville côtière (saison d'été plus forte).
+      - name: poids_marche
+        description: Poids de la ville dans la prospection (somme = 1).
+      - name: date_ouverture_commerciale
+        description: Date à partir de laquelle MenuScan démarche cette ville.
   - name: dim_canal
     description: "Dimension canal d'acquisition."
     columns:
       - name: canal_id
+        description: Identifiant (CAN01-CAN05).
         data_tests: [unique, not_null]
+      - name: nom_canal
+        description: Libellé.
+      - name: type_canal
+        description: en_ligne, terrain, recommandation, evenement.
+      - name: taux_conversion_cible
+        description: Taux de conversion prospect -> client visé par le métier.
   - name: dim_formule
     description: "Dimension formule d'abonnement."
     columns:
       - name: formule_id
+        description: Identifiant (FRM01-FRM03).
         data_tests: [unique, not_null]
+      - name: nom_formule
+        description: Essentiel, Commande ou Pro.
+      - name: prix_mensuel_ht
+        description: Prix mensuel HT (DT).
+      - name: prix_annuel_ht
+        description: Prix annuel HT (10 mois payés pour 12).
+      - name: frais_mise_en_place_ht
+        description: Frais de mise en place HT, facturés une fois à la signature (DT).
+      - name: inclut_commande
+        description: Commande depuis la table incluse.
+      - name: inclut_statistiques
+        description: Statistiques, plats recommandés et menu en 3 langues inclus.
+      - name: description
+        description: Contenu de la formule.
   - name: dim_etablissement
     description: "Dimension établissement : 403 établissements dédoublonnés, ville, canal et formules dénormalisés ; état au 31/12/2026."
     columns:
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests: [unique, not_null]
+      - name: nom_etablissement
+        description: Enseigne fictive.
+      - name: type_etablissement
+        description: cafe, salon_de_the, restaurant, fast_food.
       - name: ville_id
+        description: Identifiant (V01-V08).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_ville')
                 field: ville_id
+      - name: ville
+        description: Nom de la ville.
+      - name: gouvernorat
+        description: Gouvernorat.
+      - name: region
+        description: Grande région.
       - name: canal_id
+        description: Identifiant (CAN01-CAN05).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_canal')
                 field: canal_id
+      - name: nom_canal
+        description: Libellé.
+      - name: type_canal
+        description: en_ligne, terrain, recommandation, evenement.
+      - name: campagne_id
+        description: Identifiant (CMP001...).
+      - name: prospect_id
+        description: Identifiant (PRS00001...).
+      - name: date_signature
+        description: Signature du contrat (facture de mise en place).
+      - name: date_mise_en_service
+        description: Menu en ligne et QR codes posés.
+      - name: mois_cohorte
+        description: Mois de mise en service de l'établissement (cohorte de rétention).
+      - name: nb_tables
+        description: Nombre de tables équipées d'un QR code.
+      - name: formule_initiale_id
+        description: Formule à la signature (FK).
+      - name: formule_initiale
+        description: Nom de la formule souscrite à la signature.
       - name: formule_actuelle_id
+        description: Formule à la date d'arrêté ou à la résiliation (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_formule')
                 field: formule_id
+      - name: formule_actuelle
+        description: Nom de la formule en cours à la date d'arrêté.
+      - name: periodicite_facturation
+        description: mensuelle ou annuelle.
+      - name: statut_etablissement
+        description: actif ou resilie.
+      - name: est_actif
+        description: Vrai si le statut de l'établissement est « actif ».
+      - name: date_resiliation
+        description: Fin d'abonnement (dernier jour du mois), vide si actif.
+      - name: motif_resiliation
+        description: Motif déclaré par le gérant.
   - name: dim_categorie
     description: "Dimension catégorie de menu."
     columns:
       - name: categorie_id
+        description: Identifiant (CAT00001...).
         data_tests: [unique, not_null]
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: nom_categorie
+        description: Libellé (Boissons chaudes, Plats...).
+      - name: ordre_affichage
+        description: Ordre dans le menu.
   - name: dim_compte_gerant
     description: "Comptes des gérants (un par établissement) pour la sécurité par ligne dynamique de Power BI (A-20) : adresse de connexion gerant.etbXXXX@menuscan.tn."
     columns:
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - unique
           - not_null
@@ -72,280 +196,548 @@ models:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: upn
+        description: Adresse de connexion du gérant, gerant.etbXXXX@menuscan.tn, comparée à USERPRINCIPALNAME() par la sécurité par ligne (A-20).
         data_tests: [unique, not_null]
   - name: dim_article
     description: "Dimension article à prix historisés (SCD2) : une ligne par article et par période de prix ; taux de coût de la catégorie (hypothèse, A-16)."
     columns:
-      - name: taux_cout
-        data_tests: [not_null]
       - name: prix_id
+        description: Identifiant (PRX000001...).
         data_tests: [unique, not_null]
+      - name: article_id
+        description: Identifiant (ART000001...).
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: categorie_id
+        description: Identifiant (CAT00001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_categorie')
                 field: categorie_id
+      - name: nom_categorie
+        description: Libellé (Boissons chaudes, Plats...).
+      - name: nom_article
+        description: Libellé.
+      - name: statut_article
+        description: propose ou retire.
+      - name: date_ajout
+        description: Ajout au menu.
+      - name: date_retrait
+        description: Retrait du menu, vide si encore proposé.
+      - name: valide_du
+        description: Début de validité de cette version du prix (historique des prix).
+      - name: valide_au
+        description: Fin de validité de cette version du prix ; vide pour le prix en vigueur.
+      - name: prix_ttc
+        description: Prix TTC affiché au menu (DT).
+      - name: motif_changement
+        description: creation, revision_annuelle, hausse_cout_cafe, repositionnement.
+      - name: est_prix_actuel
+        description: Ligne en vigueur à la date d'arrêté.
+      - name: prix_precedent
+        description: Prix TTC de la version précédente du même article ; vide pour la première version.
+      - name: debut_version_precedente
+        description: Date de début de la version précédente du prix.
+      - name: taux_cout
+        description: Taux de coût matière de la catégorie (seed taux_cout_categorie, hypothèse documentée, action A-16).
+        data_tests: [not_null]
+      - name: statut_taux_cout
+        description: Statut de l'hypothèse de taux de coût (seed taux_cout_categorie).
   - name: dim_table
     description: "Dimension table de salle."
     columns:
       - name: table_id
+        description: Identifiant (TBL00001...).
         data_tests: [unique, not_null]
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: numero_table
+        description: Numéro dans la salle.
+      - name: zone
+        description: salle, terrasse, etage.
+      - name: capacite
+        description: Places.
+      - name: qr_code_id
+        description: Identifiant du QR imprimé.
+      - name: date_installation
+        description: Pose du QR code.
   - name: fait_commande
     description: "Fait commande : une ligne par commande."
     columns:
       - name: commande_id
+        description: Identifiant (CMD0000001...).
         data_tests: [unique, not_null]
+      - name: session_id
+        description: Identifiant (SES0000001...).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fait_session')
+                field: session_id
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: table_id
+        description: Identifiant (TBL00001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_table')
                 field: table_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
       - name: heure
+        description: Heure (0 à 23) de l'événement, vers dim_heure.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_heure')
                 field: heure
-      - name: session_id
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('fait_session')
-                field: session_id
+      - name: date_heure_commande
+        description: Envoi de la commande (heure de Tunis).
+      - name: date_heure_service
+        description: Service à table, vide si annulée.
+      - name: delai_service_minutes
+        description: Minutes entre la commande et le service.
+      - name: statut_commande
+        description: servie ou annulee.
+      - name: est_servie
+        description: Vrai si le statut de la commande est « servie ».
+      - name: mode_reglement
+        description: especes, carte_bancaire, ticket_restaurant (réglé sur place), vide si annulée.
+      - name: motif_annulation
+        description: article_indisponible, sinon vide.
+      - name: nb_lignes
+        description: Nombre de lignes.
+      - name: nb_articles
+        description: Somme des quantités.
+      - name: montant_total_ttc
+        description: Somme des lignes (DT TTC).
+      - name: lignes_completes
+        description: Vrai si toutes les lignes de la commande sont valides ; faux si une ligne est en quarantaine (les totaux de la source sont alors gardés). 46 commandes n'ont plus aucune ligne valide.
   - name: fait_ligne_commande
     description: "Fait ligne de commande : une ligne par article commandé, liée à la version de prix en vigueur le jour de la commande."
     columns:
       - name: ligne_id
+        description: Identifiant (LIG0000001...).
         data_tests: [unique, not_null]
       - name: commande_id
+        description: Identifiant (CMD0000001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('fait_commande')
                 field: commande_id
+      - name: session_id
+        description: Identifiant (SES0000001...).
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: table_id
+        description: Identifiant (TBL00001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_table')
                 field: table_id
+      - name: article_id
+        description: Identifiant (ART000001...).
       - name: prix_id
+        description: Identifiant (PRX000001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_article')
                 field: prix_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
       - name: heure
+        description: Heure (0 à 23) de l'événement, vers dim_heure.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_heure')
                 field: heure
+      - name: statut_commande
+        description: servie ou annulee.
+      - name: est_servie
+        description: Vrai si le statut de la commande est « servie ».
+      - name: quantite
+        description: Quantité (panier), sinon vide.
+      - name: prix_unitaire_ttc
+        description: Prix en vigueur à la date de commande (DT).
+      - name: montant_ligne_ttc
+        description: Quantité x prix unitaire.
+      - name: prix_catalogue_ttc
+        description: Prix TTC de l'article au catalogue à la date de la commande.
+      - name: prix_conforme
+        description: Vrai si le prix unitaire de la ligne égale le prix du catalogue (écart ≤ 0,001 DT).
+      - name: cout_matiere_estime_ttc
+        description: Montant de la ligne × taux de coût de la catégorie (estimation).
+      - name: marge_brute_estimee_ttc
+        description: Montant de la ligne moins le coût matière estimé.
   - name: fait_session
     description: "Fait session : une ligne par session, entonnoir scan, menu, article, panier, commande."
     columns:
       - name: session_id
+        description: Identifiant (SES0000001...).
         data_tests: [unique, not_null]
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: table_id
+        description: Identifiant (TBL00001...).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_table')
                 field: table_id
       - name: formule_id
+        description: Identifiant (FRM01-FRM03).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_formule')
                 field: formule_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
       - name: heure
+        description: Heure (0 à 23) de l'événement, vers dim_heure.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_heure')
                 field: heure
+      - name: debut_session
+        description: Scan du QR (heure de Tunis).
+      - name: fin_session
+        description: Dernier événement (heure de Tunis).
+      - name: duree_secondes
+        description: Durée de la session en secondes.
+      - name: appareil
+        description: android ou ios.
+      - name: langue
+        description: 'fr, ar, en (en : formule Pro seulement).'
+      - name: nb_evenements
+        description: Nombre d'événements.
+      - name: nb_articles_vus
+        description: Fiches article ouvertes.
+      - name: a_vu_menu
+        description: Vrai si la session contient au moins un événement de vue du menu.
+      - name: a_vu_article
+        description: Vrai si la session a ouvert au moins une fiche article.
+      - name: a_ajoute_panier
+        description: Au moins un ajout au panier.
+      - name: a_commande
+        description: Session terminée par une commande.
+      - name: commande_id
+        description: Identifiant (CMD0000001...).
+      - name: commande_non_recue
+        description: Vrai si la commande de la session peut ne pas être encore reçue (session des 5 derniers jours avant l'arrêté, D-32).
   - name: fait_abonnement_mensuel
     description: "Fait abonnement mensuel : un établissement x un mois, MRR et mouvements (D-33)."
     columns:
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
-      - name: formule_id
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_formule')
-                field: formule_id
+      - name: mois
+        description: Mois (1-12).
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: abonnement_id
+        description: Identifiant (ABN00001...).
+      - name: formule_id
+        description: Identifiant (FRM01-FRM03).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_formule')
+                field: formule_id
+      - name: periodicite
+        description: mensuelle ou annuelle.
+      - name: mrr_ht
+        description: Revenu récurrent mensuel HT de l'établissement pour le mois (définition D-33).
+      - name: mrr_precedent_ht
+        description: MRR HT du mois précédent.
+      - name: variation_ht
+        description: MRR du mois moins MRR du mois précédent.
+      - name: mouvement
+        description: 'Mouvement de MRR : nouveau, réactivation, expansion, contraction, résiliation ou stable.'
+      - name: mrr_nouveau_ht
+        description: Variation de MRR si le mouvement est nouveau ou réactivation, sinon 0.
+      - name: mrr_expansion_ht
+        description: Variation de MRR si le mouvement est une expansion, sinon 0.
+      - name: mrr_contraction_ht
+        description: Variation de MRR si le mouvement est une contraction, sinon 0.
+      - name: mrr_resiliation_ht
+        description: Variation de MRR si le mouvement est une résiliation, sinon 0.
+      - name: est_abonne
+        description: Vrai si le MRR du mois est positif.
   - name: fait_facturation
     description: "Fait facturation : une ligne par facture, avec son encaissement."
     columns:
       - name: facture_id
+        description: Identifiant (FAC000001...).
         data_tests: [unique, not_null]
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
+      - name: abonnement_id
+        description: Identifiant (ABN00001...).
       - name: formule_id
+        description: Identifiant (FRM01-FRM03).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_formule')
                 field: formule_id
+      - name: type_facture
+        description: mise_en_place, abonnement_mensuel, abonnement_annuel.
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: date_emission
+        description: Émission.
+      - name: date_echeance
+        description: Émission + 15 jours.
+      - name: periode_debut
+        description: Début de la période facturée.
+      - name: periode_fin
+        description: Fin de la période facturée.
+      - name: montant_ht
+        description: Montant HT avant remise (DT).
+      - name: remise_ht
+        description: Remise HT (DT).
+      - name: motif_remise
+        description: mois_offert_parrainage, sinon vide.
+      - name: montant_net_ht
+        description: HT - remise.
+      - name: montant_tva
+        description: TVA 19 % sur le net HT.
+      - name: montant_ttc
+        description: Net HT + TVA.
+      - name: montant_encaisse_ttc
+        description: Somme TTC des paiements réussis de la facture.
+      - name: date_paiement
+        description: Horodatage (heure de Tunis).
+      - name: mode_paiement
+        description: virement, especes, cheque, paiement_mobile.
+      - name: nb_tentatives
+        description: Nombre de tentatives de paiement de la facture.
+      - name: nb_echecs
+        description: Nombre de tentatives de paiement échouées.
+      - name: jours_retard
+        description: Jours entre l'échéance et le paiement (0 si payée à temps).
+      - name: statut_facture
+        description: payee, payee_en_retard, impayee, en_attente, soldee_par_remise.
   - name: fait_marketing
     description: "Fait marketing : une campagne x un jour."
     columns:
       - name: depense_id
+        description: Identifiant (DEP00001...).
         data_tests: [unique, not_null]
+      - name: campagne_id
+        description: Identifiant (CMP001...).
       - name: canal_id
+        description: Identifiant (CAN01-CAN05).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_canal')
                 field: canal_id
       - name: ville_id
+        description: Identifiant (V01-V08).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_ville')
                 field: ville_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: depense_ttc
+        description: 'Dépense du jour (DT TTC). Parrainage : valeur des mois offerts ce jour-là.'
+      - name: impressions
+        description: Impressions (canaux en ligne seulement).
+      - name: clics
+        description: Clics (canaux en ligne seulement).
+      - name: nb_prospects
+        description: Prospects créés ce jour pour cette campagne (réconcilié avec prospects).
   - name: fait_prospect
     description: "Fait prospect : conversion et délai de signature."
     columns:
       - name: prospect_id
+        description: Identifiant (PRS00001...).
         data_tests: [unique, not_null]
       - name: canal_id
+        description: Identifiant (CAN01-CAN05).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_canal')
                 field: canal_id
+      - name: campagne_id
+        description: Identifiant (CMP001...).
       - name: ville_id
+        description: Identifiant (V01-V08).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_ville')
                 field: ville_id
-      - name: etablissement_id
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_etablissement')
-                field: etablissement_id
+      - name: type_etablissement
+        description: cafe, salon_de_the, restaurant, fast_food.
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: date_contact
+        description: Premier contact.
+      - name: date_conversion
+        description: Date de signature si converti.
+      - name: statut_prospect
+        description: converti, perdu, en_cours.
+      - name: est_converti
+        description: Vrai si le prospect est converti.
+      - name: delai_conversion_jours
+        description: Jours entre le premier contact et la conversion.
+      - name: etablissement_id
+        description: Établissement créé si converti (FK).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: parrain_etablissement_id
+        description: Établissement parrain (canal parrainage).
+      - name: motif_perte
+        description: Motif si perdu.
   - name: fait_ticket_support
     description: "Fait ticket de support : délai de résolution et satisfaction."
     columns:
       - name: ticket_id
+        description: Identifiant (TCK00001...).
         data_tests: [unique, not_null]
       - name: etablissement_id
+        description: Établissement créé si converti (FK).
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_etablissement')
                 field: etablissement_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: date_ouverture
+        description: Ouverture (heure de Tunis).
+      - name: date_resolution
+        description: Résolution, vide si ouvert.
+      - name: categorie
+        description: formation, bug_application, impression_qr, modification_menu, facturation, demande_fonctionnalite.
+      - name: canal_contact
+        description: telephone, whatsapp, email.
+      - name: statut_ticket
+        description: resolu ou ouvert.
+      - name: delai_resolution_heures
+        description: Délai de résolution (heures).
+      - name: note_satisfaction
+        description: Note 1-5 donnée par le gérant (vide si non répondu).
   - name: fait_vue_article
     description: "Fait vue d'article : fiches article ouvertes par établissement, article, jour et heure (vues et sessions)."
     columns:
+      - name: etablissement_id
+        description: Établissement créé si converti (FK).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_id
+      - name: article_id
+        description: Identifiant (ART000001...).
       - name: prix_id
+        description: Identifiant (PRX000001...).
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_article')
                 field: prix_id
-      - name: etablissement_id
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_etablissement')
-                field: etablissement_id
       - name: date_id
+        description: Clé de date au format AAAAMMJJ (entier), vers dim_date.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+      - name: heure
+        description: Heure (0 à 23) de l'événement, vers dim_heure.
+      - name: nb_vues
+        description: Nombre de vues de la fiche article (événements).
+      - name: nb_sessions
+        description: Nombre de sessions distinctes ayant vu l'article.
