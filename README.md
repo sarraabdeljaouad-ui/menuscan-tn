@@ -2,7 +2,7 @@
 
 [![Intégration continue](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/integration_continue.yml) [![Remise à zéro de la démo](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/demo_remise_a_zero.yml/badge.svg)](https://github.com/sarraabdeljaouad-ui/menuscan-tn/actions/workflows/demo_remise_a_zero.yml)
 
-Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data complète, de la donnée brute aux tableaux de bord et au machine learning, pour une startup tunisienne fictive qui vend un **menu numérique à QR code** avec **commande depuis la table** aux cafés et restaurants.
+Projet de portfolio conçu et conduit par **Sarra Abdeljaouad** avec l'aide d'un assistant IA : une chaîne data complète, de la donnée brute aux tableaux de bord et au machine learning, pour une startup tunisienne fictive qui vend un **menu numérique à QR code** avec **commande depuis la table** aux cafés et restaurants.
 
 > Données fictives : MenuScan TN est une entreprise simulée. Toutes les données viennent d'un générateur Python décrit dans ce dépôt.
 
