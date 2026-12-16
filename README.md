@@ -8,7 +8,7 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 **Essayer l'application :** [côté client](https://menuscan-tn-client.streamlit.app) (choisir un établissement, commander) · [côté équipe](https://menuscan-tn-equipe.streamlit.app) (gérant, serveur, succès client : entrée en un clic par rôle sur la page de connexion). Jeu de démonstration de 20 établissements, base remise à zéro chaque nuit ([détails](02_oltp/demo_en_ligne/README.md)). Démonstration publique : n'y saisissez aucune donnée personnelle réelle ([protection des données](docs/3-Exploitation/Protection%20des%20donnees.md)).
 
-**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 18 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
+**Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 20 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf) · [explication détaillée du projet global (PDF, 22 pages, avec captures)](docs/1-Presentation%20du%20projet/MenuScan%20TN%20-%20Explication%20detaillee%20du%20projet%20global.pdf)
 
 ![Une commande, du client au gérant : le client commande depuis la table, le gérant l'accepte, la prépare et la sert, le suivi du client se met à jour](docs/assets/menuscan_commande.gif)
 
@@ -126,7 +126,7 @@ Le détail est dans [docs/2-Guides techniques/Installation du poste de travail.m
 
 ## Présentation détaillée
 
-L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/1-Presentation du projet/Presentation du projet.md](docs/1-Presentation%20du%20projet/Presentation%20du%20projet.md). Les questions qu'un jury ou un recruteur peut poser, avec leurs réponses et leurs preuves : [Questions du jury](docs/1-Presentation%20du%20projet/Questions%20du%20jury.md).
+L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/1-Presentation du projet/Presentation du projet.md](docs/1-Presentation%20du%20projet/Presentation%20du%20projet.md). Pour découvrir tout le projet sans le connaître, avec des captures à chaque étape et un glossaire : [explication détaillée du projet global (PDF)](docs/1-Presentation%20du%20projet/MenuScan%20TN%20-%20Explication%20detaillee%20du%20projet%20global.pdf). Les questions qu'un jury ou un recruteur peut poser, avec leurs réponses et leurs preuves : [Questions du jury](docs/1-Presentation%20du%20projet/Questions%20du%20jury.md).
 
 ## Arborescence
 
