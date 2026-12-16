@@ -14,7 +14,7 @@ Aucune entreprise ne publie ses commandes et ses résiliations. Le générateur 
 3,1 % des établissements résilient chaque mois, souvent parce que le QR code est peu utilisé. Le coût d'acquisition varie de 17 DT (parrainage) à 110 DT (salons). Les données sont dispersées dans 124 fichiers. Objectif : suivre le revenu, repérer les départs un mois avant et orienter les dépenses.
 
 **4. Qu'est-ce qui est vraiment de vous ?**
-Tout le dépôt : cadrage, générateur, ingestion, modèles dbt, DAG Airflow, rapports Power BI, notebooks ML, application Streamlit et documentation. Les décisions sont tracées dans le registre (91 décisions) et chaque étape a sa note de validation dans `09_recette/`.
+Tout le dépôt : cadrage, générateur, ingestion, modèles dbt, DAG Airflow, rapports Power BI, notebooks ML, application Streamlit et documentation. Les décisions sont tracées dans le registre (92 décisions) et chaque étape a sa note de validation dans `09_recette/`.
 
 ## Données et entrepôt
 
