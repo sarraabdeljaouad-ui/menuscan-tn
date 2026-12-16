@@ -4,10 +4,10 @@ L'application MenuScan (client et équipe) tourne sur Streamlit Community Cloud,
 
 | Fichier | Rôle |
 |---|---|
-| `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, 12 migrations, 23 contrôles), puis charge les résultats ML |
+| `charger_demo_en_ligne.py` | Convertit les Parquet de `03_generateur/demo_data` en CSV, lance `charger_base_app.py --reinitialiser` (schéma, migrations 001 à 025, 23 contrôles), puis charge les 24 tables de résultats ML et d'indicateurs copiés |
 | `extraire_ml_demo.py` | Extrait du schéma `ml` de l'entrepôt local les résultats des 20 établissements de la démo (à relancer seulement si les modèles changent) |
 | `controler_demo.py` | Ajout AJ-1 : compte 14 tables clés de la base chargée et sort en erreur si l'une est vide ; lancé après chaque chargement par les deux workflows. `--simuler-table-vide` ajoute une table vide temporaire pour voir l'échec |
-| `ml/` | Résultats ML de la démo : scores, candidats, recommandations, registre des modèles |
+| `ml/` | Résultats ML et indicateurs de la démo : scores, candidats, recommandations, registre et suivi des modèles, groupe témoin, test A/B, Vue 360, tableau de bord, ingénierie de menu, saisons, prévision |
 | `../../.github/workflows/demo_remise_a_zero.yml` | Remise à zéro programmée deux fois par nuit, vers 3 h 17 et 5 h 47 (heure de Tunis), et à la demande depuis l'onglet Actions |
 
 Ce qui change dans l'application quand le secret `DEMO_EN_LIGNE` vaut `"1"` : l'application client propose de choisir un établissement (pas de QR code à scanner) et la page de connexion de l'équipe affiche les comptes de démonstration. Sur le poste de travail, sans ce secret, rien ne change.
@@ -34,7 +34,7 @@ $env:POSTGRES_SSLMODE = "require"
 python 02_oltp/demo_en_ligne/charger_demo_en_ligne.py
 ```
 
-Résultat attendu : 20 tables conformes, 23 contrôles à 0, 4 tables ML chargées, « Démonstration prête ». Fermer ensuite PowerShell pour effacer les variables.
+Résultat attendu : 20 tables conformes, 23 contrôles à 0, 24 tables de résultats chargées, « Démonstration prête ». Fermer ensuite PowerShell pour effacer les variables.
 
 ### 3. Remise à zéro nocturne
 

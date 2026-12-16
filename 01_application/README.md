@@ -152,6 +152,26 @@ Après un parcours complet (commande, quatre étapes par le gérant et le serveu
 
 Le menu client choisit les articles par leurs dates d'ajout et de retrait, et non par `statut_article`, qui est une photo à la date d'arrêté du jeu.
 
+## Évolutions 2.2 du modèle de données (migrations 013 à 025, décisions D-55 à D-92)
+
+Toutes idempotentes. Les tables d'indicateurs sont des copies faites chaque nuit par `02_oltp/copier_resultats_ml.py` depuis le schéma `application` de l'entrepôt (D-57) : l'application ne lit jamais l'entrepôt et ne recalcule rien.
+
+| Migration | Contenu | Écran |
+|---|---|---|
+| 013 | `contacts_etablissement` : journal des contacts du succès client | Vue 360 |
+| 014 | `vue360_*` : indicateurs de la Vue 360 établissement | Vue 360 |
+| 015 | `ml_score_historique` : scores des 3 derniers mois (nouvelles alertes, bonds de risque) | Établissements à risque, Vue 360 |
+| 016 | `ingenierie_menu` : classe K22 de chaque plat (formule Pro) | Ingénierie de menu |
+| 017 | `cartes`, `articles_carte`, et dans `articles` : allergènes, heures de visibilité | Menu du gérant, menu client |
+| 018 | `tb_indicateurs`, `tb_affluence`, `tb_appels`, `tb_alertes` : tableau de bord du gérant ; jours hors saison dans l'ingénierie de menu | Tableau de bord |
+| 019 | `parametres_etablissement` : seuil « À vérifier » de la file du serveur | Écran du serveur |
+| 020 | `reglements`, `transferts_table` : addition partagée, transfert de table | Écran du serveur |
+| 021 | `reglements.partage_id`, `reglements.libere_table` : suivi d'un partage par personne | Écran du serveur |
+| 022 | `ml_suivi_derive`, `ml_derive_variables` : AUC glissante et dérive des variables | Pilotage ML |
+| 023 | `ml_groupe_temoin`, `ml_mesure_temoin` : groupe témoin des alertes | Établissements à risque, Vue 360, Pilotage ML |
+| 024 | `ingenierie_historique`, `ml_elasticite_categorie`, `ml_mesure_ab` : historique des classes, simulation de prix, test A/B | Ingénierie de menu, Pilotage ML |
+| 025 | `tb_saisons`, `suggestion_carte`, `prevision_affluence`, `prevision_evaluation`, `journal_chaine` : saisons, carte du soir, prévision, échecs de la chaîne de nuit | Tableau de bord, Menu, Pilotage ML |
+
 ## Résultats de la phase 7 dans l'application (migration 010, exigence EF-14)
 
 - **Origine :** le schéma `ml` de l'entrepôt, publié par `08_analyse_ml/03_machine_learning/04_publication_resultats`. L'application ne lit jamais l'entrepôt : `02_oltp/copier_resultats_ml.py` copie les résultats dans `menuscan_app`, en une transaction (en cas d'erreur, l'ancienne copie reste) et contrôle les nombres de lignes.

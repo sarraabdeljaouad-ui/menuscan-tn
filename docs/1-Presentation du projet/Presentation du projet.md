@@ -1,8 +1,8 @@
 # Présentation du projet MenuScan TN
 
-**Référence :** MS-DATA-PRS-001 · **Version :** 1.1 · **Date :** 05/12/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-PRS-001 · **Version :** 1.2 · **Date :** 16/12/2026 · **Auteure :** Sarra Abdeljaouad
 
-Ce document explique le projet simplement : l'entreprise simulée, les données, l'architecture, les dix phases et les outils.
+Ce document explique le projet simplement : l'entreprise simulée, les données, l'architecture, les dix phases, les évolutions qui ont suivi et les outils. Pour un récit complet avec captures : [explication détaillée du projet global (PDF)](MenuScan%20TN%20-%20Explication%20detaillee%20du%20projet%20global.pdf).
 
 ## 1. Le projet en une phrase
 
@@ -103,6 +103,18 @@ Le planning prévoyait 20 semaines : la semaine S1 commençait le 23/11/2026 et 
 
 Après la clôture, une **version 2** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026).
 
+Du 13 au 16/12/2026, les **évolutions 2.2** ont amélioré cette version 2 en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/11-Version 2/Evolutions 2.2/`) :
+
+| Jalon | Contenu | Validation |
+|---|---|---|
+| 1 et 2 | Intégration continue ; Vue 360 et établissements à risque, ingénierie de menu, cartes saisonnières ; données de l'application copiées dans l'entrepôt | 13/12/2026 (D-70) |
+| 3 | Tableau de bord du gérant, écran du serveur, addition partagée, transfert de table, passe visuelle | 15/12/2026 (D-78) |
+| 4 | Suivi des modèles (AUC glissante 0,780, dérive), groupe témoin, historique de l'ingénierie de menu, simulation de prix, test A/B | 15/12/2026 (D-84) |
+| 5 | Comparaison des saisons, suggestion de carte, prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI | 15/12/2026 (D-89) |
+| 6 | Documentation dbt, protection des données, README et site, recette complète, Release v2.2 | 16/12/2026 (D-92) |
+
+Au total : migrations 013 à 025, 410 étapes dbt, chaîne Airflow de 9 tâches, 28 indicateurs au référentiel, décisions D-55 à D-92.
+
 ### Phase 0 : Cadrage
 
 **But :** comprendre le métier et préparer le travail avant d'écrire du code. Les livrables sont dans `00_cadrage/` :
@@ -196,7 +208,7 @@ La donnée produite par l'application revient l'améliorer.
 
 ## 7. Les outils
 
-Tous les outils sont gratuits. Tout tourne en local, sauf la démonstration en ligne de la version 2 (Streamlit Community Cloud et base Neon).
+Tous les outils sont gratuits. Tout tourne en local, sauf la démonstration en ligne (Streamlit Community Cloud et base Neon) et l'intégration continue (GitHub Actions).
 
 | Outil | Rôle | Détail |
 |---|---|---|

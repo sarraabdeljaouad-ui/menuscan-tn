@@ -102,7 +102,7 @@ Trois lectures des indicateurs, à vérifier sur de vraies données avant d'agir
 | 7. Analyse et ML | Résiliation, sensibilité au prix, recommandations | Terminée (jalon J8 validé avec réserve le 28/11/2026 : AUC 2026 = 0,794, recette 49 contrôles sur 49) |
 | 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
 | 9. Recette et mise en valeur | Sécurité par ligne dynamique, générateur publié, site de démonstration et documentation dbt, synthèse, procédure de contact, PV final | Terminée (projet clos le 29/11/2026 au COPIL n° 3 : 11 jalons atteints, de J0 à J10, chaîne nocturne en 3 min 24) |
-| Version 2 | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026 ; décisions D-51 à D-53) |
+| Version 2 | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026 ; décisions D-51 à D-54) |
 | Évolutions 2.2 | Vue 360 et suivi des établissements à risque, ingénierie de menu, tableau de bord du gérant, cartes saisonnières, suivi des modèles (dérive, groupe témoin, test A/B), prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI, documentation dbt, protection des données | Release v2.2 du 16/12/2026 (jalons 1 à 6 validés, évolutions 2.2 closes ; décisions D-55 à D-92) |
 
 ## Données
