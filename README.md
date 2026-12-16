@@ -10,6 +10,10 @@ Projet de portfolio réalisé par **Sarra Abdeljaouad** : une chaîne data compl
 
 **Démonstration en ligne :** [site du projet](https://sarraabdeljaouad-ui.github.io/menuscan-tn/) (captures, architecture, résultats) · [documentation dbt](https://sarraabdeljaouad-ui.github.io/menuscan-tn/dbt/index.html) (modèles, tests, lignage) · [synthèse en une page (PDF)](docs/1-Presentation%20du%20projet/MenuScan_Synthese.pdf) · [résumé des 10 phases (PDF, 1 page)](docs/1-Presentation%20du%20projet/MenuScan_Resume.pdf) · [rapport de projet (PDF, 18 pages)](docs/1-Presentation%20du%20projet/MenuScan_Rapport_Projet.pdf)
 
+![Une commande, du client au gérant : le client commande depuis la table, le gérant l'accepte, la prépare et la sert, le suivi du client se met à jour](docs/assets/menuscan_commande.gif)
+
+*Une commande de bout en bout : à gauche le téléphone du client, à droite l'espace du gérant (données fictives).*
+
 ## Le problème métier
 
 MenuScan TN vend un abonnement (15, 35 ou 60 DT HT par mois) à 403 établissements signés entre 2024 et 2026. Fin 2026, son revenu récurrent mensuel atteint 8 510 DT HT, mais :
@@ -31,8 +35,23 @@ flowchart LR
     D --> P[Power BI<br/>rapports Startup et Établissement]
     D --> M[ML Python + MLflow<br/>résiliation, prix, recommandations]
     M --> A
+    D -->|"indicateurs copiés (D-57)"| A
+    B -.->|"tables de l'application (D-63)"| R
     O[Airflow + Docker Compose] -.orchestre.-> I & D & M
 ```
+
+## En images
+
+| Espace du gérant | Espace Succès client |
+|---|---|
+| ![Tableau de bord du gérant : bandeau en direct, chiffres de la période, parcours client K20, affluence par heure](docs/assets/captures/v22_tableau_bord.jpg) | ![Établissements à risque : score de résiliation du mois suivant, évolution, groupe témoin](docs/assets/captures/v22_risques.jpg) |
+| **Tableau de bord** : service en direct, chiffres de la période, parcours client (K20), affluence par heure, prévision de la semaine | **Établissements à risque** : probabilité de résiliation le mois suivant et ses facteurs |
+| ![Ingénierie de menu : chaque plat classé selon sa popularité et sa marge](docs/assets/captures/v22_ingenierie_menu.jpg) | ![Vue 360 d'un établissement : risque, usage, facturation, support et historique](docs/assets/captures/v22_vue360.jpg) |
+| **Ingénierie de menu** : vedettes, chevaux de labour, énigmes, poids morts (K22) | **Vue 360** : tout ce qu'il faut savoir avant d'appeler un gérant |
+| ![Menu client sur téléphone](docs/assets/captures/v22_client_menu.jpg) | ![Pilotage ML : registre des modèles, AUC glissante, dérive des variables](docs/assets/captures/v22_pilotage_ml.jpg) |
+| **Menu client** : en français ou en arabe, commande depuis la table | **Pilotage ML** : performance des modèles, dérive, fraîcheur des copies |
+
+Les deux rapports Power BI (9 pages) sont exportés en PDF : [rapport Startup](docs/1-Presentation%20du%20projet/MenuScan_PowerBI_Startup.pdf) et [rapport Établissement](docs/1-Presentation%20du%20projet/MenuScan_PowerBI_Etablissement.pdf).
 
 ## Pile technique
 
@@ -50,14 +69,24 @@ flowchart LR
 
 | Sujet | Résultat |
 |---|---|
-| Entrepôt | 302 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
-| Orchestration | Chaîne Airflow de 7 tâches, des sources jusqu'à l'application, en 3 min 24 (exécution du 29/11/2026) |
+| Entrepôt | 410 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
+| Orchestration | Chaîne Airflow de 9 tâches, des sources jusqu'à l'application ; un échec est signalé dans l'application (version 2.2) |
 | Tableaux de bord | 2 rapports, 9 pages, 185 mesures ; recette de 49 contrôles sur 49 ; chaque gérant ne voit que son établissement |
 | Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
 | Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
 | Plats associés | 749 recommandations pour 45 des 55 établissements en formule Pro |
+| Suivi du modèle (v2.2) | AUC glissante sur 3 mois : 0,780 fin novembre 2026, au-dessus du seuil de 0,75 ; dérive des variables mesurée chaque mois (PSI) |
+| Prévision d'affluence (v2.2) | Erreur moyenne de 1,1 commande par jour pour le café de référence, contre 1,6 pour « comme la semaine dernière » ; meilleure que cette règle pour 124 établissements sur 167 |
 
 Ces chiffres valent pour des données simulées : ils montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. Le détail et les réserves sont dans les notes de validation (`09_recette/`).
+
+## Pistes pour l'entreprise
+
+Trois lectures des indicateurs, à vérifier sur de vraies données avant d'agir (le détail de chaque indicateur est dans le [dictionnaire des KPI](docs/2-Guides%20techniques/Dictionnaire%20des%20KPI.md)) :
+
+- **Parcours en salle (K20)** : en formule Commande, 86,6 % des sessions consultent un plat, 68,0 % remplissent un panier et 60,0 % commandent. La plus grosse perte est entre la consultation et le panier : c'est là que des photos, des prix plus lisibles ou des plats mis en avant peuvent jouer.
+- **Ingénierie de menu (K22)** : en 2026, 23,9 % des couples établissement-plat sont des « poids morts » (peu commandés et peu rentables) et 21,4 % des « énigmes » (rentables mais peu commandés). Le gérant voit lesquels dans l'application, avec la marge et l'historique.
+- **Ramadan (K23)** : 91,8 % des commandes sont passées après 19 h pendant le Ramadan, contre 33,3 % le reste de l'année. L'application propose une carte du soir aux établissements concernés ; le gérant en fixe les dates.
 
 ## Avancement
 
@@ -74,6 +103,7 @@ Ces chiffres valent pour des données simulées : ils montrent que la méthode f
 | 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
 | 9. Recette et mise en valeur | Sécurité par ligne dynamique, générateur publié, site de démonstration et documentation dbt, synthèse, procédure de contact, PV final | Terminée (projet clos le 29/11/2026 au COPIL n° 3 : 11 jalons atteints, de J0 à J10, chaîne nocturne en 3 min 24) |
 | Version 2 | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026 ; décisions D-51 à D-53) |
+| Évolutions 2.2 | Vue 360 et suivi des établissements à risque, ingénierie de menu, tableau de bord du gérant, cartes saisonnières, suivi des modèles (dérive, groupe témoin, test A/B), prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI, documentation dbt, protection des données | Jalons 1 à 5 validés (décembre 2026, décisions D-55 à D-89) ; release v2.2 à venir |
 
 ## Données
 
@@ -96,7 +126,7 @@ Le détail est dans [docs/2-Guides techniques/Installation du poste de travail.m
 
 ## Présentation détaillée
 
-L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/1-Presentation du projet/Presentation du projet.md](docs/1-Presentation%20du%20projet/Presentation%20du%20projet.md).
+L'entreprise, les données, les dix phases et les outils sont expliqués dans [docs/1-Presentation du projet/Presentation du projet.md](docs/1-Presentation%20du%20projet/Presentation%20du%20projet.md). Les questions qu'un jury ou un recruteur peut poser, avec leurs réponses et leurs preuves : [Questions du jury](docs/1-Presentation%20du%20projet/Questions%20du%20jury.md).
 
 ## Arborescence
 

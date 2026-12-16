@@ -113,12 +113,14 @@ menuscan-tn/
     ├── index.html                (page d'accueil du site de démonstration)
     ├── .nojekyll                 (sert les fichiers tels quels sur GitHub Pages)
     ├── dbt/index.html            (documentation dbt autonome)
-    ├── assets/                   (captures recadrées, icône du site)
+    ├── assets/                   (captures recadrées, GIF d'une commande, icône du site)
     ├── 1-Presentation du projet/
     │   ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
     │   ├── MenuScan_Resume.pdf       (résumé des 10 phases, une page)
     │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 18 pages, D-48)
-    │   └── Presentation du projet.md
+    │   ├── MenuScan_PowerBI_Startup.pdf, MenuScan_PowerBI_Etablissement.pdf   (export des rapports, tâche 15)
+    │   ├── Presentation du projet.md
+    │   └── Questions du jury.md   (préparation de la soutenance, tâche 15)
     ├── 2-Guides techniques/
     │   ├── Installation du poste de travail.md
     │   ├── Arborescence du depot.md
