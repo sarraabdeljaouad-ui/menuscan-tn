@@ -108,6 +108,7 @@ menuscan-tn/
 │   ├── 9-Retour dans l'application/  (note, cahier, conception des écrans ML)
 │   ├── 10-Cloture/               (note de validation finale et PV de clôture)
 │   └── 11-Version 2/             (note de validation, cahier de recette et preuves de la version 2)
+│       └── Evolutions 2.2/       (note de conception ; Jalon 1/ à Jalon 6/ : note de validation, cahier de recette, preuves et captures de chaque jalon)
 │
 └── docs/                         ← documents transverses et site GitHub Pages (phase 9)
     ├── index.html                (page d'accueil du site de démonstration)
@@ -117,7 +118,8 @@ menuscan-tn/
     ├── 1-Presentation du projet/
     │   ├── MenuScan_Synthese.pdf     (synthèse d'une page, phase 9)
     │   ├── MenuScan_Resume.pdf       (résumé des 10 phases, une page)
-    │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 18 pages, D-48)
+    │   ├── MenuScan_Rapport_Projet.docx / .pdf   (rapport de projet, 20 pages, D-48)
+    │   ├── MenuScan TN - Explication detaillee du projet global.docx / .pdf   (tout le projet pour un lecteur extérieur, avec captures et glossaire)
     │   ├── MenuScan_PowerBI_Startup.pdf, MenuScan_PowerBI_Etablissement.pdf   (export des rapports, tâche 15)
     │   ├── Presentation du projet.md
     │   └── Questions du jury.md   (préparation de la soutenance, tâche 15)
@@ -126,9 +128,12 @@ menuscan-tn/
     │   ├── Arborescence du depot.md
     │   ├── Conventions de nommage et de codage.md
     │   └── Dictionnaire des KPI.md   (généré par outils/dictionnaire_kpi.py, ajout AJ-2)
-    └── 3-Exploitation/
-        ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
-        └── Protection des donnees.md   (ajout AJ-4)
+    ├── 3-Exploitation/
+    │   ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+    │   └── Protection des donnees.md   (ajout AJ-4)
+    └── 4-Evolutions/
+        ├── MenuScan Evolutions V2.2.docx / .pdf   (liste des évolutions avec les maquettes)
+        └── maquettes/
 ```
 
 ## Ce qui n'est pas dans le dépôt

@@ -15,6 +15,7 @@ Un dossier par note de validation. Chaque dossier contient la note (avec son PV 
 | `9-Retour dans l'application` | 8 | Note de validation ; cahier de recette ; note de conception des écrans ML ; captures P8 |
 | `10-Cloture` | 9 | Note de validation finale et PV de clôture (Word et PDF) |
 | `11-Version 2` | Version 2 | Note de validation de la version 2 (application en ligne) ; cahier de recette ; recueil des preuves (Word et PDF) |
+| `11-Version 2/Evolutions 2.2` | Évolutions 2.2 | Note de conception ; un sous-dossier par jalon (`Jalon 1` à `Jalon 6`) avec note de validation, cahier de recette, preuves (Word et PDF) et captures ; jalons validés du 13 au 16/12/2026 (D-70, D-78, D-84, D-89, D-92) |
 
 Les numéros de dossier sont ceux des notes, pas ceux des phases : la note 2 valide les extensions de la phase 1, la note 3 la phase 2, et ainsi de suite.
 
