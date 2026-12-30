@@ -109,7 +109,7 @@ with DAG(
         task_id="scorer_resiliation",
         bash_command=commande("08_analyse_ml/03_machine_learning/scorer_resiliation.py"),
         retries=0,                     # un contrôle de publication en écart ne se corrige pas en relançant
-        doc_md="Applique le modèle K19 validé (resiliation_v1.json) au dernier mois, recalcule les candidats à la formule "
+        doc_md="Applique le modèle K19 validé (resiliation_modele.json) au dernier mois, recalcule les candidats à la formule "
                "Commande, publie les deux tables dans le schéma ml et lance les 8 contrôles. Ne réentraîne rien.",
     )
     copier_application = BashOperator(

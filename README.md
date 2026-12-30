@@ -44,11 +44,11 @@ flowchart LR
 
 | Espace du gérant | Espace Succès client |
 |---|---|
-| ![Tableau de bord du gérant : bandeau en direct, chiffres de la période, parcours client K20, affluence par heure](docs/assets/captures/v22_tableau_bord.jpg) | ![Établissements à risque : score de résiliation du mois suivant, évolution, groupe témoin](docs/assets/captures/v22_risques.jpg) |
+| ![Tableau de bord du gérant : bandeau en direct, chiffres de la période, parcours client K20, affluence par heure](docs/assets/captures/tableau_bord.jpg) | ![Établissements à risque : score de résiliation du mois suivant, évolution, groupe témoin](docs/assets/captures/risques.jpg) |
 | **Tableau de bord** : service en direct, chiffres de la période, parcours client (K20), affluence par heure, prévision de la semaine | **Établissements à risque** : probabilité de résiliation le mois suivant et ses facteurs |
-| ![Ingénierie de menu : chaque plat classé selon sa popularité et sa marge](docs/assets/captures/v22_ingenierie_menu.jpg) | ![Vue 360 d'un établissement : risque, usage, facturation, support et historique](docs/assets/captures/v22_vue360.jpg) |
+| ![Ingénierie de menu : chaque plat classé selon sa popularité et sa marge](docs/assets/captures/ingenierie_menu.jpg) | ![Vue 360 d'un établissement : risque, usage, facturation, support et historique](docs/assets/captures/vue360.jpg) |
 | **Ingénierie de menu** : vedettes, chevaux de labour, énigmes, poids morts (K22) | **Vue 360** : tout ce qu'il faut savoir avant d'appeler un gérant |
-| ![Menu client sur téléphone](docs/assets/captures/v22_client_menu.jpg) | ![Pilotage ML : registre des modèles, AUC glissante, dérive des variables](docs/assets/captures/v22_pilotage_ml.jpg) |
+| ![Menu client sur téléphone](docs/assets/captures/client_menu.jpg) | ![Pilotage ML : registre des modèles, AUC glissante, dérive des variables](docs/assets/captures/pilotage_ml.jpg) |
 | **Menu client** : en français ou en arabe, commande depuis la table | **Pilotage ML** : performance des modèles, dérive, fraîcheur des copies |
 
 Les deux rapports Power BI (9 pages) sont exportés en PDF : [rapport Startup](docs/1-Presentation%20du%20projet/MenuScan_PowerBI_Startup.pdf) et [rapport Établissement](docs/1-Presentation%20du%20projet/MenuScan_PowerBI_Etablissement.pdf).

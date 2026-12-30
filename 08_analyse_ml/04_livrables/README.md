@@ -18,4 +18,4 @@ Les documents de la phase 7, à lire sans ouvrir les notebooks. Ils reprennent l
 
 Les figures et tables citées sont dans `06_exports/`. Le dictionnaire des variables est dans `05_data/metadata/`.
 
-La note de validation de la phase 7 et ses contrôles sont dans `09_recette/8-Analyse et ML`, à la racine du dépôt.
+La note de validation de la phase 7 et ses contrôles sont dans `09_recette/08-Analyse et ML`, à la racine du dépôt.

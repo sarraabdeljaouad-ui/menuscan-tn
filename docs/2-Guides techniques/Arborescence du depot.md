@@ -23,10 +23,10 @@ menuscan-tn/
 │
 ├── 00_cadrage/                   ← phase 0
 │   ├── 1-Cadrage et besoins métier/        (6 documents Word)
-│   ├── 2-Organisation et pilotage/         (plan de management, registre, classeur, demandes de changement)
+│   ├── 2-Organisation et pilotage/         (plan de management, registre, classeur, demandes de changement, temps passé reconstitué)
 │   ├── 3-Analyse des données sources/      (notebook, cartographie, audit, plan d'intégration)
 │   ├── 4-Gouvernance des données/          (référentiel, qualité, modélisation, modèles)
-│   ├── 5-Conception technique/             (architecture, entrepôt, ingestion, mapping, maquettes, data science)
+│   ├── 5-Conception technique/             (architecture, entrepôt, ingestion, mapping, maquettes, data science, spécification et maquettes des nouvelles fonctions)
 │   └── 6-Validation de la phase 0/         (recette, rapport, PV)
 │
 ├── 01_application/               ← phase 1 : deux applications Streamlit
@@ -97,18 +97,18 @@ menuscan-tn/
 │   └── tests/                    (tests sans base de données)
 │
 ├── 09_recette/                   ← un dossier par note de validation (README)
-│   ├── 1-Application/            (note et PV phase 1, cahier, conception, guide, captures)
-│   ├── 2-Extensions de l'application/
-│   ├── 3-Donnees/
-│   ├── 4-Ingestion/
-│   ├── 5-Entrepot/
-│   ├── 6-Orchestration/          (note, contrôles, guide d'automatisation, capture)
-│   ├── 7-Tableaux de bord/       (note, cahier, dictionnaire, documentation, guide, captures)
-│   ├── 8-Analyse et ML/
-│   ├── 9-Retour dans l'application/  (note, cahier, conception des écrans ML)
+│   ├── 01-Application/           (note et PV phase 1, cahier, conception, guide, captures, test au téléphone, audit d'accessibilité)
+│   ├── 02-Extensions de l'application/
+│   ├── 03-Donnees/
+│   ├── 04-Ingestion/
+│   ├── 05-Entrepot/              (note, contrôles, capture DBeaver)
+│   ├── 06-Orchestration/         (note, contrôles, guide d'automatisation, captures dont l'alerte Telegram)
+│   ├── 07-Tableaux de bord/      (note, cahier, dictionnaire, documentation, guide, captures, stabilité de K28)
+│   ├── 08-Analyse et ML/
+│   ├── 09-Retour dans l'application/  (note, cahier, conception des écrans ML)
 │   ├── 10-Cloture/               (note de validation finale et PV de clôture)
-│   └── 11-Version 2/             (note de validation, cahier de recette et preuves de la version 2)
-│       └── Evolutions 2.2/       (note de conception ; Jalon 1/ à Jalon 6/ : note de validation, cahier de recette, preuves et captures de chaque jalon)
+│   ├── 11-Mise en ligne/         (note de validation, cahier de recette et preuves de la mise en ligne)
+│   └── 12-Nouvelles fonctions/   (note de conception ; un sous-dossier par jalon, nommé par son sujet : note de validation, cahier de recette, preuves et captures)
 │
 └── docs/                         ← documents transverses et site GitHub Pages (phase 9)
     ├── index.html                (page d'accueil du site de démonstration)
@@ -128,12 +128,9 @@ menuscan-tn/
     │   ├── Arborescence du depot.md
     │   ├── Conventions de nommage et de codage.md
     │   └── Dictionnaire des KPI.md   (généré par outils/dictionnaire_kpi.py, ajout AJ-2)
-    ├── 3-Exploitation/
-    │   ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
-    │   └── Protection des donnees.md   (ajout AJ-4)
-    └── 4-Evolutions/
-        ├── MenuScan Evolutions V2.2.docx / .pdf   (liste des évolutions avec les maquettes)
-        └── maquettes/
+    └── 3-Exploitation/
+        ├── Procedure de contact des etablissements a risque.docx / .pdf   (action A-10)
+        └── Protection des donnees.md   (ajout AJ-4)
 ```
 
 ## Ce qui n'est pas dans le dépôt

@@ -808,7 +808,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Fréquence | Quotidienne |
 | Sources | commandes (app_prevision_evaluation) |
 | Filtres | Commandes servies |
-| Valeur de contrôle | Calcul du 15/12/2026 (évaluation du 17/11 au 14/12) : ETB0019 1,1 contre 1,6 pour la naïve ; 124 établissements sur 167 font mieux que la naïve. Ce nombre varie avec la date du calcul : de 68 à 83 % des établissements sur les 59 calculs du 01/11 au 29/12/2026 (médiane 79 %), voir 09_recette/12-Verification 4/k28_stabilite.csv. À citer en fourchette |
+| Valeur de contrôle | Calcul du 15/12/2026 (évaluation du 17/11 au 14/12) : ETB0019 1,1 contre 1,6 pour la naïve ; 124 établissements sur 167 font mieux que la naïve. Ce nombre varie avec la date du calcul : de 68 à 83 % des établissements sur les 59 calculs du 01/11 au 29/12/2026 (médiane 79 %), voir 09_recette/07-Tableaux de bord/k28_stabilite.csv. À citer en fourchette |
 | Modèles dbt | app_prevision_evaluation |
 | Écrans de l'application | Tableau de bord (gérant) |
 | Pages Power BI | – |

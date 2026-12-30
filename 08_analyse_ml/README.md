@@ -87,7 +87,7 @@ La commande doit être lancée depuis `08_analyse_ml` : le chemin de la base est
 | `tests` | tests automatiques (sans base de données) |
 
 Le projet Power BI reste dans `07_powerbi`, à la racine du dépôt : un seul modèle sémantique pour toutes les phases.
-La note de validation de la phase 7 et ses contrôles sont dans `09_recette/8-Analyse et ML`, à la racine du dépôt. Les rapports sont dans `04_livrables`.
+La note de validation de la phase 7 et ses contrôles sont dans `09_recette/08-Analyse et ML`, à la racine du dépôt. Les rapports sont dans `04_livrables`.
 
 ## Précaution
 

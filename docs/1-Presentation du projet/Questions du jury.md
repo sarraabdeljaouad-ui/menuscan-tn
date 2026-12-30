@@ -89,7 +89,7 @@ Le panier moyen de l'année précédente :
 PostgreSQL géré (comme Neon pour la démo), Airflow sur un petit serveur ou un service géré, secrets dans un coffre et non dans `.env`, alerte Telegram ou e-mail déjà prête (D-93). L'intégration continue rejoue déjà toute la chaîne sur une base neuve à chaque modification : elle servirait de porte avant chaque mise en production.
 
 **25. Les tableaux de bord et l'application ont-ils été validés par de vrais utilisateurs ?**
-Non, c'est la principale limite. Un audit d'accessibilité (WCAG 2.1 AA, 15 écrans) a été fait le 30/12/2026, et un protocole de test de 30 minutes par rôle est prêt (`09_recette/12-Verification 4/LISEZMOI.md`).
+Non, c'est la principale limite. Un audit d'accessibilité (WCAG 2.1 AA, 15 écrans) a été fait le 30/12/2026, et un protocole de test de 30 minutes par rôle est prêt (`09_recette/README.md`).
 
 ## Où trouver les preuves
 

@@ -1,6 +1,6 @@
 """Scoring mensuel du risque de résiliation (K19) pour la chaîne Airflow (phase 8, T8.2).
 
-Ne réentraîne rien : applique le modèle validé au jalon J8 (06_exports/modeles/resiliation_v1.json, exporté par
+Ne réentraîne rien : applique le modèle validé au jalon J8 (06_exports/modeles/resiliation_modele.json, exporté par
 02_prediction_resiliation) au dernier mois de données, recalcule les candidats à la formule Commande avec la même
 règle que 03_evaluation_modeles, puis publie ces deux tables dans le schéma ml (une transaction, contrôles).
 Depuis les évolutions 2.2 (amélioration A2) : publie aussi les scores des 3 derniers mois (table score_historique),
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "00_commun"))
 
 from menuscan_analytics import chargement, config, features, modeles, publication, temporal_split  # noqa: E402
 
-MODELE = config.DOSSIER_MODELES / "resiliation_v1.json"
+MODELE = config.DOSSIER_MODELES / "resiliation_modele.json"
 
 
 def main():

@@ -103,7 +103,7 @@ Le planning prévoyait 20 semaines : la semaine S1 commençait le 23/11/2026 et 
 
 Après la clôture, une **version 2** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026).
 
-Du 13 au 16/12/2026, les **évolutions 2.2** ont amélioré cette version 2 en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/11-Version 2/Evolutions 2.2/`) :
+Du 13 au 16/12/2026, les **évolutions 2.2** ont amélioré cette version 2 en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/12-Nouvelles fonctions/`) :
 
 | Jalon | Contenu | Validation |
 |---|---|---|
