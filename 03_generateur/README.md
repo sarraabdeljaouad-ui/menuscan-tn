@@ -5,7 +5,7 @@
 Ce dossier contient deux choses :
 
 - `generateur/` : le **code qui fabrique tout le jeu MenuScan TN**, publié en phase 9 (décision D-30), une fois les analyses terminées.
-- `demo_data/` : un **jeu de démonstration** au format Parquet, pour essayer le projet sans télécharger le jeu complet (Release `v1.1-donnees`, 66,8 Mo).
+- `demo_data/` : un **jeu de démonstration** au format Parquet, pour essayer le projet sans télécharger le jeu complet (publication `donnees`, 66,8 Mo).
 
 ## Le générateur
 

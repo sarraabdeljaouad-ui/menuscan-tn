@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """MenuScan TN - jeu de démonstration (tâche T2.2).
 
-Extrait de la couche de référence du jeu complet (Release v1.1-donnees) : 20 établissements, activité du 01/01/2026
+Extrait de la couche de référence du jeu complet (publication « donnees ») : 20 établissements, activité du 01/01/2026
 au 30/06/2026, au format Parquet. Le sous-ensemble respecte toutes les clés étrangères du schéma.
 
 Règles de découpage :
@@ -131,7 +131,7 @@ def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     for f in SORTIE.glob("*.parquet"):
         f.unlink()
-    manifeste = {"source": "Release v1.1-donnees, couche donnees_reference", "graine": GRAINE,
+    manifeste = {"source": "publication « donnees », couche donnees_reference", "graine": GRAINE,
                  "periode_activite": [str(DEBUT.date()), str(FIN.date())], "etablissements": sel,
                  "formules": {e: cand.formule.get(e) for e in sel}, "parrains_mis_a_vide": parrains_vides, "tables": {}}
     for n in sorted(d):

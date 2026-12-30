@@ -212,7 +212,7 @@ Tous les outils sont gratuits. Tout tourne en local, sauf la démonstration en l
 
 | Outil | Rôle | Détail |
 |---|---|---|
-| Git et GitHub | Versionner et publier | Dépôt public ; jeu complet dans la Release `v1.1-donnees` (sans corrigés ni générateur) |
+| Git et GitHub | Versionner et publier | Dépôt public ; jeu complet dans la publication `donnees` (sans corrigés ni générateur) |
 | Python 3 | Langage principal | Générateur, ingestion, application, ML ; environnement virtuel `.venv` |
 | pandas, NumPy, PyArrow | Manipuler les données | CSV, JSON, Parquet, calculs |
 | Docker Desktop | Faire tourner les services | Conteneurs isolés et reproductibles |

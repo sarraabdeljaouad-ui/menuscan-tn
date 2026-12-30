@@ -164,7 +164,7 @@ def main():
     a = ap.parse_args()
     source = Path(a.source) if Path(a.source).is_absolute() else RACINE / a.source
     if not source.is_dir():
-        sys.exit(f"Dossier introuvable : {source}. Décompresser la Release v1.1-donnees à la racine du dépôt.")
+        sys.exit(f"Dossier introuvable : {source}. Décompresser la publication « donnees » à la racine du dépôt.")
     fichiers = []
     for motif, table, fmt in SOURCES:
         trouves = sorted(source.glob(motif))

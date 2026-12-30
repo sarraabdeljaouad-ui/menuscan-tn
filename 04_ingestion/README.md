@@ -2,7 +2,7 @@
 
 **Auteure :** Sarra Abdeljaouad · **Date :** 25/11/2026 · **Tâches :** T3.1 et T3.2
 
-Ce dossier charge les **124 fichiers bruts** du jeu complet (`menuscan_dataset/donnees_brutes/`, Release `v1.1-donnees`) dans le schéma `raw` de la base `menuscan_dwh`.
+Ce dossier charge les **124 fichiers bruts** du jeu complet (`menuscan_dataset/donnees_brutes/`, publication `donnees`) dans le schéma `raw` de la base `menuscan_dwh`.
 
 **Règle : rien n'est corrigé.** Chaque fichier est chargé tel qu'il est arrivé, anomalies comprises (doublons, montants en millimes, dates au format français, libellés anglais, horloges décalées...). Le nettoyage se fait en phase 4, avec dbt.
 
