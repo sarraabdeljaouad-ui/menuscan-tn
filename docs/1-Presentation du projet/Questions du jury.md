@@ -36,7 +36,7 @@ Le référentiel des KPI est la seule source (28 indicateurs). Une page Markdown
 ## Tableaux de bord
 
 **10. Que montre Power BI ?**
-Deux rapports et 9 pages. Le rapport Startup s'adresse à la direction : MRR, résiliation, cohortes, acquisition. Le rapport Établissement s'adresse aux gérants : ventes, panier, plats, heures, Ramadan. La recette compte 49 contrôles sur 49.
+Deux rapports et 9 pages. Le rapport Startup s'adresse à la direction : MRR, résiliation, cohortes, acquisition. Le rapport Établissement s'adresse aux gérants : ventes, panier, plats, heures, Ramadan. La recette compte 55 contrôles sur 55 (49 à la clôture, plus 6 comparaisons à l'année précédente le 30/12/2026).
 
 **11. Comment un gérant ne voit-il que son établissement ?**
 Par une sécurité par ligne dynamique : la table des comptes de gérants filtre le modèle selon l'identifiant de connexion. Le rôle « Gérant démo » a été testé.
