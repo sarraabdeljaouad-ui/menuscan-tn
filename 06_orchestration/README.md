@@ -141,7 +141,7 @@ Le script ne lève jamais d'erreur : si la base est injoignable, la ligne du fic
 1. Dans Telegram, ouvrir **@BotFather**, envoyer `/newbot`, choisir un nom (par exemple *MenuScan alertes*). BotFather donne un **jeton**.
 2. Ouvrir la discussion avec le nouveau bot et lui envoyer un message quelconque (« bonjour »).
 3. Dans un navigateur, ouvrir `https://api.telegram.org/bot<jeton>/getUpdates` et relever le nombre après `"chat":{"id":` : c'est l'**identifiant de discussion**.
-4. Dans `.env` : `ALERTE_TELEGRAM_TOKEN=<jeton>` et `ALERTE_TELEGRAM_CHAT=<identifiant>`, puis `docker compose --profile airflow up -d` pour que les conteneurs relisent `.env`.
+4. Dans `.env` : `ALERTE_TELEGRAM_TOKEN=<jeton>` et `ALERTE_TELEGRAM_CHAT=<identifiant>`, puis `docker compose --profile airflow up -d --force-recreate` pour que les conteneurs relisent `.env`. Le script lit aussi `.env` lui-même quand on le lance à la main depuis un terminal.
 
 **Ou par e-mail (Gmail) :** activer la validation en deux étapes du compte, créer un *mot de passe d'application* (Compte Google > Sécurité), puis dans `.env` : `ALERTE_SMTP_HOTE=smtp.gmail.com`, `ALERTE_SMTP_PORT=587`, `ALERTE_SMTP_UTILISATEUR=<adresse>`, `ALERTE_SMTP_MOT_DE_PASSE=<mot de passe d'application>`, `ALERTE_EMAIL_DESTINATAIRE=<adresse>`.
 
