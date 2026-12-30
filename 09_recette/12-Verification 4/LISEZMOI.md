@@ -25,7 +25,7 @@ Ces étapes demandent ses comptes, son téléphone ou de vraies personnes. Chacu
 1. **Power BI** : page Recette à **55 / 55** dans Power BI Desktop, confirmée le 30/12/2026. Reste à publier le rapport Établissement dans le service Power BI (essai gratuit de la licence Pro) et tester le rôle Gérant avec *Tester en tant que rôle* : capture.
 2. **Alerte** : fait le 30/12/2026. Bot Telegram « MenuScan alertes » configuré ; échec volontaire de la chaîne (`simuler_echec`) à 18 h 31, notification reçue dans la minute (`captures/alerte_telegram.jpg`, `captures/alerte_airflow.png`).
 3. **DBeaver** : fait le 30/12/2026. Connexion PostgreSQL sur le port 5440, bases `menuscan_app` et `menuscan_dwh` visibles, `select count(*) from marts.fait_commande` = 106 671 (`captures/dbeaver.png`).
-4. **Téléphone** : scanner un QR code de la démonstration en ligne, commander, retrouver la commande dans l'écran Activité des tables : capture ou courte vidéo.
+4. **Téléphone** : fait le 30/12/2026, table T3 du Café La Rotonde, de la commande à l'encaissement (`Test au telephone.md`, captures `telephone_parcours_*`).
 5. **Test utilisateur** : faire essayer l'application à 3 à 5 personnes (gérant, serveur, client), avec le protocole ci-dessous, et écrire un compte rendu d'une page.
 6. **Profil GitHub et portfolio** : épingler le dépôt sur le profil et l'ajouter au portfolio, à côté de TuniShop.
 
