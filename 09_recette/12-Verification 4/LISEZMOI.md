@@ -38,3 +38,7 @@ Ces étapes demandent ses comptes, son téléphone ou de vraies personnes. Chacu
 | Gérant | Changer un prix, retirer un plat, lire le tableau de bord et dire quel plat mettre en avant | idem, plus : « qu'est-ce qui vous manque ? » |
 
 À la fin, une note de 1 à 5 par écran et les trois problèmes les plus gênants. Le compte rendu cite les personnes par leur rôle, pas par leur nom.
+
+## Temps passé (reconstitué le 30/12/2026)
+
+Aucun temps n'a été noté pendant le projet. `temps_passe.py` le reconstitue à partir des heures des commits, des fichiers Office, des notebooks et des PDF : les traces à moins de 60 minutes d'écart forment une séance, et chaque séance compte 30 minutes de préparation. Résultat dans `temps_passe.csv` : 16 jours avec des traces, 45 à 56 heures visibles, soit environ 6 à 7 jours de 8 heures, contre 80 jours prévus au business case. C'est un plancher : la version 1 n'a aucun commit avant le 29/11, et le travail fait sans rien enregistrer n'est pas compté. Relancer à la racine du dépôt : `python "09_recette/12-Verification 4/temps_passe.py"`.
