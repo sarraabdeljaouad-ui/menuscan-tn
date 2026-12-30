@@ -111,6 +111,8 @@ menuscan_demo_36_mois :  preparer_demo → mois_2024_01 → mois_2024_02 → …
 
 **Résultat (environnement de test, 26/11/2026) :** 36 mois sur 36 réussis en 18 minutes, environ 15 secondes par mois. Avertissements : 0 aux mois 1 et 2, puis 2 à 3 règles par mois (de 7 lignes signalées en mars 2024 à 217 en novembre 2026, au rythme de la croissance de l'activité), 0 au dernier mois (285 tests sur 285). **Comparaison finale : les 20 tables sont identiques** à celles de `menuscan_dwh` (voir `rapport_demo.md`). Charger mois par mois donne exactement le même entrepôt que tout charger d'un coup.
 
+**Rejeu en version 2.2 (vérification 4, 30/12/2026, environnement de test, sans Airflow, mêmes scripts) :** 36 mois sur 36 réussis en 58 minutes ; dernier mois `dbt build` PASS=410, WARN=0, ERROR=0 ; **22 tables comparées, toutes identiques** à `menuscan_dwh` (`rapport_demo.md`).
+
 ## 6. Commandes utiles
 
 | Commande | Effet |
@@ -130,7 +132,20 @@ Une chaîne de nuit qui échoue sans prévenir laisse l'application montrer des 
 1. ajoute une ligne à `06_orchestration/logs/echecs_chaine.log` (date, tâche, exécution, message) ;
 2. écrit la même information dans la table `journal_chaine` de la base de l'application (migration 025), affichée dans **Pilotage ML**, carte « Chaîne de nuit : échecs signalés ».
 
-Le script ne lève jamais d'erreur : si la base est injoignable, la ligne du fichier reste. Pas d'e-mail ni de messagerie : le poste n'a pas de serveur d'envoi, et un secret de plus serait à gérer (limite notée).
+3. depuis la vérification 4 (D-93), envoie aussi une **notification poussée** par Telegram et/ou par e-mail, si le fichier `.env` la configure.
+
+Le script ne lève jamais d'erreur : si la base est injoignable, la ligne du fichier reste ; si un canal de notification ne répond pas, les autres partent quand même. Sans configuration, rien n'est envoyé (c'était le choix D-87, remplacé par D-93).
+
+**Configurer la notification Telegram (gratuit, 5 minutes) :**
+
+1. Dans Telegram, ouvrir **@BotFather**, envoyer `/newbot`, choisir un nom (par exemple *MenuScan alertes*). BotFather donne un **jeton**.
+2. Ouvrir la discussion avec le nouveau bot et lui envoyer un message quelconque (« bonjour »).
+3. Dans un navigateur, ouvrir `https://api.telegram.org/bot<jeton>/getUpdates` et relever le nombre après `"chat":{"id":` : c'est l'**identifiant de discussion**.
+4. Dans `.env` : `ALERTE_TELEGRAM_TOKEN=<jeton>` et `ALERTE_TELEGRAM_CHAT=<identifiant>`, puis `docker compose --profile airflow up -d` pour que les conteneurs relisent `.env`.
+
+**Ou par e-mail (Gmail) :** activer la validation en deux étapes du compte, créer un *mot de passe d'application* (Compte Google > Sécurité), puis dans `.env` : `ALERTE_SMTP_HOTE=smtp.gmail.com`, `ALERTE_SMTP_PORT=587`, `ALERTE_SMTP_UTILISATEUR=<adresse>`, `ALERTE_SMTP_MOT_DE_PASSE=<mot de passe d'application>`, `ALERTE_EMAIL_DESTINATAIRE=<adresse>`.
+
+Ces secrets restent dans `.env`, exclu de Git. Essai direct, sans Airflow : `python outils/signaler_echec.py essai essai manuel "Test d'alerte"` doit afficher « Notification envoyée par Telegram ». Le 30/12/2026, l'envoi par e-mail a été vérifié sur un serveur de messagerie de test (message reçu, sujet et contenu corrects).
 
 **Essayer l'alerte sans rien casser :** page du DAG, bouton *Trigger*, cocher *Trigger DAG w/ config* (ou ouvrir l'onglet de configuration selon la version), coller `{"simuler_echec": true}`, puis *Trigger*. La tâche `controle_demarrage` échoue aussitôt (sans reprise), les suivantes ne partent pas (`upstream_failed`), et la carte de Pilotage ML affiche l'échec. En ligne de commande :
 

@@ -14,7 +14,8 @@ Chaque tâche lance le même script que celui qu'on lance à la main depuis la r
 le DAG n'ajoute aucune logique de traitement, il enchaîne, journalise et s'arrête à la première erreur.
 Alerte en cas d'échec (évolutions 2.2, ajout AJ-1, PO-A1) : à l'échec définitif d'une tâche (après ses reprises),
 alerter_echec lance outils/signaler_echec.py, qui écrit dans 06_orchestration/logs/echecs_chaine.log et dans la table
-journal_chaine de l'application, affichée dans Pilotage ML. Pour l'essayer sans rien casser : déclencher le DAG avec la
+journal_chaine de l'application, affichée dans Pilotage ML, puis envoie une notification Telegram ou e-mail si .env la configure
+(vérification 4, D-93). Pour l'essayer sans rien casser : déclencher le DAG avec la
 configuration {"simuler_echec": true} ; la première tâche, controle_demarrage, échoue alors exprès.
 Planification : tous les jours à minuit, heure de Tunis (la chaîne TuniShop tourne à 22 h sous SQL Server Agent). Un DAG est en pause à sa création : l'activer dans l'interface.
 Auteure : Sarra Abdeljaouad.

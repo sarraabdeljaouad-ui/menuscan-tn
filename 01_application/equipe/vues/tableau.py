@@ -160,7 +160,7 @@ def saisie_commande(t):
         if not visible and not st.session_state.get(cle):
             continue
         l1, l2 = st.columns([3, 1.3], vertical_alignment="center")
-        l1.markdown(f"**{e(a['nom_article'])}** <span style='color:#64748B'>· {prix(a['prix_ttc'])}</span>", unsafe_allow_html=True)
+        l1.markdown(f"**{e(a['nom_article'])}** <span style='color:#475569'>· {prix(a['prix_ttc'])}</span>", unsafe_allow_html=True)
         l2.number_input("Quantité", min_value=0, max_value=20, step=1, key=cle, label_visibility="collapsed")
     total = sum(st.session_state.get(f"q_{tid}_{a['article_id']}", 0) * a["prix_ttc"] for a in articles)
     nb = sum(st.session_state.get(f"q_{tid}_{a['article_id']}", 0) for a in articles)
@@ -174,7 +174,7 @@ def saisie_commande(t):
 
 
 def ligne_html(l):
-    opt = f'<div style="font-size:13px;color:#64748B">{e(l["options"])}</div>' if l["options"] else ""
+    opt = f'<div style="font-size:13px;color:#475569">{e(l["options"])}</div>' if l["options"] else ""
     return (f'<div style="display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #EEF2F8">'
             f'<b style="min-width:28px">{l["quantite"]}×</b><div style="flex:1"><div style="font-weight:600">{e(l["nom_article"])}</div>{opt}</div>'
             f'<span style="white-space:nowrap">{prix(l["montant_ligne_ttc"])}</span></div>')
@@ -236,7 +236,7 @@ def bloc_addition(t, d):
                     continue
                 g, dr = st.columns([3, 1.4], vertical_alignment="center")
                 g.markdown(f"**{e(l['nom_article'])}**" + (f" · {e(l['options'])}" if l["options"] else "")
-                           + f" <span style='color:#64748B'>· {prix(l['prix_unitaire_ttc'])}</span>", unsafe_allow_html=True)
+                           + f" <span style='color:#475569'>· {prix(l['prix_unitaire_ttc'])}</span>", unsafe_allow_html=True)
                 if dispo == 1:
                     lignes[l["ligne_id"]] = int(dr.checkbox("Réglé", key=f"art_{tid}_{l['ligne_id']}", label_visibility="collapsed"))
                 else:
@@ -310,7 +310,7 @@ def fenetre_table(t):
                     lib = f"Réglée en partie ({prix(c['regle'])})"
                 note = f'<div style="font-size:13px;color:#92400E;margin-top:4px">« {e(c["note"])} »</div>' if c["note"] else ""
                 st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
-                  <span style="font-size:13px;color:#64748B">{c['commande_id']} · {c['date_heure_commande']:%H:%M}
+                  <span style="font-size:13px;color:#475569">{c['commande_id']} · {c['date_heure_commande']:%H:%M}
                   {chrono(minutes_depuis(c['date_heure_commande'])) if not c['a_encaisser'] else ''}</span>
                   <span style="background:{fond};color:{txt};border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700">{lib}</span></div>
                   {"".join(ligne_html(l) for l in c["lignes"])}{note}""", unsafe_allow_html=True)
@@ -472,10 +472,10 @@ def commandes_en_direct(actives):
                 note = (f'<div style="font-size:13px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 8px;margin-top:6px">« {e(c["note"])} »</div>'
                         if c["note"] else "")
                 with st.container(key=f"carte_{cid}"):
-                    st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Table {c['numero_table']} <span style="font-weight:500;color:#64748B;font-size:13px">· {ZONES.get(c['zone'], e(c['zone'])).lower()}</span></b>
+                    st.markdown(f"""<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Table {c['numero_table']} <span style="font-weight:500;color:#475569;font-size:13px">· {ZONES.get(c['zone'], e(c['zone'])).lower()}</span></b>
                       {chrono(minutes)}</div>
                       <div style="font-size:14px;color:#334155;margin-top:4px">{e(c['detail'])}</div>{note}
-                      <div style="display:flex;justify-content:space-between;margin-top:6px"><b style="color:{BLEU}">{prix(c['montant_total_ttc'])}</b><span style="font-size:12px;color:#64748B">{pl(c['nb_articles'], 'article')} · {cid}</span></div>""",
+                      <div style="display:flex;justify-content:space-between;margin-top:6px"><b style="color:{BLEU}">{prix(c['montant_total_ttc'])}</b><span style="font-size:12px;color:#475569">{pl(c['nb_articles'], 'article')} · {cid}</span></div>""",
                                 unsafe_allow_html=True)
                     if statut == "nouvelle":
                         b1, b2 = st.columns([3, 2])
@@ -536,7 +536,7 @@ def tableau():
     commandes_en_direct(actives)
     g, d = st.columns(2)
     with g.container(key="carte_ventes"):
-        st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes</div><div style="font-size:13px;color:#64748B;margin-bottom:8px">{periode}</div>',
+        st.markdown(f'<div class="titre" style="font-size:19px">Meilleures ventes</div><div style="font-size:13px;color:#475569;margin-bottom:8px">{periode}</div>',
                     unsafe_allow_html=True)
         ventes = db.meilleures_ventes(choix)
         if not ventes:
@@ -548,7 +548,7 @@ def tableau():
     with d.container(key="carte_tables"):
         occ = sum(1 for t in tables if t["appel"] or t["commande"] or t["a_encaisser"] or t["ouvert"])
         t1, t2 = st.columns([3, 1.4], vertical_alignment="center")
-        t1.markdown(f'<span class="titre" style="font-size:19px">Tables</span> <span style="font-size:13px;color:#64748B">· '
+        t1.markdown(f'<span class="titre" style="font-size:19px">Tables</span> <span style="font-size:13px;color:#475569">· '
                     f'{occ} occupée{"s" if occ > 1 else ""} sur {len(tables)}</span>', unsafe_allow_html=True)
         with t2.popover("Réglage", icon=":material/tune:", width="stretch"):
             st.number_input("« À vérifier » après (minutes)", min_value=5, max_value=120, step=5, value=db.seuil_a_verifier(choix),

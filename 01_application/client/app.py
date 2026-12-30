@@ -353,8 +353,8 @@ if etat.vue == "suivi" and etat.commandes and visite_reglee(visite := db.command
             detail = " · ".join(f"{l['quantite']} × {e(l['nom_article'])}" for l in db.suivi(cid)["lignes"])
             titre_avis = L["avis_cmd"].format(h=c["date_heure_commande"].strftime("%H:%M"))
             st.markdown(f'<div class="titre" style="font-size:17px">{titre_avis}</div>'
-                        f'<div style="color:#64748B;font-size:14px">{detail}</div>'
-                        f'<div style="color:#64748B;font-size:14px;margin-top:4px">{L["avis_q"]}</div>', unsafe_allow_html=True)
+                        f'<div style="color:#475569;font-size:14px">{detail}</div>'
+                        f'<div style="color:#475569;font-size:14px;margin-top:4px">{L["avis_q"]}</div>', unsafe_allow_html=True)
             note = st.feedback("stars", key=f"etoiles_{cid}")
             com = st.text_input(L["avis_com"], max_chars=300, key=f"com_{cid}", label_visibility="collapsed", placeholder=L["avis_com"])
             if st.button(L["avis_env"], type="primary", width="stretch", disabled=note is None, key=f"env_{cid}"):
@@ -389,7 +389,7 @@ def carte_addition():
           <span style="font-size:24px">🧾</span><div style="flex:1"><div style="font-weight:700;color:#0F172A">{titre}</div>
           {f'<div style="font-size:14px;font-weight:600;color:#0F172A">{L["add_mode"][mode].capitalize()}</div>' if mode else ''}
           <div style="font-size:14px;color:#334155">{etape}</div></div>
-          <div style="text-align:end"><div style="font-size:12px;color:#64748B">{L['a_regler']}</div>
+          <div style="text-align:end"><div style="font-size:12px;color:#475569">{L['a_regler']}</div>
           <div class="titre" style="font-size:19px;color:{MARINE}">{prix(reste)}</div></div></div>""", unsafe_allow_html=True)
         with st.popover(L["changer_mode"], icon=":material/swap_horiz:", width="stretch", key=f"changer_mode_{etat.get('cloche_n', 0)}"):
             for m, texte in L["modes"].items():
@@ -454,8 +454,8 @@ if etat.vue == "suivi" and etat.commandes:
                     pastille = '<span style="width:30px;height:30px;border-radius:50%;border:2px solid #CBD5E1;box-sizing:border-box;display:block"></span>'
                 fait = i <= rang
                 lignes += (f'<div style="display:flex;gap:14px;align-items:flex-start;margin:6px 0"><div style="width:30px;flex:none">{pastille}</div>'
-                           f'<div style="flex:1;display:flex;justify-content:space-between"><div><div style="font-weight:{700 if fait else 500};color:{"#0F172A" if fait else "#64748B"}">{nom}</div>'
-                           f'<div style="font-size:14px;color:#64748B">{det}</div></div><span style="font-size:14px;color:{GRIS}">{h.strftime("%H:%M") if h else ""}</span></div></div>')
+                           f'<div style="flex:1;display:flex;justify-content:space-between"><div><div style="font-weight:{700 if fait else 500};color:{"#0F172A" if fait else "#475569"}">{nom}</div>'
+                           f'<div style="font-size:14px;color:#475569">{det}</div></div><span style="font-size:14px;color:{GRIS}">{h.strftime("%H:%M") if h else ""}</span></div></div>')
             st.markdown(f'<div style="background:#fff;border-radius:20px;padding:14px 18px">{lignes}</div>', unsafe_allow_html=True)
         # « Mes commandes » : tous les articles de la visite, total, et ce qui est déjà réglé en cas d'addition partagée
         visite = db.commandes_visite(etat.commandes)
@@ -471,7 +471,7 @@ if etat.vue == "suivi" and etat.commandes:
             reste = total_visite - regle
             partiel = (f'<div style="display:flex;justify-content:space-between;color:#166534"><span>{L["deja_regle"]}</span><span>− {prix(regle)}</span></div>'
                        f'<div style="display:flex;justify-content:space-between;font-weight:700"><span>{L["reste_regler"]}</span><span>{prix(reste)}</span></div>')
-        note = f'<div style="font-size:13px;color:#64748B">« {e(c["note"])} »</div>' if c["note"] else ""
+        note = f'<div style="font-size:13px;color:#475569">« {e(c["note"])} »</div>' if c["note"] else ""
         st.markdown(f"""<div style="background:#fff;border-radius:20px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;gap:6px">
           <div style="font-weight:700;color:#475569">{L['mes_commandes']}</div>{recap}{note}
           <div style="border-top:1px solid #E2E8F5;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline"><b>{L['total_visite']}</b>
@@ -507,7 +507,7 @@ if etat.vue == "suivi" and etat.commandes:
             if deja or etat.get(f"avis_ok_{derniere}"):
                 st.markdown(f'<div style="text-align:center;font-weight:700;color:#166534">{L["merci"]}</div>', unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="titre" style="font-size:17px">{L["avis_titre"]}</div><div style="color:#64748B;font-size:14px">{L["avis_q"]}</div>',
+                st.markdown(f'<div class="titre" style="font-size:17px">{L["avis_titre"]}</div><div style="color:#475569;font-size:14px">{L["avis_q"]}</div>',
                             unsafe_allow_html=True)
                 note = st.feedback("stars", key=f"etoiles_{derniere}")
                 com = st.text_input(L["avis_com"], max_chars=300, key=f"com_{derniere}", label_visibility="collapsed", placeholder=L["avis_com"])
@@ -616,7 +616,7 @@ if pops and not recherche:
         for c, a in zip(cols_pop, pops):
             c.button(a["nom_article"], key=f"pop_{a['article_id']}", on_click=ouvrir_fiche, args=(a["article_id"],), width="stretch")
 st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0"><span class="titre" style="font-size:20px">{e(titre)}</span>'
-            f'<span style="font-size:13px;color:#64748B">{len(liste)} {L["articles"]}</span></div>', unsafe_allow_html=True)
+            f'<span style="font-size:13px;color:#475569">{len(liste)} {L["articles"]}</span></div>', unsafe_allow_html=True)
 
 if recherche and not liste:
     st.info(L["aucun_res"].format(q=recherche))
@@ -638,9 +638,9 @@ for a in liste:
             c1 = st.container()
         c1.markdown(f"""<div style="display:flex;gap:12px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs[a['nom_categorie']])}
           <div style="min-width:0"><div style="font-weight:700;font-size:16px">{e(a['nom_article'])}{badge}</div>
-          <div style="font-size:13px;color:#64748B;line-height:1.35">{e(a['description'] or '')}</div>
+          <div style="font-size:13px;color:#475569;line-height:1.35">{e(a['description'] or '')}</div>
           <div style="font-weight:700;color:{BLEU}">{prix(a['prix_ttc'])}
-          <span style="font-weight:500;font-size:12px;color:#64748B">{" · ".join(e(o) for o in traduire(etat.options.get(aid, []))) if etat.panier.get(aid) else ""}</span></div></div></div>""",
+          <span style="font-weight:500;font-size:12px;color:#475569">{" · ".join(e(o) for o in traduire(etat.options.get(aid, []))) if etat.panier.get(aid) else ""}</span></div></div></div>""",
                     unsafe_allow_html=True)
         if ouvert:
             q = etat.panier.get(aid, 0)
@@ -670,7 +670,7 @@ def fiche(a):
     def contenu():
         aid = a["article_id"]
         st.markdown(f"""<div style="display:flex;gap:14px;align-items:center">{icone_article(a['nom_article'], a['nom_categorie'], rangs.get(a['nom_categorie'], 0))}
-          <div><div style="color:#64748B;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
+          <div><div style="color:#475569;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
           <div class="titre" style="font-size:24px;color:{MARINE}">{prix(a['prix_ttc'])}</div></div></div>
           <div style="font-size:15px;color:#334155;margin:10px 0 4px">{e(a['description'] or '')}</div>""", unsafe_allow_html=True)
         # Allergènes (évolutions 2.2, PO-10 : 14 allergènes de l'UE). NULL = non renseigné, jamais présenté comme « aucun ».
@@ -683,7 +683,7 @@ def fiche(a):
             texte_all = " · ".join(f"<b>{e(db.ALLERGENES[x][1 if lang == 'ar' else 0])}</b>" for x in a["allergenes"])
         st.markdown(f'<div style="background:#F8FAFC;border-radius:12px;padding:8px 12px;font-size:14px;margin:6px 0">'
                     f'<div style="font-weight:700">{L["allergenes"]}</div>{texte_all}'
-                    f'<div style="font-size:12px;color:#64748B">'
+                    f'<div style="font-size:12px;color:#475569">'
                     f'{L["allerg_demo"] if db.demo_en_ligne() and a["allergenes"] is not None else L["allerg_note"]}</div></div>',
                     unsafe_allow_html=True)
         # Test A/B (évolutions 2.2, B5) : seules les tables du groupe B voient « Souvent pris avec » (plats recommandés de

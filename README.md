@@ -71,12 +71,12 @@ Les deux rapports Power BI (9 pages) sont exportés en PDF : [rapport Startup](d
 |---|---|
 | Entrepôt | 410 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
 | Orchestration | Chaîne Airflow de 9 tâches, des sources jusqu'à l'application ; un échec est signalé dans l'application (version 2.2) |
-| Tableaux de bord | 2 rapports, 9 pages, 185 mesures ; recette de 49 contrôles sur 49 ; chaque gérant ne voit que son établissement |
+| Tableaux de bord | 2 rapports, 9 pages, 230 mesures dont la comparaison à l'année précédente des KPI ; recette de 49 contrôles sur 49 à la clôture, 55 depuis la vérification 4 ; chaque gérant ne voit que son établissement |
 | Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
 | Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
 | Plats associés | 749 recommandations pour 45 des 55 établissements en formule Pro |
 | Suivi du modèle (v2.2) | AUC glissante sur 3 mois : 0,780 fin novembre 2026, au-dessus du seuil de 0,75 ; dérive des variables mesurée chaque mois (PSI) |
-| Prévision d'affluence (v2.2) | Erreur moyenne de 1,1 commande par jour pour le café de référence, contre 1,6 pour « comme la semaine dernière » ; meilleure que cette règle pour 124 établissements sur 167 |
+| Prévision d'affluence (v2.2) | Erreur moyenne de 1,1 commande par jour pour le café de référence, contre 1,6 pour « comme la semaine dernière » ; meilleure que cette règle pour 68 à 83 % des établissements selon le jour du calcul (médiane 79 %, 59 calculs de novembre et décembre 2026) |
 
 Ces chiffres valent pour des données simulées : ils montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. Le détail et les réserves sont dans les notes de validation (`09_recette/`).
 

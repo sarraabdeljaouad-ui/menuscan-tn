@@ -1,4 +1,4 @@
-# MenuScan TN : 20 questions du jury
+# MenuScan TN : 25 questions du jury
 
 > Fiche de préparation à la soutenance (tâche 15 des évolutions 2.2). Une réponse courte par question, avec le chiffre ou le document qui la prouve. Les données sont simulées : chaque réponse le rappelle quand c'est utile.
 
@@ -14,7 +14,7 @@ Aucune entreprise ne publie ses commandes et ses résiliations. Le générateur 
 3,1 % des établissements résilient chaque mois, souvent parce que le QR code est peu utilisé. Le coût d'acquisition varie de 17 DT (parrainage) à 110 DT (salons). Les données sont dispersées dans 124 fichiers. Objectif : suivre le revenu, repérer les départs un mois avant et orienter les dépenses.
 
 **4. Qu'est-ce qui est vraiment de vous ?**
-Tout le dépôt : cadrage, générateur, ingestion, modèles dbt, DAG Airflow, rapports Power BI, notebooks ML, application Streamlit et documentation. Les décisions sont tracées dans le registre (92 décisions) et chaque étape a sa note de validation dans `09_recette/`.
+Tout le dépôt : cadrage, générateur, ingestion, modèles dbt, DAG Airflow, rapports Power BI, notebooks ML, application Streamlit et documentation. Les décisions sont tracées dans le registre (93 décisions) et chaque étape a sa note de validation dans `09_recette/`.
 
 ## Données et entrepôt
 
@@ -67,10 +67,29 @@ L'élasticité est de −0,70 (intervalle −0,89 à −0,48), et un test placeb
 Il voit le service en direct, le tableau de bord de la période et le parcours client (K20). Il voit aussi l'ingénierie de menu (K22), les cartes saisonnières avec une suggestion pour le Ramadan, et une prévision d'affluence avec son erreur mesurée.
 
 **19. Comment la démo en ligne reste-t-elle propre ?**
-La base Neon est remise à zéro chaque nuit par GitHub Actions. Un contrôle fait échouer le workflow si une table clé est vide, et un badge le montre dans le README. La chaîne Airflow signale ses échecs dans l'application (ajout AJ-1). Un bandeau demande de ne saisir aucune donnée personnelle (ajout AJ-4).
+La base Neon est remise à zéro chaque nuit par GitHub Actions. Un contrôle fait échouer le workflow si une table clé est vide, et un badge le montre dans le README. La chaîne Airflow signale ses échecs dans l'application (ajout AJ-1) et, depuis D-93, par Telegram ou e-mail. Un bandeau demande de ne saisir aucune donnée personnelle (ajout AJ-4).
 
 **20. Que feriez-vous avec de vraies données ?**
 Je recommencerais par la protection des données : déclaration à l'INPDP, politique de confidentialité, hébergement choisi. Je réentraînerais le modèle et mesurerais l'effet réel des appels et des suggestions avec le groupe témoin et le test A/B. Je garderais la chaîne et les tests tels quels : ils ne dépendent pas des données simulées.
+
+## Questions tirées de l'avis du jury blanc (30/12/2026)
+
+**21. Votre planning prévoyait 20 semaines pour un projet fait en 3. Qu'auriez-vous estimé autrement ?**
+Les 20 semaines étaient des échéances maximales (D-29) ; le projet a tourné du 23/11 au 16/12/2026. Le découpage a tenu : les 10 phases ont gardé leur ordre et leurs jalons. C'est l'estimation de durée qui n'a pas été recalée sur le temps réellement disponible. Aujourd'hui, j'estimerais en jours de travail par phase, avec la disponibilité écrite comme hypothèse, et je recalerais le planning après le premier jalon.
+
+**22. Les modèles retrouvent des effets que vous avez injectés. Que prouvent-ils ?**
+Ils prouvent la méthode, pas un marché. Comme la vérité est connue, on peut mesurer ce que la chaîne retrouve (99,91 % des anomalies, l'élasticité, les décrocheurs) et ce qu'elle rate. Sur de vraies données, on ne pourrait pas faire cette vérification. Les contrôles servent à éviter les faux résultats : placebo à 0,00 pour l'élasticité, lift ajusté, découpage temporel strict. La comparaison à la vérité du générateur est faite dans `08_analyse_ml/02_data_mining/03_comparaison_verite_terrain` : la vraie élasticité est dans l'intervalle pour la valeur globale et pour 6 catégories conclues sur 7 (pas pour Crêpes et gaufres) ; 3 associations simulées sur 14 sont retrouvées, sans aucune fausse découverte. La méthode est prudente : elle rate des effets faibles plutôt que d'en inventer.
+
+**23. Écrivez et expliquez une mesure DAX à la main.**
+Le panier moyen de l'année précédente :
+`K14 Panier moyen A-1 = CALCULATE ( [K14 Panier moyen], SAMEPERIODLASTYEAR ( dim_date[date] ) )`.
+`CALCULATE` recalcule la mesure dans un autre contexte de filtre ; `SAMEPERIODLASTYEAR` décale d'un an les dates filtrées. Cela marche parce que `dim_date` est marquée comme table de dates : le filtre sur l'année est remplacé, et non croisé. Le script ne fait que recopier ces formules dans le projet PBIP ; chacune est écrite et contrôlée par la page Recette (R53 : 23,85 DT, calculé aussi en SQL).
+
+**24. Comment passeriez-vous la chaîne en production ?**
+PostgreSQL géré (comme Neon pour la démo), Airflow sur un petit serveur ou un service géré, secrets dans un coffre et non dans `.env`, alerte Telegram ou e-mail déjà prête (D-93). L'intégration continue rejoue déjà toute la chaîne sur une base neuve à chaque modification : elle servirait de porte avant chaque mise en production.
+
+**25. Les tableaux de bord et l'application ont-ils été validés par de vrais utilisateurs ?**
+Non, c'est la principale limite. Un audit d'accessibilité (WCAG 2.1 AA, 15 écrans) a été fait le 30/12/2026, et un protocole de test de 30 minutes par rôle est prêt (`09_recette/12-Verification 4/LISEZMOI.md`).
 
 ## Où trouver les preuves
 

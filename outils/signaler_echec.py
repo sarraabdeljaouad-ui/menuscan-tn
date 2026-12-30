@@ -6,17 +6,64 @@ ou à la main pour un essai. Écrit une ligne dans 06_orchestration/logs/echecs_
 les conteneurs) et une ligne dans la table journal_chaine de l'application (migration 025), lue par la page Pilotage ML.
 Si la base ne répond pas, la ligne du fichier suffit : le script ne lève jamais d'erreur (une alerte ne doit pas échouer).
 
+Notification poussée (vérification 4, D-93, remplace la partie « sans notification » de D-87) : si le fichier .env
+les renseigne, l'alerte part aussi
+  - par Telegram : ALERTE_TELEGRAM_TOKEN (jeton du bot) et ALERTE_TELEGRAM_CHAT (identifiant de la discussion) ;
+  - par e-mail : ALERTE_SMTP_HOTE, ALERTE_SMTP_PORT (587 par défaut), ALERTE_SMTP_UTILISATEUR, ALERTE_SMTP_MOT_DE_PASSE
+    et ALERTE_EMAIL_DESTINATAIRE.
+Sans ces variables, rien ne part et rien ne change. Le message ne contient ni mot de passe ni donnée personnelle.
+
 Usage, depuis la racine du dépôt :
     python outils/signaler_echec.py <dag> <tâche> <exécution> "<message>"
 Dépendance : psycopg2 (présent dans l'environnement Python d'Airflow).
 """
+import json
+import os
+import smtplib
 import sys
+import urllib.parse
+import urllib.request
 from datetime import datetime
+from email.message import EmailMessage
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "02_oltp"))
+
+
+def notifier(texte):
+    """Envoie le texte sur les canaux configurés ; renvoie la liste des canaux qui ont réussi. Ne lève jamais d'erreur."""
+    envoyes = []
+    jeton, discussion = os.getenv("ALERTE_TELEGRAM_TOKEN"), os.getenv("ALERTE_TELEGRAM_CHAT")
+    if jeton and discussion:
+        try:
+            donnees = urllib.parse.urlencode({"chat_id": discussion, "text": texte}).encode()
+            with urllib.request.urlopen(f"https://api.telegram.org/bot{jeton}/sendMessage", donnees, timeout=15) as r:
+                if json.load(r).get("ok"):
+                    envoyes.append("Telegram")
+        except Exception as err:  # noqa: BLE001
+            print(f"Telegram non envoyé : {type(err).__name__}")
+    hote, dest = os.getenv("ALERTE_SMTP_HOTE"), os.getenv("ALERTE_EMAIL_DESTINATAIRE")
+    if hote and dest:
+        try:
+            m = EmailMessage()
+            m["Subject"] = "MenuScan TN : la chaîne de nuit a échoué"
+            m["From"] = os.getenv("ALERTE_SMTP_UTILISATEUR") or dest
+            m["To"] = dest
+            m.set_content(texte)
+            with smtplib.SMTP(hote, int(os.getenv("ALERTE_SMTP_PORT", "587")), timeout=20) as s:
+                s.ehlo()
+                if s.has_extn("starttls"):   # chiffrement dès que le serveur le propose (Gmail, Outlook)
+                    s.starttls()
+                    s.ehlo()
+                if os.getenv("ALERTE_SMTP_UTILISATEUR"):
+                    s.login(os.getenv("ALERTE_SMTP_UTILISATEUR"), os.getenv("ALERTE_SMTP_MOT_DE_PASSE", ""))
+                s.send_message(m)
+            envoyes.append("e-mail")
+        except Exception as err:  # noqa: BLE001
+            print(f"E-mail non envoyé : {type(err).__name__}")
+    return envoyes
 
 
 def main():
@@ -39,6 +86,11 @@ def main():
         print(f"Échec signalé : {tache} ({execution}) à {quand:%d/%m/%Y %H:%M}, journal et application")
     except Exception as err:  # noqa: BLE001 - l'alerte ne doit jamais faire échouer autre chose
         print(f"Échec signalé dans le journal seulement (base injoignable : {err})")
+    canaux = notifier(f"MenuScan TN : échec de la tâche {tache} ({dag}) le {quand:%d/%m/%Y à %H:%M}.\n"
+                      f"Exécution : {execution}\nMessage : {message[:300]}\n"
+                      "Détail : page Pilotage ML ou interface Airflow (http://localhost:8080).")
+    if canaux:
+        print("Notification envoyée par " + " et ".join(canaux))
 
 
 if __name__ == "__main__":

@@ -834,6 +834,55 @@ RETURN
 "Prix et quantités par article : " & IF ( HASONEVALUE ( dim_article[nom_article] ), SELECTEDVALUE ( dim_article[nom_article] ), "choisir un article" )"""),
 ]
 
+# ------------------------------------------------------------------ comparaison à l'année précédente (vérification 4, 30/12/2026)
+# Une mesure « A-1 » par KPI calculé dans Power BI, plus son évolution : relative (%) pour les volumes et montants,
+# en écart pour les taux, les délais et les notes. SAMEPERIODLASTYEAR décale le filtre de dates d'un an ; dim_date est
+# marquée comme table de dates (dataCategory: Time), donc un filtre sur l'année est remplacé, et non croisé.
+# Hors liste : K03 (= 12 x K02), K06 (mesure A-1 par cohorte, plus haut), K19 (score du dernier mois, sans historique dans
+# le modèle), K20 (étapes de K13), K22 (classement relatif à la période), K23 (compare déjà deux saisons) ; K24 à K28
+# sont calculés dans l'application, pas dans Power BI.
+_A1 = [  # (dossier, mesure de base, format, "evol" = évolution relative ou "ecart" = écart en valeur)
+    ("1. Croissance", "K01 Établissements actifs", "#,0", "evol"),
+    ("1. Croissance", "K04 Variation nette du MRR", "#,0", "ecart"),
+    ("2. Rétention", "K05 Taux de résiliation mensuel", "0.00 %", "ecart"),
+    ("3. Acquisition", "K07 Taux de conversion des prospects", "0.0 %", "ecart"),
+    ("3. Acquisition", "K08 Délai de signature médian", "#,0", "ecart"),
+    ("3. Acquisition", "K09 CAC", "#,0.0", "evol"),
+    ("3. Acquisition", "K10 Valeur vie client", "#,0", "evol"),
+    ("3. Acquisition", "K11 Coût par clic", "#,0.000", "evol"),
+    ("3. Acquisition", "K11 Taux de clic", "0.00 %", "ecart"),
+    ("4. Usage", "K12 Sessions par table et par jour", "#,0.000", "evol"),
+    ("4. Usage", "K13 Taux de commande", "0.0 %", "ecart"),
+    ("5. Activité en salle", "Commandes", "#,0", "evol"),
+    ("5. Activité en salle", "CA commandes servies TTC", "#,0", "evol"),
+    ("5. Activité en salle", "K14 Panier moyen", "#,0.00", "evol"),
+    ("5. Activité en salle", "K15 Taux d'annulation", "0.00 %", "ecart"),
+    ("6. Facturation", "K16 Facturé HT", "#,0", "evol"),
+    ("6. Facturation", "K16 Encaissé TTC", "#,0", "evol"),
+    ("6. Facturation", "K17 Taux de factures payées en retard", "0.0 %", "ecart"),
+    ("7. Support", "K18 Délai de résolution médian (h)", "#,0.0", "ecart"),
+    ("7. Support", "K18 Satisfaction moyenne", "0.00", "ecart"),
+    ("8. Menu et marge", "K21 Marge brute estimée TTC", "#,0", "evol"),
+    ("8. Menu et marge", "K21 Taux de coût estimé", "0.0 %", "ecart"),
+]
+for _dossier, _m, _f, _type in _A1:
+    MESURES.append(("11. Comparaison A-1", f"{_m} A-1", _f,
+                    f"CALCULATE ( [{_m}], SAMEPERIODLASTYEAR ( dim_date[date] ) )"))
+    if _type == "evol":
+        MESURES.append(("11. Comparaison A-1", f"{_m} évolution A-1", "+0.0 %;-0.0 %;0.0 %", f"""
+VAR p = [{_m} A-1]
+RETURN
+    IF ( NOT ISBLANK ( p ), DIVIDE ( [{_m}] - p, p ) )"""))
+    else:
+        MESURES.append(("11. Comparaison A-1", f"{_m} écart A-1", "+" + _f + ";-" + _f + ";" + _f, f"""
+VAR p = [{_m} A-1]
+RETURN
+    IF ( NOT ISBLANK ( p ), [{_m}] - p )"""))
+MESURES.append(("11. Comparaison A-1", "K02 MRR évolution A-1", "+0.0 %;-0.0 %;0.0 %", """
+VAR p = [K02 MRR A-1]
+RETURN
+    IF ( NOT ISBLANK ( p ), DIVIDE ( [K02 MRR] - p, p ) )"""))
+
 # ------------------------------------------------------------------ recette T6.4 : valeurs attendues (SQL sur menuscan_dwh, 26/11/2026)
 # (code, indicateur, filtre, attendu, tolérance, expression DAX)
 _A26 = "dim_date[annee] = 2026"
@@ -905,6 +954,13 @@ RECETTE = [
      'CALCULATE ( COUNTROWS ( ml_recommandation_plat ), dim_etablissement[etablissement_id] = "ETB0003" )'),
     ("R49", "Élasticité-prix toutes catégories", "2024-2026", -0.6978, 0.001,
      'LOOKUPVALUE ( ml_elasticite_categorie[elasticite], ml_elasticite_categorie[categorie], "Toutes catégories" )'),
+    # vérification 4 : comparaison à l'année précédente, filtre 2026, valeurs attendues = année 2025 en SQL (30/12/2026)
+    ("R50", "K01 Établissements actifs A-1", "31/12/2026", 162, 0, "[K01 Établissements actifs A-1]"),
+    ("R51", "K02 MRR A-1 (DT HT)", "31/12/2026", 5125, 0, "[K02 MRR A-1]"),
+    ("R52", "Commandes A-1", "2026", 33166, 0, f"CALCULATE ( [Commandes A-1], {_A26} )"),
+    ("R53", "K14 Panier moyen A-1 (DT TTC)", "2026", 23.8482203, 0.00005, f"CALCULATE ( [K14 Panier moyen A-1], {_A26} )"),
+    ("R54", "K15 Taux d'annulation A-1", "2026", 0.0309353, 0.00005, f"CALCULATE ( [K15 Taux d'annulation A-1], {_A26} )"),
+    ("R55", "K16 Facturé A-1 (DT HT)", "2026", 64610, 0.001, f"CALCULATE ( [K16 Facturé HT A-1], {_A26} )"),
 ]
 
 
@@ -937,5 +993,5 @@ SWITCH ( [Recette statut], "OK", "#DCFCE7", "ÉCART", "#FEE2E2", "ABSENT", "#FEF
 VAR ok = COUNTROWS ( FILTER ( VALUES ( Recette[code] ), [Recette statut] = "OK" ) )
 RETURN FORMAT ( ok, "0" ) & " / " & FORMAT ( COUNTROWS ( Recette ), "0" ) & " contrôles conformes\""""),
     ("10. Recette", "Texte recette détail", None,
-     '"valeurs attendues calculées en SQL : R01 à R41 le 26/11/2026, R42 à R49 (schéma ml) le 27/11/2026"'),
+     '"valeurs attendues calculées en SQL : R01 à R41 le 26/11/2026, R42 à R49 (schéma ml) le 27/11/2026, R50 à R55 (année précédente) le 30/12/2026"'),
 ]

@@ -1,5 +1,13 @@
 # Historique des versions · 08_analyse_ml
 
+## 0.8 (30/12/2026, vérification 4)
+
+- Nouveau notebook `01_eda/02_eda_panne_12_09_2025` : la panne de la plateforme retrouvée dans les données sans la chercher (jour le plus creux de 2025, − 46 % de sessions), heure par heure (aucune session de 10 h à 16 h, environ 97 sessions et 39 commandes manquantes), 23 tickets « bug » ce jour-là (18 % des établissements actifs), 0 ligne en quarantaine DQ-27, écart de résiliation à 6 mois non significatif (test exact de Fisher, p ≈ 0,08). Sorties `EDA02_*`.
+- Nouveau notebook `02_data_mining/03_comparaison_verite_terrain` (avis du jury blanc) : élasticité, la vraie valeur est dans l'intervalle pour 6 catégories conclues sur 7 (exception : Crêpes et gaufres, −2,0 publié pour −1,1 simulé) et pour la valeur globale ; associations, 3 simulées sur 14 retrouvées, 0 fausse découverte, et effet du seuil de lift (7 sur 14 et 1 fausse découverte à 1,05). Sorties `DM03_*`.
+- `publication.py` : `score_historique` ajoutée aux tables publiées la nuit (le contrôle P8 échouait sur une installation neuve).
+- `02_data_mining/01_regles_association` : ordre des plats candidats stable à égalité de ventes (12 lignes sur 749 pouvaient s'inverser d'une exécution à l'autre).
+- Les 7 notebooks rejoués le 20/12/2026 : résultats identiques (AUC 0,794, 749 recommandations, 27 alertes, 850 DT de MRR menacé).
+
 ## 0.7 (15/12/2026)
 
 - Évolutions 2.2, tâche 13 (amélioration A5) : suivi de la dérive du modèle de résiliation dans `scorer_resiliation.py`. Deux nouvelles tables du schéma `ml` : `suivi_derive` (AUC mois par mois sur la période de test et AUC glissante sur 3 mois, intervalle à 95 % par bootstrap par établissement, statut) et `derive_variables` (PSI de chaque variable du modèle contre l'apprentissage, jusqu'au mois d'arrêté).

@@ -20,6 +20,8 @@ CSS = f"""
 [class*="st-key-carte"] [data-testid="stColumn"], .st-key-barre [data-testid="stColumn"], .st-key-entete [data-testid="stColumn"] {{ min-width: 0 !important; }}
 [class*="st-key-carte"] .stButton button {{ min-height: 44px; padding: 0 6px; }}
 [data-testid="stIconMaterial"], .material-symbols-rounded {{ font-family: "Material Symbols Rounded" !important; }}
+[data-testid="stCaptionContainer"] {{ opacity: 1; color: #475569; }}  /* accessibilité (vérification 4) : légendes sans transparence, contraste 7,0 */
+[data-testid="stCaptionContainer"] a {{ color: #1D4ED8; text-decoration: underline; }}  /* lien d'une légende : contraste 2,8 -> 6,4 */
 h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sans-serif !important; font-weight: 800 !important; color: {TEXTE}; letter-spacing: -0.01em; }}
 .stApp {{ background: {FOND}; }}
 [data-testid="stSidebar"] {{ background: {MARINE}; }}

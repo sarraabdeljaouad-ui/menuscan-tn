@@ -1202,6 +1202,278 @@ table '_Mesures'
 	measure 'Titre prix et quantités' = "Prix et quantités par article : " & IF ( HASONEVALUE ( dim_article[nom_article] ), SELECTEDVALUE ( dim_article[nom_article] ), "choisir un article" )
 		displayFolder: 8. Menu et marge
 
+	measure 'K01 Établissements actifs A-1' = CALCULATE ( [K01 Établissements actifs], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K01 Établissements actifs évolution A-1' = ```
+			VAR p = [K01 Établissements actifs A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K01 Établissements actifs] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K04 Variation nette du MRR A-1' = CALCULATE ( [K04 Variation nette du MRR], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K04 Variation nette du MRR écart A-1' = ```
+			VAR p = [K04 Variation nette du MRR A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K04 Variation nette du MRR] - p )
+			```
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K05 Taux de résiliation mensuel A-1' = CALCULATE ( [K05 Taux de résiliation mensuel], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K05 Taux de résiliation mensuel écart A-1' = ```
+			VAR p = [K05 Taux de résiliation mensuel A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K05 Taux de résiliation mensuel] - p )
+			```
+		formatString: +0.00 %;-0.00 %;0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K07 Taux de conversion des prospects A-1' = CALCULATE ( [K07 Taux de conversion des prospects], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K07 Taux de conversion des prospects écart A-1' = ```
+			VAR p = [K07 Taux de conversion des prospects A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K07 Taux de conversion des prospects] - p )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K08 Délai de signature médian A-1' = CALCULATE ( [K08 Délai de signature médian], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K08 Délai de signature médian écart A-1' = ```
+			VAR p = [K08 Délai de signature médian A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K08 Délai de signature médian] - p )
+			```
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K09 CAC A-1' = CALCULATE ( [K09 CAC], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0.0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K09 CAC évolution A-1' = ```
+			VAR p = [K09 CAC A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K09 CAC] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K10 Valeur vie client A-1' = CALCULATE ( [K10 Valeur vie client], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K10 Valeur vie client évolution A-1' = ```
+			VAR p = [K10 Valeur vie client A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K10 Valeur vie client] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K11 Coût par clic A-1' = CALCULATE ( [K11 Coût par clic], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0.000
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K11 Coût par clic évolution A-1' = ```
+			VAR p = [K11 Coût par clic A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K11 Coût par clic] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K11 Taux de clic A-1' = CALCULATE ( [K11 Taux de clic], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K11 Taux de clic écart A-1' = ```
+			VAR p = [K11 Taux de clic A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K11 Taux de clic] - p )
+			```
+		formatString: +0.00 %;-0.00 %;0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K12 Sessions par table et par jour A-1' = CALCULATE ( [K12 Sessions par table et par jour], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0.000
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K12 Sessions par table et par jour évolution A-1' = ```
+			VAR p = [K12 Sessions par table et par jour A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K12 Sessions par table et par jour] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K13 Taux de commande A-1' = CALCULATE ( [K13 Taux de commande], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K13 Taux de commande écart A-1' = ```
+			VAR p = [K13 Taux de commande A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K13 Taux de commande] - p )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'Commandes A-1' = CALCULATE ( [Commandes], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'Commandes évolution A-1' = ```
+			VAR p = [Commandes A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [Commandes] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'CA commandes servies TTC A-1' = CALCULATE ( [CA commandes servies TTC], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'CA commandes servies TTC évolution A-1' = ```
+			VAR p = [CA commandes servies TTC A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [CA commandes servies TTC] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K14 Panier moyen A-1' = CALCULATE ( [K14 Panier moyen], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0.00
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K14 Panier moyen évolution A-1' = ```
+			VAR p = [K14 Panier moyen A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K14 Panier moyen] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K15 Taux d''annulation A-1' = CALCULATE ( [K15 Taux d'annulation], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K15 Taux d''annulation écart A-1' = ```
+			VAR p = [K15 Taux d'annulation A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K15 Taux d'annulation] - p )
+			```
+		formatString: +0.00 %;-0.00 %;0.00 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K16 Facturé HT A-1' = CALCULATE ( [K16 Facturé HT], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K16 Facturé HT évolution A-1' = ```
+			VAR p = [K16 Facturé HT A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K16 Facturé HT] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K16 Encaissé TTC A-1' = CALCULATE ( [K16 Encaissé TTC], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K16 Encaissé TTC évolution A-1' = ```
+			VAR p = [K16 Encaissé TTC A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K16 Encaissé TTC] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K17 Taux de factures payées en retard A-1' = CALCULATE ( [K17 Taux de factures payées en retard], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K17 Taux de factures payées en retard écart A-1' = ```
+			VAR p = [K17 Taux de factures payées en retard A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K17 Taux de factures payées en retard] - p )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K18 Délai de résolution médian (h) A-1' = CALCULATE ( [K18 Délai de résolution médian (h)], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0.0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K18 Délai de résolution médian (h) écart A-1' = ```
+			VAR p = [K18 Délai de résolution médian (h) A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K18 Délai de résolution médian (h)] - p )
+			```
+		formatString: +#,0.0;-#,0.0;#,0.0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K18 Satisfaction moyenne A-1' = CALCULATE ( [K18 Satisfaction moyenne], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.00
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K18 Satisfaction moyenne écart A-1' = ```
+			VAR p = [K18 Satisfaction moyenne A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K18 Satisfaction moyenne] - p )
+			```
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K21 Marge brute estimée TTC A-1' = CALCULATE ( [K21 Marge brute estimée TTC], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K21 Marge brute estimée TTC évolution A-1' = ```
+			VAR p = [K21 Marge brute estimée TTC A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K21 Marge brute estimée TTC] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K21 Taux de coût estimé A-1' = CALCULATE ( [K21 Taux de coût estimé], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: 0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K21 Taux de coût estimé écart A-1' = ```
+			VAR p = [K21 Taux de coût estimé A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), [K21 Taux de coût estimé] - p )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
+	measure 'K02 MRR évolution A-1' = ```
+			VAR p = [K02 MRR A-1]
+			RETURN
+				IF ( NOT ISBLANK ( p ), DIVIDE ( [K02 MRR] - p, p ) )
+			```
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 11. Comparaison A-1
+
 	measure 'Recette valeur' = ```
 			SWITCH (
 				SELECTEDVALUE ( Recette[code] ),
@@ -1253,7 +1525,13 @@ table '_Mesures'
 				"R46", [Candidats Commande],
 				"R47", COUNTROWS ( ml_recommandation_plat ),
 				"R48", CALCULATE ( COUNTROWS ( ml_recommandation_plat ), dim_etablissement[etablissement_id] = "ETB0003" ),
-				"R49", LOOKUPVALUE ( ml_elasticite_categorie[elasticite], ml_elasticite_categorie[categorie], "Toutes catégories" )
+				"R49", LOOKUPVALUE ( ml_elasticite_categorie[elasticite], ml_elasticite_categorie[categorie], "Toutes catégories" ),
+				"R50", [K01 Établissements actifs A-1],
+				"R51", [K02 MRR A-1],
+				"R52", CALCULATE ( [Commandes A-1], dim_date[annee] = 2026 ),
+				"R53", CALCULATE ( [K14 Panier moyen A-1], dim_date[annee] = 2026 ),
+				"R54", CALCULATE ( [K15 Taux d'annulation A-1], dim_date[annee] = 2026 ),
+				"R55", CALCULATE ( [K16 Facturé HT A-1], dim_date[annee] = 2026 )
 			)
 			```
 		formatString: #,0.0000
@@ -1286,7 +1564,7 @@ table '_Mesures'
 			```
 		displayFolder: 10. Recette
 
-	measure 'Texte recette détail' = "valeurs attendues calculées en SQL : R01 à R41 le 26/11/2026, R42 à R49 (schéma ml) le 27/11/2026"
+	measure 'Texte recette détail' = "valeurs attendues calculées en SQL : R01 à R41 le 26/11/2026, R42 à R49 (schéma ml) le 27/11/2026, R50 à R55 (année précédente) le 30/12/2026"
 		displayFolder: 10. Recette
 
 	column Value

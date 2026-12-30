@@ -5,6 +5,7 @@ Gestion des tables (lot 2, migration 006) : ajouter une table (QR code disponibl
 sa zone ou ses places, la retirer du service ou l'y remettre. Le QR code encode l'identifiant de la table, pas son numéro :
 renuméroter une table ne demande pas de réimprimer son QR code.
 """
+import base64
 from urllib.parse import urlparse
 
 import streamlit as st
@@ -107,7 +108,11 @@ for debut in range(0, len(visibles), 4):
             st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="titre" style="font-size:22px">T{t["numero_table"]}</span>'
                         f'<span style="font-size:14px;color:#475569">{ZONES.get(t["zone"], e(t["zone"]))} · {t["capacite"]} places</span></div>',
                         unsafe_allow_html=True)
-            st.image(qr.png(lien, 360), width="stretch")
+            # <img> avec texte de remplacement (accessibilité, vérification 4) : st.image n'en propose pas
+            image = base64.b64encode(qr.png(lien, 360)).decode()
+            texte_alt = f"QR code de la table T{t['numero_table']}, ouvre le menu de cette table"
+            st.markdown(f'<img src="data:image/png;base64,{image}" alt="{e(texte_alt)}" style="width:100%;height:auto">',
+                        unsafe_allow_html=True)
             installe = f" · installé le {t['date_installation']:%d/%m/%Y}" if t["date_installation"] else ""
             st.markdown(f'<div style="font-size:12px;color:#475569;text-align:center">{e(tid)}{installe} · '
                         f'<a href="{e(lien)}" target="_blank">tester</a></div>', unsafe_allow_html=True)

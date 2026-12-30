@@ -1,0 +1,15 @@
+﻿antecedent;consequent;multiplicateur_probabilite;commandes_ensemble;attendu;lift_ajuste;p_value;retenue
+Viennoiseries;Boissons chaudes;3.0;2587.0;2392.5148;1.0813;0.0;False
+Petit-déjeuner;Jus frais;2.5;1040.0;859.1509;1.2105;0.0;True
+Chicha;Boissons chaudes;2.2;1281.0;1350.0167;0.9489;0.9715;False
+Chicha;Boissons fraîches;1.8;1175.0;1011.4941;1.1616;0.0;False
+Crêpes et gaufres;Boissons chaudes;2.0;2198.0;2226.3824;0.9873;0.729;False
+Pâtisseries;Thés et infusions;2.8;374.0;295.1763;1.267;0.0;True
+Plats;Boissons fraîches;2.5;1153.0;1112.0255;1.0368;0.1129;False
+Grillades;Entrées;2.2;842.0;723.0451;1.1645;0.0;False
+Plats;Entrées;1.8;952.0;998.3119;0.9536;0.9316;False
+Pâtes;Desserts;1.6;625.0;567.3631;1.1016;0.009;False
+Burgers;Accompagnements;3.5;806.0;614.5191;1.3116;0.0;True
+Tacos;Boissons fraîches;2.5;467.0;436.5713;1.0697;0.0772;False
+Pizzas;Boissons fraîches;2.2;675.0;658.6437;1.0248;0.267;False
+Sandwichs;Boissons fraîches;2.4;1006.0;898.1885;1.12;0.0002;False

@@ -56,7 +56,7 @@
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-1 · Croissance |
-| Mesures Power BI | K01 Établissements actifs |
+| Mesures Power BI | K01 Établissements actifs, K01 Établissements actifs A-1, K01 Établissements actifs évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -64,6 +64,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Ligne | Mesure | Filtre | Attendu |
 |---|---|---|---|
 | R01 | K01 Établissements actifs | 31/12/2026 | 265 |
+| R50 | K01 Établissements actifs A-1 | 31/12/2026 | 162 |
 
 ## K02
 
@@ -84,7 +85,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-1 · Croissance, Startup · TB-4 · Pilotage ML |
-| Mesures Power BI | K02 MRR, K02 MRR A-1 |
+| Mesures Power BI | K02 MRR, K02 MRR A-1, K02 MRR évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -93,6 +94,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 |---|---|---|---|
 | R02 | K02 MRR (DT HT) | 31/12/2026 | 8510 |
 | R03 | K02 MRR (DT HT) | 31/12/2025 | 5125 |
+| R51 | K02 MRR A-1 (DT HT) | 31/12/2026 | 5125 |
 
 ## K03
 
@@ -141,7 +143,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-1 · Croissance, Startup · TB-2 · Rétention |
-| Mesures Power BI | K04 MRR nouveau, K04 MRR expansion, K04 MRR contraction, K04 MRR perdu, K04 Variation nette du MRR |
+| Mesures Power BI | K04 MRR nouveau, K04 MRR expansion, K04 MRR contraction, K04 MRR perdu, K04 Variation nette du MRR, K04 Variation nette du MRR A-1, K04 Variation nette du MRR écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -172,7 +174,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-2 · Rétention, Startup · TB-3 · Acquisition |
-| Mesures Power BI | K05 Taux de résiliation mensuel |
+| Mesures Power BI | K05 Taux de résiliation mensuel, K05 Taux de résiliation mensuel A-1, K05 Taux de résiliation mensuel écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -228,7 +230,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | fait_prospect |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-3 · Acquisition |
-| Mesures Power BI | K07 Taux de conversion des prospects |
+| Mesures Power BI | K07 Taux de conversion des prospects, K07 Taux de conversion des prospects A-1, K07 Taux de conversion des prospects écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -256,7 +258,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | fait_prospect |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-3 · Acquisition |
-| Mesures Power BI | K08 Délai de signature médian |
+| Mesures Power BI | K08 Délai de signature médian, K08 Délai de signature médian A-1, K08 Délai de signature médian écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -284,7 +286,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-3 · Acquisition |
-| Mesures Power BI | K09 CAC |
+| Mesures Power BI | K09 CAC, K09 CAC A-1, K09 CAC évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -313,7 +315,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-3 · Acquisition |
-| Mesures Power BI | K10 Valeur vie client, K10 Valeur vie client par canal |
+| Mesures Power BI | K10 Valeur vie client, K10 Valeur vie client par canal, K10 Valeur vie client A-1, K10 Valeur vie client évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -341,7 +343,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-3 · Acquisition |
-| Mesures Power BI | K11 Coût par clic, K11 Taux de clic |
+| Mesures Power BI | K11 Coût par clic, K11 Taux de clic, K11 Coût par clic A-1, K11 Coût par clic évolution A-1, K11 Taux de clic A-1, K11 Taux de clic écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -370,7 +372,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_vue360_etablissement |
 | Écrans de l'application | Vue 360 établissement |
 | Pages Power BI | – |
-| Mesures Power BI | K12 Sessions par table et par jour |
+| Mesures Power BI | K12 Sessions par table et par jour, K12 Sessions par table et par jour A-1, K12 Sessions par table et par jour évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -398,7 +400,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_tableau_bord, app_vue360_etablissement, fait_session |
 | Écrans de l'application | Tableau de bord (gérant), Vue 360 établissement |
 | Pages Power BI | Etablissement · TB-6 · Menu |
-| Mesures Power BI | K13 Taux de commande |
+| Mesures Power BI | K13 Taux de commande, K13 Taux de commande A-1, K13 Taux de commande écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -427,7 +429,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_tableau_bord |
 | Écrans de l'application | Tableau de bord (gérant) |
 | Pages Power BI | Etablissement · TB-5 · Activité |
-| Mesures Power BI | K14 Panier moyen |
+| Mesures Power BI | K14 Panier moyen, K14 Panier moyen A-1, K14 Panier moyen évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -435,6 +437,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Ligne | Mesure | Filtre | Attendu |
 |---|---|---|---|
 | R22 | K14 Panier moyen (DT TTC) | 2024-2026 | 23.4379617 |
+| R53 | K14 Panier moyen A-1 (DT TTC) | 2026 | 23.8482203 |
 
 ## K15
 
@@ -455,7 +458,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Etablissement · TB-5 · Activité |
-| Mesures Power BI | K15 Taux d |
+| Mesures Power BI | K15 Taux d, K15 Taux d, K15 Taux d |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -463,6 +466,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Ligne | Mesure | Filtre | Attendu |
 |---|---|---|---|
 | R23 | K15 Taux d'annulation | 2024-2026 | 0.0303738 |
+| R54 | K15 Taux d'annulation A-1 | 2026 | 0.0309353 |
 
 ## K16
 
@@ -483,7 +487,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | – |
 | Écrans de l'application | – |
 | Pages Power BI | Startup · TB-1 · Croissance |
-| Mesures Power BI | K16 Facturé HT, K16 Encaissé TTC |
+| Mesures Power BI | K16 Facturé HT, K16 Encaissé TTC, K16 Facturé HT A-1, K16 Facturé HT évolution A-1, K16 Encaissé TTC A-1, K16 Encaissé TTC évolution A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -492,6 +496,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 |---|---|---|---|
 | R26 | K16 Facturé (DT HT) | 2026 | 103760 |
 | R27 | K16 Encaissé (DT TTC) | 2026 | 122439.1 |
+| R55 | K16 Facturé A-1 (DT HT) | 2026 | 64610 |
 
 ## K17
 
@@ -512,7 +517,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_vue360_etablissement |
 | Écrans de l'application | Vue 360 établissement |
 | Pages Power BI | Startup · TB-1 · Croissance |
-| Mesures Power BI | K17 Taux de factures payées en retard, K17 Factures impayées |
+| Mesures Power BI | K17 Taux de factures payées en retard, K17 Factures impayées, K17 Taux de factures payées en retard A-1, K17 Taux de factures payées en retard écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -541,7 +546,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_vue360_etablissement, fait_ticket_support |
 | Écrans de l'application | Vue 360 établissement |
 | Pages Power BI | Startup · TB-4 · Pilotage ML |
-| Mesures Power BI | K18 Délai de résolution médian (h), K18 Satisfaction moyenne |
+| Mesures Power BI | K18 Délai de résolution médian (h), K18 Satisfaction moyenne, K18 Délai de résolution médian (h) A-1, K18 Délai de résolution médian (h) écart A-1, K18 Satisfaction moyenne A-1, K18 Satisfaction moyenne écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -630,7 +635,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Modèles dbt | app_ingenierie_menu |
 | Écrans de l'application | – |
 | Pages Power BI | Etablissement · TB-6 · Menu |
-| Mesures Power BI | K21 Marge brute estimée TTC, K21 Taux de coût estimé |
+| Mesures Power BI | K21 Marge brute estimée TTC, K21 Taux de coût estimé, K21 Marge brute estimée TTC A-1, K21 Marge brute estimée TTC évolution A-1, K21 Taux de coût estimé A-1, K21 Taux de coût estimé écart A-1 |
 | Modules ML | – |
 
 Valeurs attendues de la recette Power BI (table `Recette`) :
@@ -803,7 +808,7 @@ Valeurs attendues de la recette Power BI (table `Recette`) :
 | Fréquence | Quotidienne |
 | Sources | commandes (app_prevision_evaluation) |
 | Filtres | Commandes servies |
-| Valeur de contrôle | Calcul du 15/12/2026 (évaluation du 17/11 au 14/12) : ETB0019 1,1 contre 1,6 pour la naïve ; 124 établissements sur 167 font mieux que la naïve. Varie avec la date du calcul |
+| Valeur de contrôle | Calcul du 15/12/2026 (évaluation du 17/11 au 14/12) : ETB0019 1,1 contre 1,6 pour la naïve ; 124 établissements sur 167 font mieux que la naïve. Ce nombre varie avec la date du calcul : de 68 à 83 % des établissements sur les 59 calculs du 01/11 au 29/12/2026 (médiane 79 %), voir 09_recette/12-Verification 4/k28_stabilite.csv. À citer en fourchette |
 | Modèles dbt | app_prevision_evaluation |
 | Écrans de l'application | Tableau de bord (gérant) |
 | Pages Power BI | – |

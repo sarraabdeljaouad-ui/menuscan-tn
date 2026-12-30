@@ -1,0 +1,227 @@
+{
+ "client_menu": [],
+ "client_menu_ar": [],
+ "equipe_connexion": [],
+ "gerant · Tableau de bord": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Menu": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Activité des tables": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Clôture de la journée": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Tables et QR codes": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Ingénierie de menu": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    ".st-emotion-cache-1gczx66 :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > .st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > .st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "gerant · Plats recommandés": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 7,
+   "ex": [
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-wvvtv3.e1o1t1hb12:nth-child(1) > li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "serveur · Service": [],
+ "serveur · Menu": [],
+ "succes · Établissements à risque": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    ".st-emotion-cache-1gczx66 :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 3,
+   "ex": [
+    ".st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    ".st-emotion-cache-1ag8dug.e1o1t1hb4:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "succes · Vue 360 établissement": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 3,
+   "ex": [
+    "li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ],
+ "succes · Pilotage ML": [
+  {
+   "id": "list",
+   "impact": "serious",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "n": 1,
+   "ex": [
+    "ul :: Fix all of the following:\n  List element has direct children that are not allowed: div"
+   ]
+  },
+  {
+   "id": "listitem",
+   "impact": "serious",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "n": 3,
+   "ex": [
+    "li:nth-child(2) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(3) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\".",
+    "li:nth-child(4) :: Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+   ]
+  }
+ ]
+}
