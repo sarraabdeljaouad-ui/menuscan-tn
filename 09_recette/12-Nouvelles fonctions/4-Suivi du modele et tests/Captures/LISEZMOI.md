@@ -1,6 +1,6 @@
-# Captures du jalon 4 (évolutions 2.2)
+# Captures du jalon 4 (nouvelles fonctions)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 4 » (MS-DATA-V22-NV4-PRV, v1.1).
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 4 » (MS-DATA-NF-NV4-PRV).
 Captures recadrées sur la zone utile ; certaines sorties du terminal sont découpées dans une même copie d'écran.
 
 | Preuve | Cas | Fichier | Contenu |
@@ -46,4 +46,4 @@ Captures recadrées sur la zone utile ; certaines sorties du terminal sont déco
 | Annexes/J4-13-07-push.png | Push 491d2bb |
 | Annexes/J4-A4-08-push.png | Push b085f34 |
 | Annexes/J4-B-15-push.png | Push be73f2d |
-| Annexes/J4-B-restore-rapports.png | Rapports générés remis à leur version du dépôt |
+| Annexes/J4-B-restore-rapports.png | Rapports générés remis à leur état du dépôt |

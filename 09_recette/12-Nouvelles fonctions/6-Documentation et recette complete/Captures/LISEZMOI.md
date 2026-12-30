@@ -1,6 +1,6 @@
-# Captures du jalon 6 (évolutions 2.2)
+# Captures du jalon 6 (nouvelles fonctions)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 6 » (MS-DATA-V22-NV6-PRV, v1.0). Captures recadrées sur la zone utile, sans retouche.
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 6 » (MS-DATA-NF-NV6-PRV). Captures recadrées sur la zone utile, sans retouche.
 
 | Preuve | Cas | Fichier | Contenu |
 |---|---|---|---|
@@ -31,12 +31,12 @@ Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 6 » (MS-D
 | P25 | R10 | P25_J6-T14-06.png | Démonstration en ligne : tableau de bord du gérant |
 | P26 | R10 | P26_J6-T14-07.png | Démonstration en ligne : Vue 360 |
 | P27 | R11 | P27_J6-T14-08a.png | Site du projet : 410 étapes |
-| P28 | R11 | P28_J6-T14-08b.png | Site du projet : GIF de la galerie v2.2 |
-| P29 | R11 | P29_J6-T14-08c.png | Site du projet : 6 captures v2.2 |
+| P28 | R11 | P28_J6-T14-08b.png | Site du projet : GIF de la galerie des nouvelles fonctions |
+| P29 | R11 | P29_J6-T14-08c.png | Site du projet : 6 captures des nouvelles fonctions |
 | P30 | R11 | P30_J6-T14-09.png | Documentation dbt en ligne |
-| P31 | R12 | P31_J6-T14-10.png | Release v2.2 publiée |
-| P32 | R12 | P32_J6-T14-branche.png | Branche v2.2 supprimée après fusion |
-| P33 | R12 | P33_J6-T14-git-branch.png | Poste : branche v2.2 supprimée, main seule |
+| P31 | R12 | P31_J6-T14-10.png | Publication du 16/12/2026 faite |
+| P32 | R12 | P32_J6-T14-branche.png | Branche nouvelles fonctions supprimée après fusion |
+| P33 | R12 | P33_J6-T14-git-branch.png | Poste : branche de travail supprimée, main seule |
 
 ## Annexes
 

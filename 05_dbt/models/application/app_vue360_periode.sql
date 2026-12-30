@@ -1,4 +1,4 @@
--- Période des indicateurs de la Vue 360 établissement (évolutions 2.2) : les N derniers mois complets, le dernier
+-- Période des indicateurs de la Vue 360 établissement (nouvelles fonctions) : les N derniers mois complets, le dernier
 -- étant le mois précédant la veille du calcul (macro date_fin_analyse, tâche 12 bis), sans dépasser la date d'arrêté.
 -- Un mois en cours n'est jamais montré : il ferait croire à une baisse d'usage. N = var vue360_mois (6 par défaut).
 -- Une seule ligne, réutilisée par les trois modèles de la vue.

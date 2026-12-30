@@ -1,4 +1,4 @@
-# MenuScan TN · Phase 7 : ordre d'exécution (version 0.5)
+# MenuScan TN · Phase 7 : ordre d'exécution
 
 Autrice : Sarra Abdeljaouad · Suis les numéros dans l'ordre. Chaque étape a besoin de la précédente.
 

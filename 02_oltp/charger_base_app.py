@@ -126,7 +126,7 @@ def main():
     dossier = Path(a.donnees)
     if not (dossier / "etablissements.csv").exists():
         sys.exit(f"Dossier introuvable ou incomplet : {dossier}\n"
-                 "Décompresser menuscan_dataset_v1.0.zip (Release du dépôt) à la racine du dépôt, ou passer --donnees.")
+                 "Décompresser le fichier ZIP du jeu complet (page Releases du dépôt) à la racine du dépôt, ou passer --donnees.")
 
     cnx = connecter()
     cur = cnx.cursor()

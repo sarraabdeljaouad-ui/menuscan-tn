@@ -1,6 +1,6 @@
-# Captures du jalon 5 (évolutions 2.2)
+# Captures du jalon 5 (nouvelles fonctions)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 5 » (MS-DATA-V22-NV5-PRV, v1.1).
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 5 » (MS-DATA-NF-NV5-PRV).
 Captures recadrées sur la zone utile ; certaines sorties du terminal sont découpées dans une même copie d'écran.
 
 | Preuve | Cas | Fichier | Contenu |

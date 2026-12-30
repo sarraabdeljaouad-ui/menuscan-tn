@@ -1,5 +1,5 @@
 -- Indicateur K28 du référentiel des KPI (AJ-2).
--- Évaluation de la prévision d'affluence (évolutions 2.2, amélioration C4), par établissement : sur les 4 dernières
+-- Évaluation de la prévision d'affluence (nouvelles fonctions, amélioration C4), par établissement : sur les 4 dernières
 -- semaines connues (var prevision_eval_jours), chaque jour est prévu comme le ferait app_prevision_affluence à la veille
 -- de cette période (moyenne des mêmes jours sur les N semaines d'avant, jours de Ramadan exclus), puis comparé au réel.
 -- Référence naïve : « comme le même jour de la semaine précédente ». Erreur absolue moyenne en commandes par jour.

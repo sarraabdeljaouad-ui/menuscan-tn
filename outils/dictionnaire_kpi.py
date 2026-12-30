@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dictionnaire des KPI (évolutions 2.2, ajout AJ-2, PO-A2).
+"""Dictionnaire des KPI (nouvelles fonctions, ajout AJ-2, PO-A2).
 
 Génère docs/2-Guides techniques/Dictionnaire des KPI.md depuis l'onglet 4_KPI du référentiel
 (00_cadrage/4-Gouvernance des données/1-Referentiel Donnees et KPI.xlsx) et contrôle sa cohérence avec le code :

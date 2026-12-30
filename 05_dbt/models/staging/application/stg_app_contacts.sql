@@ -1,4 +1,4 @@
--- Évolutions 2.2 (D-63) : journal des contacts du succès client, copié de l'application (instantané complet).
+-- Nouvelles fonctions (D-63) : journal des contacts du succès client, copié de l'application (instantané complet).
 select
     cast(contact_id as integer)            as contact_id,
     etablissement_id,

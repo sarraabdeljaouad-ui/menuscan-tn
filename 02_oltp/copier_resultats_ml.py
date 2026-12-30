@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Copie les résultats de la phase 7 (schéma ml de l'entrepôt) dans la base applicative (T8.1, exigence EF-14),
-et, depuis les évolutions 2.2, les indicateurs de la Vue 360 établissement (schéma application, migration 014, D-57).
+et, depuis les nouvelles fonctions, les indicateurs de la Vue 360 établissement (schéma application, migration 014, D-57).
 
 L'application ne lit jamais l'entrepôt : elle lit des copies dans menuscan_app (migration 010).
 La copie se fait en une seule transaction côté application : en cas d'erreur, les anciennes copies restent en place.
@@ -56,11 +56,11 @@ TABLES = {
     "ml_registre_modele": (  # migration 011 (page Pilotage ML)
         "SELECT modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le FROM ml.registre_modele",
         "modele, version, algorithme, mesure, valeur, bas_95, haut_95, decision, publie_le"),
-    # Historique des scores sur 3 mois (évolutions 2.2, migration 015, amélioration A2)
+    # Historique des scores sur 3 mois (nouvelles fonctions, migration 015, amélioration A2)
     "ml_score_historique": (
         "SELECT etablissement_id, mois_observe, probabilite, rang, alerte, publie_le FROM ml.score_historique",
         "etablissement_id, mois_observe, probabilite, rang, alerte, publie_le"),
-    # Suivi de la dérive du modèle (évolutions 2.2, migration 022, tâche 13) : AUC glissante et PSI des variables
+    # Suivi de la dérive du modèle (nouvelles fonctions, migration 022, tâche 13) : AUC glissante et PSI des variables
     "ml_suivi_derive": (
         """SELECT mois_observe, etablissements, resiliations, auc_mois, resiliations_fenetre, auc_glissante, bas_95, haut_95,
                   statut, seuil, version_modele, publie_le FROM ml.suivi_derive""",
@@ -69,7 +69,7 @@ TABLES = {
     "ml_derive_variables": (
         "SELECT mois_observe, variable, psi, niveau, publie_le FROM ml.derive_variables",
         "mois_observe, variable, psi, niveau, publie_le"),
-    # Groupe témoin des alertes (évolutions 2.2, migration 023, amélioration A4, PO-13)
+    # Groupe témoin des alertes (nouvelles fonctions, migration 023, amélioration A4, PO-13)
     "ml_groupe_temoin": (
         "SELECT etablissement_id, mois_observe, probabilite, groupe, publie_le FROM ml.groupe_temoin",
         "etablissement_id, mois_observe, probabilite, groupe, publie_le"),
@@ -78,7 +78,7 @@ TABLES = {
                   taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_temoin""",
         "periode, mois_observe, alertes_contact, resiliations_contact, alertes_temoin, resiliations_temoin, "
         "taux_contact, taux_temoin, ecart_points, bas_95, haut_95, campagne, publie_le"),
-    # Améliorations B2, B4 et B5 (évolutions 2.2, migration 024)
+    # Améliorations B2, B4 et B5 (nouvelles fonctions, migration 024)
     "ingenierie_historique": (
         """SELECT etablissement_id, article_id, nom_article, nom_categorie, mois, quantite, quantite_ajustee, marge_unitaire,
                   statut_cout, classe FROM application.app_ingenierie_menu_historique""",
@@ -91,7 +91,7 @@ TABLES = {
     "ml_mesure_ab": (
         "SELECT groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le FROM ml.mesure_ab",
         "groupe, tables, commandes, prises, taux, ecart_points, bas_95, haut_95, campagne, publie_le"),
-    # Améliorations C2 à C4 (évolutions 2.2, migration 025) : modèles dbt du schéma application (D-57)
+    # Améliorations C2 à C4 (nouvelles fonctions, migration 025) : modèles dbt du schéma application (D-57)
     "tb_saisons": (f"SELECT {COL_SAISONS} FROM application.app_tableau_bord_saisons", COL_SAISONS),
     "suggestion_carte": (
         """SELECT etablissement_id, annee_ramadan, rang, article_id, nom_article, nom_categorie, quantite_soir, commandes_ramadan,
@@ -104,9 +104,9 @@ TABLES = {
         """SELECT etablissement_id, date_debut, date_fin, jours, commandes_par_jour, erreur_moyenne, erreur_naive
            FROM application.app_prevision_evaluation""",
         "etablissement_id, date_debut, date_fin, jours, commandes_par_jour, erreur_moyenne, erreur_naive"),
-    # Ingénierie de menu (évolutions 2.2, migration 016, D-62, D-67) : classe K22 calculée par dbt
+    # Ingénierie de menu (nouvelles fonctions, migration 016, D-62, D-67) : classe K22 calculée par dbt
     "ingenierie_menu": (f"SELECT {COL_INGENIERIE} FROM application.app_ingenierie_menu", COL_INGENIERIE),
-    # Tableau de bord du gérant (évolutions 2.2, migration 018, D-66, PO-12)
+    # Tableau de bord du gérant (nouvelles fonctions, migration 018, D-66, PO-12)
     "tb_indicateurs": (f"SELECT {COL_TB} FROM application.app_tableau_bord", COL_TB),
     "tb_affluence": ("SELECT etablissement_id, jour_semaine, heure, commandes_servies FROM application.app_tableau_bord_affluence",
                      "etablissement_id, jour_semaine, heure, commandes_servies"),
@@ -114,7 +114,7 @@ TABLES = {
                   "etablissement_id, appels, appels_pris, delai_moyen_min, part_moins_3_min"),
     "tb_alertes": ("SELECT etablissement_id, rang, type_alerte, texte, lien, ecart FROM application.app_tableau_bord_alertes",
                    "etablissement_id, rang, type_alerte, texte, lien, ecart"),
-    # Vue 360 établissement (évolutions 2.2, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
+    # Vue 360 établissement (nouvelles fonctions, migration 014, décision D-57) : indicateurs calculés par dbt (schéma application)
     "vue360_etablissement": (f"SELECT {COL_VUE360} FROM application.app_vue360_etablissement", COL_VUE360),
     "vue360_usage_mensuel": (
         "SELECT etablissement_id, mois, sessions, sessions_avec_commande FROM application.app_vue360_usage_mensuel",

@@ -1,6 +1,6 @@
 # MenuScan TN : 25 questions du jury
 
-> Fiche de préparation à la soutenance (tâche 15 des évolutions 2.2). Une réponse courte par question, avec le chiffre ou le document qui la prouve. Les données sont simulées : chaque réponse le rappelle quand c'est utile.
+> Fiche de préparation à la soutenance (tâche 15 des nouvelles fonctions). Une réponse courte par question, avec le chiffre ou le document qui la prouve. Les données sont simulées : chaque réponse le rappelle quand c'est utile.
 
 ## Le projet
 

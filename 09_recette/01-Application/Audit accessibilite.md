@@ -1,4 +1,4 @@
-# Audit d'accessibilité de l'application (vérification 4, 30/12/2026)
+# Audit d'accessibilité de l'application (contrôles finaux, 30/12/2026)
 
 ## Objet
 
@@ -29,7 +29,7 @@ La grille d'évaluation (critère « Qualité d'usage ») relevait l'absence de 
 
 - **Menu latéral de Streamlit** : des `<li>` sont placés dans des `<div>`. Un lecteur d'écran annonce mal le nombre d'entrées, mais les liens restent lisibles et utilisables au clavier. La correction relève de Streamlit, pas du projet ; à revoir à chaque mise à jour de Streamlit.
 - **Non couvert par l'outil** : un outil automatique trouve environ un tiers des problèmes d'accessibilité. Ni test au lecteur d'écran (NVDA, TalkBack), ni parcours complet au clavier, ni test avec des personnes en situation de handicap n'ont été faits.
-- **Test utilisateur** : il reste à faire avec de vrais gérants et serveurs (voir le protocole dans le guide de la vérification 4).
+- **Test utilisateur** : il reste à faire avec de vrais gérants et serveurs (voir le protocole dans le README de 09_recette).
 
 ## Conclusion
 

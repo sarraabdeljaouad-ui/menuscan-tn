@@ -1,4 +1,4 @@
--- Vue 360 établissement (évolutions 2.2, écran E1) : historique de la relation avec chaque établissement, toutes dates
+-- Vue 360 établissement (nouvelles fonctions, écran E1) : historique de la relation avec chaque établissement, toutes dates
 -- jusqu'à l'arrêté. Un événement par ligne : signature, changement de formule, facture payée en retard ou impayée,
 -- ticket de support, résiliation. Le journal des contacts, lui, est lu en direct dans l'application (migration 013).
 with p as (select * from {{ ref('app_vue360_periode') }}),

@@ -51,7 +51,7 @@ if gerant:
         db.ouvrir_commandes(choix, ouvert)
         st.rerun()
 else:
-    # V1 : pastille sur une seule ligne, largeur selon le texte
+    # pastille sur une seule ligne, largeur selon le texte
     h2.markdown(f'<div style="text-align:right"><span style="display:inline-block;white-space:nowrap;background:{"#DCFCE7" if ouvert_bd else "#F1F5F9"};color:{"#166534" if ouvert_bd else GRIS};border-radius:999px;padding:8px 14px;font-weight:600">'
                 f'{"Commandes ouvertes" if ouvert_bd else "Commandes fermées"}</span></div>', unsafe_allow_html=True)
 
@@ -559,7 +559,7 @@ def tableau():
         plan_salle(tables, 4)
 
 
-# ---------- Tableau de bord du gérant (évolutions 2.2, tâche 10, maquette Gérant 2, D-66) ----------
+# ---------- Tableau de bord du gérant (nouvelles fonctions, tâche 10, maquette Gérant 2, D-66) ----------
 # « Aujourd'hui » : état en direct calculé par l'application. « 30 jours » et « Ramadan » : copies de l'entrepôt (D-57).
 JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 
@@ -722,7 +722,7 @@ def analyses(per, lignes):
 
 
 def saison_precedente():
-    """C3 (évolutions 2.2) : le dernier Ramadan comparé au précédent, calculé par l'entrepôt (migration 025)."""
+    """C3 (nouvelles fonctions) : le dernier Ramadan comparé au précédent, calculé par l'entrepôt (migration 025)."""
     saisons = db.tb_saisons(choix)
     if not saisons:
         return
@@ -756,7 +756,7 @@ def saison_precedente():
 
 # Indicateur K28 du référentiel des KPI (AJ-2) : erreur de la prévision.
 def prevision():
-    """C4 (évolutions 2.2) : affluence attendue la semaine prochaine, moyenne des 8 dernières semaines hors Ramadan, calculée
+    """C4 (nouvelles fonctions) : affluence attendue la semaine prochaine, moyenne des 8 dernières semaines hors Ramadan, calculée
     par l'entrepôt (migration 025), avec son erreur mesurée sur les 4 dernières semaines contre la prévision naïve."""
     prev = db.prevision_affluence(choix)
     ev_ = db.prevision_evaluation(choix)

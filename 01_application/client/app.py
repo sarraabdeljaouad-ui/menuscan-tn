@@ -585,7 +585,7 @@ if not peut_commander:
     st.info(L["essentiel"])
 elif not ouvert:
     st.warning(L["ferme"])
-# Recherche (évolutions 2.2) : sans accents ni majuscules, plats proches en cas de faute, bouton × pour revenir au menu
+# Recherche (nouvelles fonctions) : sans accents ni majuscules, plats proches en cas de faute, bouton × pour revenir au menu
 def effacer_recherche():
     etat["recherche_menu"] = ""
 
@@ -603,10 +603,10 @@ if recherche:
     liste, exact = chercher(articles, recherche)
     titre = f"« {recherche} »"
 else:
-    # Flèches ‹ › : la rangée de catégories glisse d'une bulle à la fois (évolutions 2.2)
+    # Flèches ‹ › : la rangée de catégories glisse d'une bulle à la fois (nouvelles fonctions)
     cat = pills_defilantes("Catégories", categories, "categorie", default=categories[0], format_func=categorie) or categories[0]
     liste, titre = [a for a in articles if a["nom_categorie"] == cat], categorie(cat)
-# « Populaires ici » (évolutions 2.2, PO-11) : même règle que le badge, les 5 plats les plus servis sur 30 jours,
+# « Populaires ici » (nouvelles fonctions, PO-11) : même règle que le badge, les 5 plats les plus servis sur 30 jours,
 # parmi ceux visibles maintenant (hors rupture du jour, dans leurs horaires et en saison)
 pops = [a for a in articles if a["populaire"]]
 if pops and not recherche:
@@ -626,7 +626,7 @@ elif recherche and not exact:
 
 for a in liste:
     aid = a["article_id"]
-    # V6 (évolutions 2.2) : badge sous le nom, aligné à gauche, pour qu'un nom long ne le renvoie pas seul sur une ligne
+    # V6 (nouvelles fonctions) : badge sous le nom, aligné à gauche, pour qu'un nom long ne le renvoie pas seul sur une ligne
     badge = (f'<div><span class="badge" style="background:#FEF3C7;color:#92400E;margin:2px 0 2px 0">{L["populaire"]}</span></div>'
              if a["populaire"] else "")
     with st.container(key=f"carte_art_{aid}"):
@@ -673,7 +673,7 @@ def fiche(a):
           <div><div style="color:#475569;font-size:13px">{e(categorie(a['nom_categorie']))}</div>
           <div class="titre" style="font-size:24px;color:{MARINE}">{prix(a['prix_ttc'])}</div></div></div>
           <div style="font-size:15px;color:#334155;margin:10px 0 4px">{e(a['description'] or '')}</div>""", unsafe_allow_html=True)
-        # Allergènes (évolutions 2.2, PO-10 : 14 allergènes de l'UE). NULL = non renseigné, jamais présenté comme « aucun ».
+        # Allergènes (nouvelles fonctions, PO-10 : 14 allergènes de l'UE). NULL = non renseigné, jamais présenté comme « aucun ».
         lang = etat.get("langue", "fr")
         if a["allergenes"] is None:
             texte_all = f'<span style="color:#92400E">{L["allerg_inconnu"]}</span>'
@@ -686,7 +686,7 @@ def fiche(a):
                     f'<div style="font-size:12px;color:#475569">'
                     f'{L["allerg_demo"] if db.demo_en_ligne() and a["allergenes"] is not None else L["allerg_note"]}</div></div>',
                     unsafe_allow_html=True)
-        # Test A/B (évolutions 2.2, B5) : seules les tables du groupe B voient « Souvent pris avec » (plats recommandés de
+        # Test A/B (nouvelles fonctions, B5) : seules les tables du groupe B voient « Souvent pris avec » (plats recommandés de
         # la phase 7, formule Pro). Le groupe est tiré une fois pour toutes par table (db.groupe_ab) ; la mesure est dans Pilotage ML.
         if db.groupe_ab(table_id) == "B":
             par_nom = {x["nom_article"]: x for x in noms.values()}
@@ -706,7 +706,7 @@ def fiche(a):
             opts = st.pills(L["options"], choix, selection_mode="multi", default=etat.options.get(aid, []),
                             format_func=lambda o: OPTIONS_AR.get(o, o) if etat.get("langue", "fr") == "ar" else o, key=f"opt_{aid}")
         deja = etat.panier.get(aid, 0)
-        # V7 (évolutions 2.2) : compteur − 1 + de 44 px au lieu d'un champ numérique
+        # V7 (nouvelles fonctions) : compteur − 1 + de 44 px au lieu d'un champ numérique
         cle = f"qf_{aid}"
         if cle not in etat:
             etat[cle] = deja or 1

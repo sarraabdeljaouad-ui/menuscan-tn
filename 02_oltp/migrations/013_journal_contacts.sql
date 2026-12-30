@@ -1,4 +1,4 @@
--- MenuScan TN - migration 013 : journal des contacts du succès client (évolutions 2.2 de la version 2, écran E1, 13/12/2026)
+-- MenuScan TN - migration 013 : journal des contacts du succès client (nouvelles fonctions, écran E1, 13/12/2026)
 -- Idempotente.
 --   contacts_etablissement : chaque prise de contact avec le gérant d'un établissement, notée depuis la Vue 360 établissement.
 --   Remplace le suivi dans le fichier exporté prévu par la procédure MS-DATA-PRC-001 (section 6 : date d'appel, joint,

@@ -1,4 +1,4 @@
-# Intégration continue de MenuScan TN (version 2, évolutions 2.2 : décision D-63 et tâche 3 de la note MS-DATA-V22-CON-001).
+# Intégration continue de MenuScan TN (mise en ligne, nouvelles fonctions : décision D-63 et tâche 3 de la note MS-DATA-NF-CON-001).
 # À chaque envoi sur main et à chaque pull request, rejoue la chaîne sur une base PostgreSQL neuve :
 #   générateur (graine 2027) -> ingestion -> dbt build -> contrôles de l'entrepôt (critère J5)
 #   -> base de l'application avec migrations et contrôles qualité -> chargement de la démo en ligne,
@@ -94,7 +94,7 @@ jobs:
         run: python 04_ingestion/controler.py
       - name: Base de l'application, migrations et contrôles qualité
         run: python 02_oltp/charger_base_app.py --reinitialiser
-      - name: Copie des tables de l'application dans raw (évolutions 2.2, D-63)
+      - name: Copie des tables de l'application dans raw (nouvelles fonctions, D-63)
         run: python 04_ingestion/ingerer_application.py
       - name: dbt build (modèles, snapshot, tests)
         run: python 05_dbt/lancer_dbt.py build

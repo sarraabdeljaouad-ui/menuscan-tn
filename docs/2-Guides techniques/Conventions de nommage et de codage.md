@@ -1,6 +1,6 @@
 # Conventions de nommage et de codage
 
-**Référence :** MS-DATA-CNV-001 · **Version :** 1.0 · **Date :** 23/11/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-CNV-001 · **Date :** 23/11/2026 · **Auteure :** Sarra Abdeljaouad
 
 Ces règles s'appliquent à tout le projet. Elles reprennent les conventions du jeu de données et du référentiel des données (MS-DATA-REF-001).
 
@@ -78,7 +78,7 @@ Formats : dates `AAAA-MM-JJ`, horodatages `AAAA-MM-JJ HH:MM:SS` en heure de Tuni
 ## 8. Documents
 
 - **Code :** `MS-DATA-<TYPE>-<NNN>`, par exemple `MS-DATA-NCA-001` pour la note de cadrage.
-- **Version :** 1.0 à la première validation ; 1.1, 1.2 pour les corrections ; 2.0 pour un changement de fond.
+- **Mise à jour :** la date change à chaque mise à jour ; l'historique des modifications reste dans Git.
 - **Nom de fichier :** numéro d'ordre dans le dossier, puis titre : `2-Note de cadrage du projet.docx`.
 - **Date :** jour de rédaction ou de mise à jour (décision D-07).
 

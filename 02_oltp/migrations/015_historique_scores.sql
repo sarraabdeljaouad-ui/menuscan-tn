@@ -1,4 +1,4 @@
--- MenuScan TN - migration 015 : historique des scores de résiliation (évolutions 2.2 de la version 2, tâche 6, amélioration A2)
+-- MenuScan TN - migration 015 : historique des scores de résiliation (nouvelles fonctions, tâche 6, amélioration A2)
 -- Idempotente. Copie de ml.score_historique (3 derniers mois, même modèle), faite par 02_oltp/copier_resultats_ml.py.
 -- Sert à repérer les nouvelles alertes et les bonds de risque dans la page Établissements à risque et la Vue 360.
 SET search_path TO menuscan;

@@ -1,4 +1,4 @@
--- Historique des classes de l'ingénierie de menu (évolutions 2.2, amélioration B2) : classe K22 de chaque article des
+-- Historique des classes de l'ingénierie de menu (nouvelles fonctions, amélioration B2) : classe K22 de chaque article des
 -- établissements Pro actifs, mois par mois, sur les N derniers mois complets (var ingenierie_historique_mois, 6 par défaut).
 -- Le dernier mois est le mois précédant la veille du calcul (macro date_fin_analyse), comme la Vue 360 : un mois en cours
 -- n'est jamais classé. Mêmes règles que app_ingenierie_menu, appliquées à chaque mois : jours de rupture et hors saison

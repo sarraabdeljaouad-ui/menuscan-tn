@@ -1,4 +1,4 @@
--- Prévision d'affluence (évolutions 2.2, amélioration C4) : commandes servies attendues par jour de la semaine et par heure
+-- Prévision d'affluence (nouvelles fonctions, amélioration C4) : commandes servies attendues par jour de la semaine et par heure
 -- pour les 7 jours qui suivent la veille du calcul (macro date_fin_analyse). Méthode : moyenne saisonnière, la moyenne
 -- des mêmes jour et heure sur les N dernières semaines (var prevision_semaines, 8 par défaut), jours de Ramadan exclus
 -- (leur rythme est différent, comparé à part par C3). L'évaluation est dans app_prevision_evaluation.

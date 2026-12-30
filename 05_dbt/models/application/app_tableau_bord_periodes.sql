@@ -1,4 +1,4 @@
--- Tableau de bord du gérant (évolutions 2.2, tâche 10, D-66) : périodes proposées dans le filtre.
+-- Tableau de bord du gérant (nouvelles fonctions, tâche 10, D-66) : périodes proposées dans le filtre.
 --   30j       : les N derniers jours jusqu'à la veille du calcul, sans dépasser la date d'arrêté (macro date_fin_analyse,
 --               var ingenierie_jours), comparés aux N jours d'avant
 --   ramadan   : le dernier Ramadan des données (dim_date.est_ramadan), sans comparaison. Le filtre n'apparaît que

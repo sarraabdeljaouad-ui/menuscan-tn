@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Recherche d'articles tolérante (évolutions 2.2) : sans accents ni majuscules, et proche en cas de faute de frappe.
+"""Recherche d'articles tolérante (nouvelles fonctions) : sans accents ni majuscules, et proche en cas de faute de frappe.
 
 « crepe », « crèpe » ou « CREPE » trouvent « Crêpe Nutella » ; « pancaks » trouve « Pancakes ».
 1. Correspondance exacte, une fois accents et majuscules retirés (nom ou description).

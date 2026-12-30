@@ -1,4 +1,4 @@
--- Ingénierie de menu (évolutions 2.2, tâche 8, B1) : classe de chaque article des établissements en formule Pro (D-67),
+-- Ingénierie de menu (nouvelles fonctions, tâche 8, B1) : classe de chaque article des établissements en formule Pro (D-67),
 -- sur les N derniers jours jusqu'à la veille du calcul, sans dépasser la date d'arrêté (macro date_fin_analyse, var ingenierie_jours). Copiée dans l'application (D-57).
 -- Règle exacte de K22 (mesure Power BI « K22 Classe (calcul) », page TB-6), avec deux ajouts décidés :
 --   D-62 : les jours de rupture sont exclus. Tâche 10 : les jours hors saison (D-69) aussi. La popularité d'un article en rupture est ramenée à ses jours disponibles

@@ -1,4 +1,4 @@
--- MenuScan TN - migration 019 : paramètres du service par établissement (évolutions 2.2 de la version 2, tâche 11, E7, D-59)
+-- MenuScan TN - migration 019 : paramètres du service par établissement (nouvelles fonctions, tâche 11, E7, D-59)
 -- Idempotente. seuil_a_verifier_min : une table servie et non encaissée depuis plus de ce nombre de minutes
 -- passe dans « À vérifier » de la file du serveur. Sans ligne pour un établissement, l'application prend 20 minutes.
 SET search_path TO menuscan;

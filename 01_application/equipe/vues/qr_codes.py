@@ -108,7 +108,7 @@ for debut in range(0, len(visibles), 4):
             st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="titre" style="font-size:22px">T{t["numero_table"]}</span>'
                         f'<span style="font-size:14px;color:#475569">{ZONES.get(t["zone"], e(t["zone"]))} · {t["capacite"]} places</span></div>',
                         unsafe_allow_html=True)
-            # <img> avec texte de remplacement (accessibilité, vérification 4) : st.image n'en propose pas
+            # <img> avec texte de remplacement (accessibilité, contrôles finaux) : st.image n'en propose pas
             image = base64.b64encode(qr.png(lien, 360)).decode()
             texte_alt = f"QR code de la table T{t['numero_table']}, ouvre le menu de cette table"
             st.markdown(f'<img src="data:image/png;base64,{image}" alt="{e(texte_alt)}" style="width:100%;height:auto">',

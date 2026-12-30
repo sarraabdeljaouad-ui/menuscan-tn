@@ -1,4 +1,4 @@
-"""Audit d'accessibilité (vérification 4) : règles WCAG 2.1 A et AA d'axe-core sur les 15 écrans de la démonstration.
+"""Audit d'accessibilité (contrôles finaux) : règles WCAG 2.1 A et AA d'axe-core sur les 15 écrans de la démonstration.
 
 Préalable : les deux applications lancées (ports 8501 et 8502) sur la base de démonstration, `pip install playwright`,
 `playwright install chromium`, `npm i axe-core@4`.

@@ -253,7 +253,7 @@ pil = (
     '<h1>Pilotage ML</h1><div class="meta">Existe, remis au style des maquettes. Performance des modèles, décision du jalon J8, fraîcheur des copies ; '
     'le suivi de la dérive est nouveau (tâche 13).</div>'
     + kpis([("AUC du modèle K19 sur 2026", "0,794", "intervalle 0,738 à 0,850 · seuil 0,75", None),
-            ("Version en service", "v1 (27/11/2026)", "logistique, C = 0,03, classes pondérées", None),
+            ("Modèle en service", "modèle du 27/11/2026", "logistique, C = 0,03, classes pondérées", None),
             ("Dernière copie", "13/12/2026 00:21", "publication du 28/11/2026 16:21 · chaîne de nuit OK", "#15803D")], 3)
     + '<div class="bandeau" style="background:#FEF3C7;color:#78350F"><span><b>Jalon J8 :</b> validé avec réserve par le sponsor (D-42, 28/11/2026) : '
     'revue de l\'AUC glissante en juillet 2027 (A-21).</span></div>'

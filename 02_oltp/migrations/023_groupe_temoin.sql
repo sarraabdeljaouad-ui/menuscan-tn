@@ -1,4 +1,4 @@
--- MenuScan TN - migration 023 : groupe témoin des alertes de résiliation (évolutions 2.2 de la version 2, amélioration A4, PO-13)
+-- MenuScan TN - migration 023 : groupe témoin des alertes de résiliation (nouvelles fonctions, amélioration A4, PO-13)
 -- Idempotente. Copies de ml.groupe_temoin et ml.mesure_temoin (publiées par la chaîne de nuit, scorer_resiliation.py),
 -- faites par 02_oltp/copier_resultats_ml.py. Chaque mois, 20 % des alertes sont tirées au hasard : à ne pas appeler ce mois-là.
 -- Établissements à risque et Vue 360 : mention « Groupe témoin », et Pilotage ML : mesure de l'écart (campagne simulée).

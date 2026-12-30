@@ -1,4 +1,4 @@
--- Évolutions 2.2 (D-63) : appels des clients faits dans l'application et leur prise en charge.
+-- Nouvelles fonctions (D-63) : appels des clients faits dans l'application et leur prise en charge.
 -- Le délai de prise en charge sert au tableau de bord (D-60) ; il n'y a volontairement aucun identifiant de serveur.
 select
     cast(appel_id as integer)              as appel_id,

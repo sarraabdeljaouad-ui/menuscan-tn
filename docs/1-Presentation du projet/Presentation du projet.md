@@ -1,6 +1,6 @@
 # Présentation du projet MenuScan TN
 
-**Référence :** MS-DATA-PRS-001 · **Version :** 1.2 · **Date :** 16/12/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-PRS-001 · **Date :** 16/12/2026 · **Auteure :** Sarra Abdeljaouad
 
 Ce document explique le projet simplement : l'entreprise simulée, les données, l'architecture, les dix phases, les évolutions qui ont suivi et les outils. Pour un récit complet avec captures : [explication détaillée du projet global (PDF)](MenuScan%20TN%20-%20Explication%20detaillee%20du%20projet%20global.pdf).
 
@@ -44,7 +44,7 @@ Des frais de mise en place de 150 DT HT sont facturés une fois, à la signature
 | OM5 | Réduire les retards de paiement | 9,9 % des factures | 8,5 % fin 2027 |
 | OM6 | Réduire le reporting manuel | environ 4 h par semaine (hypothèse) | moins de 1 h |
 
-Le business case (MS-DATA-BC-001 v1.1) valorise le projet à 80 jours de travail. Dans le scénario central, le ROI sur trois ans est de 6,1 % ; le projet est rentable si le taux de résiliation baisse d'au moins 0,44 point.
+Le business case (MS-DATA-BC-001) valorise le projet à 80 jours de travail. Dans le scénario central, le ROI sur trois ans est de 6,1 % ; le projet est rentable si le taux de résiliation baisse d'au moins 0,44 point.
 
 ## 4. Les données
 
@@ -101,9 +101,9 @@ Le planning prévoyait 20 semaines : la semaine S1 commençait le 23/11/2026 et 
 | 8. Retour dans l'application | S19 | 5 jours | Terminée, validée le 28/11/2026 |
 | 9. Recette et mise en valeur | S20 | 5 jours | Terminée, projet clos le 29/11/2026 |
 
-Après la clôture, une **version 2** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026).
+Après la clôture, une **mise en ligne** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Publication du 02/12/2026 du 02/12/2026).
 
-Du 13 au 16/12/2026, les **évolutions 2.2** ont amélioré cette version 2 en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/12-Nouvelles fonctions/`) :
+Du 13 au 16/12/2026, les **nouvelles fonctions** ont amélioré cette mise en ligne en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/12-Nouvelles fonctions/`) :
 
 | Jalon | Contenu | Validation |
 |---|---|---|
@@ -111,7 +111,7 @@ Du 13 au 16/12/2026, les **évolutions 2.2** ont amélioré cette version 2 en s
 | 3 | Tableau de bord du gérant, écran du serveur, addition partagée, transfert de table, passe visuelle | 15/12/2026 (D-78) |
 | 4 | Suivi des modèles (AUC glissante 0,780, dérive), groupe témoin, historique de l'ingénierie de menu, simulation de prix, test A/B | 15/12/2026 (D-84) |
 | 5 | Comparaison des saisons, suggestion de carte, prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI | 15/12/2026 (D-89) |
-| 6 | Documentation dbt, protection des données, README et site, recette complète, Release v2.2 | 16/12/2026 (D-92) |
+| 6 | Documentation dbt, protection des données, README et site, recette complète, Publication du 16/12/2026 | 16/12/2026 (D-92) |
 
 Au total : migrations 013 à 025, 410 étapes dbt, chaîne Airflow de 9 tâches, 28 indicateurs au référentiel, décisions D-55 à D-92.
 
@@ -141,8 +141,8 @@ Cette phase montre d'où viennent les données.
 **But :** rendre le jeu de données utilisable par tous.
 
 - Relancer le générateur hors du dépôt public et prouver qu'il redonne exactement le même jeu (empreintes SHA-256). Son code a été publié en phase 9 (28/11/2026) : il contient les réponses que le dossier `solutions/` garde cachées (décisions D-16 et D-30).
-- Publier une version du jeu sans `solutions/` ni `generateur/`, avec les empreintes de chaque fichier.
-- Créer un jeu de démonstration (20 établissements sur 6 mois, format Parquet) pour tester le projet sans télécharger la Release.
+- Publier le jeu sans `solutions/` ni `generateur/`, avec les empreintes de chaque fichier.
+- Créer un jeu de démonstration (20 établissements sur 6 mois, format Parquet) pour tester le projet sans télécharger le jeu complet.
 
 ### Phase 3 : Ingestion
 

@@ -3,7 +3,7 @@
 Ne réentraîne rien : applique le modèle validé au jalon J8 (06_exports/modeles/resiliation_modele.json, exporté par
 02_prediction_resiliation) au dernier mois de données, recalcule les candidats à la formule Commande avec la même
 règle que 03_evaluation_modeles, puis publie ces deux tables dans le schéma ml (une transaction, contrôles).
-Depuis les évolutions 2.2 (amélioration A2) : publie aussi les scores des 3 derniers mois (table score_historique),
+Depuis les nouvelles fonctions (amélioration A2) : publie aussi les scores des 3 derniers mois (table score_historique),
 avec le même modèle, pour repérer les établissements dont le risque bondit d'un mois à l'autre.
 Depuis la tâche 13 (amélioration A5) : publie le suivi de la dérive du modèle, c'est-à-dire l'AUC mois par mois et
 l'AUC glissante sur 3 mois de la période de test (table suivi_derive), et le PSI de chaque variable du modèle contre

@@ -1,4 +1,4 @@
--- Suggestion de carte tirée de K23 (évolutions 2.2, amélioration C2) : pour chaque établissement dont la part des
+-- Suggestion de carte tirée de K23 (nouvelles fonctions, amélioration C2) : pour chaque établissement dont la part des
 -- commandes du soir (19 h à 2 h, comme K23) monte d'au moins 20 points pendant le dernier Ramadan des données par rapport
 -- aux autres jours de la même année, les 8 plats les plus servis le soir pendant ce Ramadan. Le gérant choisit lui-même
 -- les dates de la carte (D-69) : rien n'est programmé automatiquement. Une ligne par plat suggéré.

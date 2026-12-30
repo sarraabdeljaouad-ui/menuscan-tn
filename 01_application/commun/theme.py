@@ -20,7 +20,7 @@ CSS = f"""
 [class*="st-key-carte"] [data-testid="stColumn"], .st-key-barre [data-testid="stColumn"], .st-key-entete [data-testid="stColumn"] {{ min-width: 0 !important; }}
 [class*="st-key-carte"] .stButton button {{ min-height: 44px; padding: 0 6px; }}
 [data-testid="stIconMaterial"], .material-symbols-rounded {{ font-family: "Material Symbols Rounded" !important; }}
-[data-testid="stCaptionContainer"] {{ opacity: 1; color: #475569; }}  /* accessibilité (vérification 4) : légendes sans transparence, contraste 7,0 */
+[data-testid="stCaptionContainer"] {{ opacity: 1; color: #475569; }}  /* accessibilité (contrôles finaux) : légendes sans transparence, contraste 7,0 */
 [data-testid="stCaptionContainer"] a {{ color: #1D4ED8; text-decoration: underline; }}  /* lien d'une légende : contraste 2,8 -> 6,4 */
 h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sans-serif !important; font-weight: 800 !important; color: {TEXTE}; letter-spacing: -0.01em; }}
 .stApp {{ background: {FOND}; }}
@@ -37,7 +37,7 @@ h1, h2, h3, .titre, .stApp .titre {{ font-family: 'Plus Jakarta Sans', Inter, sa
 .stButton button[kind="primary"] {{ background: {BLEU}; border-color: {BLEU}; }}
 .stTextInput input, .stTextArea textarea {{ border-radius: 14px; }}
 [class*="st-key-carte"] {{ background: #FFFFFF; border-radius: 18px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }}
-[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; }}  /* V2 : plus de hauteur fixe, une colonne vide reste basse */
+[class*="st-key-colonne"] {{ background: #E8EEFA; border-radius: 22px; padding: 14px; }}  /* plus de hauteur fixe, une colonne vide reste basse */
 .st-key-entete {{ background: {MARINE}; border-radius: 0 0 24px 24px; padding: 18px 18px 22px; }}
 .st-key-entete * {{ color: #FFFFFF; }}
 .st-key-barre {{ position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(680px, calc(100% - 28px)); z-index: 999; background: #FFFFFF; border-radius: 20px; padding: 8px; box-shadow: 0 10px 30px rgba(15,23,42,0.18); }}
@@ -263,7 +263,7 @@ def icone_categorie(nom_categorie, rang, cle=None):
 
 
 _SCRIPT_DEFIL = """<script>
-// Évolutions 2.2 : flèches ‹ › qui font glisser la rangée de catégories d'une bulle à la fois (la rangée reste entière).
+// Nouvelles fonctions : flèches ‹ › qui font glisser la rangée de catégories d'une bulle à la fois (la rangée reste entière).
 const doc = window.parent.document;
 function pas(rg, sens) {
   const r = rg.getBoundingClientRect();
@@ -303,7 +303,7 @@ setInterval(installer, 400);
 
 def pills_defilantes(label, options, key, default=None, format_func=str):
     """Rangée de bulles (st.pills) qui reste entière sur une ligne, avec deux flèches ‹ › qui la font glisser d'une bulle
-    (évolutions 2.2). Les flèches sont ajoutées dans la page par un petit script : elles ne relancent pas l'application."""
+    (nouvelles fonctions). Les flèches sont ajoutées dans la page par un petit script : elles ne relancent pas l'application."""
     import streamlit.components.v1 as components
     with st.container(key=f"defil_{key}"):
         choix = st.pills(label, options, default=default, key=key, format_func=format_func, label_visibility="collapsed")
@@ -333,7 +333,7 @@ def tableau_html(entetes, lignes, droite=(), total=None, gras=(), note=None):
     return f'<div class="tab-maquette"><table><thead><tr>{tete}</tr></thead><tbody>{corps}</tbody></table></div>{bas}'
 
 
-# Ajout AJ-4 (évolutions 2.2, PO-A3) : bandeau de la démonstration publique, dans les deux applications.
+# Ajout AJ-4 (nouvelles fonctions, PO-A3) : bandeau de la démonstration publique, dans les deux applications.
 # Seulement si DEMO_EN_LIGNE vaut « 1 » (db.demo_en_ligne()). La note complète est dans docs/3-Exploitation.
 NOTE_DONNEES = "https://github.com/sarraabdeljaouad-ui/menuscan-tn/blob/main/docs/3-Exploitation/Protection%20des%20donnees.md"
 BANDEAU_DEMO = {

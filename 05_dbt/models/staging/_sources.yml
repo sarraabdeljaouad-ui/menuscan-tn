@@ -45,7 +45,7 @@ sources:
         description: "Fichier source : ventes/lignes_commande/lignes_commande_AAAA_MM.csv, 36 fichiers."
       - name: chargements
         description: Journal de l'ingestion, une ligne par fichier et par lancement.
-      # Évolutions 2.2 (D-63) : tables de l'application copiées par 04_ingestion/ingerer_application.py (instantané complet)
+      # Nouvelles fonctions (D-63) : tables de l'application copiées par 04_ingestion/ingerer_application.py (instantané complet)
       - name: application_contacts
         description: "Application, table contacts_etablissement (migration 013) : journal des contacts du succès client, sans l'auteur."
       - name: application_ruptures

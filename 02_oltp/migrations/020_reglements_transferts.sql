@@ -1,4 +1,4 @@
--- MenuScan TN - migration 020 : règlements partagés et transferts de table (évolutions 2.2 de la version 2, tâche 12, E8)
+-- MenuScan TN - migration 020 : règlements partagés et transferts de table (nouvelles fonctions, tâche 12, E8)
 -- Idempotente. Une addition peut se régler en plusieurs fois (un seul, par personne, par article) : chaque encaissement
 -- est réparti sur les commandes qu'il règle, une ligne par commande (et par ligne de commande pour un partage par article).
 -- commandes.mode_reglement et commandes.date_heure_reglement sont gardés : remplis quand la commande est entièrement

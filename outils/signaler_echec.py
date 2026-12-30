@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Alerte en cas d'échec de la chaîne de nuit (évolutions 2.2, ajout AJ-1, PO-A1 tranché : journal et Pilotage ML).
+"""Alerte en cas d'échec de la chaîne de nuit (nouvelles fonctions, ajout AJ-1, PO-A1 tranché : journal et Pilotage ML).
 
 Appelé par Airflow à l'échec définitif d'une tâche du DAG menuscan_chaine_complete (fonction alerter_echec du DAG),
 ou à la main pour un essai. Écrit une ligne dans 06_orchestration/logs/echecs_chaine.log (dossier non publié, monté dans
 les conteneurs) et une ligne dans la table journal_chaine de l'application (migration 025), lue par la page Pilotage ML.
 Si la base ne répond pas, la ligne du fichier suffit : le script ne lève jamais d'erreur (une alerte ne doit pas échouer).
 
-Notification poussée (vérification 4, D-93, remplace la partie « sans notification » de D-87) : si le fichier .env
+Notification poussée (contrôles finaux, D-93, remplace la partie « sans notification » de D-87) : si le fichier .env
 les renseigne, l'alerte part aussi
   - par Telegram : ALERTE_TELEGRAM_TOKEN (jeton du bot) et ALERTE_TELEGRAM_CHAT (identifiant de la discussion) ;
   - par e-mail : ALERTE_SMTP_HOTE, ALERTE_SMTP_PORT (587 par défaut), ALERTE_SMTP_UTILISATEUR, ALERTE_SMTP_MOT_DE_PASSE

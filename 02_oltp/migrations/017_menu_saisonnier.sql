@@ -1,5 +1,5 @@
 -- MenuScan TN - migration 017 : cartes saisonnières, horaires de visibilité et allergènes
--- (évolutions 2.2 de la version 2, tâche 9, C1, décisions D-69, PO-10 et PO-11 tranchés le 13/12/2026). Idempotente.
+-- (nouvelles fonctions, tâche 9, C1, décisions D-69, PO-10 et PO-11 tranchés le 13/12/2026). Idempotente.
 --   cartes          : carte programmée par le gérant (Ramadan, été...) avec ses dates, saisies et jamais calculées (D-69)
 --   articles_carte  : articles d'une carte. Un article rattaché à au moins une carte n'est visible que pendant ses dates.
 --                     Un article rattaché à aucune carte est permanent. Les prix ne changent pas (DQ-06 intact).

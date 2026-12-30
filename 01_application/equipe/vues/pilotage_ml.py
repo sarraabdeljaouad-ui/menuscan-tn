@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Pilotage ML (espace MenuScan, rôle menuscan ; T8.2) : registre des modèles, décision du jalon J8,
-fraîcheur des résultats, historique des copies depuis l'entrepôt et, depuis la tâche 13 des évolutions 2.2,
+fraîcheur des résultats, historique des copies depuis l'entrepôt et, depuis la tâche 13 des nouvelles fonctions,
 suivi de la dérive du modèle (AUC glissante sur 3 mois, PSI des variables ; migration 022)."""
 import re
 
@@ -36,7 +36,7 @@ derniere = copies.iloc[0]
 fraiche = (db.maintenant() - derniere.copie_le).total_seconds() < 36 * 3600
 etat = ("chaîne de nuit OK", "#166534") if fraiche else ("aucune copie depuis plus de 36 h : vérifier la chaîne", "#B45309")
 kpis([("AUC du modèle K19 sur 2026", nombre(auc.valeur), f"intervalle {nombre(auc.bas_95)} à {nombre(auc.haut_95)} · seuil 0,75", None),
-      ("Version en service", auc.version, auc.algorithme, None),
+      ("Modèle en service", auc.version, auc.algorithme, None),
       ("Dernière copie", f"{derniere.copie_le:%d/%m/%Y %H:%M}", f"publication du {derniere.publie_le:%d/%m/%Y %H:%M} · {etat[0]}", etat[1])])
 # Statut du modèle en clair pour l'équipe : les codes du projet (jalon, décision, action) passent en note de bas de bandeau
 decision = auc.decision or "–"

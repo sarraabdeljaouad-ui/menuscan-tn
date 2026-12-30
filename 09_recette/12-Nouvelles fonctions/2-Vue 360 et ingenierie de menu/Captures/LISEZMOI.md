@@ -1,6 +1,6 @@
-# Captures du jalon 2 (évolutions 2.2)
+# Captures du jalon 2 (nouvelles fonctions)
 
-Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 2 » (MS-DATA-V22-NV2-PRV, v1.2).
+Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 2 » (MS-DATA-NF-NV2-PRV).
 Captures recadrées sur la zone utile (menu latéral et marges retirés), sans autre retouche.
 
 | Preuve | Cas | Fichier | Contenu |

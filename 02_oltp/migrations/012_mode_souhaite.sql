@@ -1,4 +1,4 @@
--- MenuScan TN - migration 012 : mode de paiement annoncé par le client (version 2, décision D-52, 02/12/2026)
+-- MenuScan TN - migration 012 : mode de paiement annoncé par le client (mise en ligne, décision D-52, 02/12/2026)
 -- Idempotente.
 --   appels.mode_souhaite : en demandant l'addition, le client peut annoncer comment il paiera (espèces, carte bancaire,
 --                          ticket restaurant). Le serveur apporte le terminal ou la monnaie, et ce mode est coché d'avance

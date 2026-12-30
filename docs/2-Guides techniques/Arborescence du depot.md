@@ -1,8 +1,8 @@
 # Arborescence du dépôt
 
-**Référence :** MS-DATA-ARB-001 · **Version :** 1.6 · **Date :** 05/12/2026 · **Auteure :** Sarra Abdeljaouad
+**Référence :** MS-DATA-ARB-001 · **Date :** 05/12/2026 · **Auteure :** Sarra Abdeljaouad
 
-Le dépôt `menuscan-tn` suit les phases du projet : un dossier numéroté par phase, dans l'ordre de réalisation. Toutes les phases sont terminées (clôture le 29/11/2026) ; la version 2 ajoute la démonstration en ligne.
+Le dépôt `menuscan-tn` suit les phases du projet : un dossier numéroté par phase, dans l'ordre de réalisation. Toutes les phases sont terminées (clôture le 29/11/2026) ; la mise en ligne ajoute la démonstration en ligne.
 
 ## Vue d'ensemble
 
@@ -17,7 +17,7 @@ menuscan-tn/
 ├── .github/workflows/            ← intégration continue et remise à zéro nocturne de la démonstration en ligne
 ├── outils/                       ← scripts d'appoint
 │   ├── verifier_poste.py         (vérification du poste de travail, réserve RV-02)
-│   ├── scenario_service.py, scenario_cout_ancien.py  (scénarios de test de l'application, version 2.2)
+│   ├── scenario_service.py, scenario_cout_ancien.py  (scénarios de test de l'application, nouvelles fonctions)
 │   ├── signaler_echec.py         (alerte d'échec de la chaîne Airflow, ajout AJ-1)
 │   └── dictionnaire_kpi.py       (génère et contrôle le dictionnaire des KPI, ajout AJ-2)
 │
@@ -42,7 +42,7 @@ menuscan-tn/
 │   ├── migrations/               (évolutions du modèle : 001 parcours de commande, 002 comptes de l'équipe, 003 état conservé après actualisation, 004 service en salle, 005 gestion du menu, 006 gestion des tables, 007 fiche article, 008 avis, 009 coût de revient, 010 résultats ML, 011 registre des modèles, 012 mode de paiement annoncé)
 │   ├── controles_qualite.sql
 │   ├── copier_resultats_ml.py    (copie des résultats ML dans l'application, phase 8)
-│   ├── demo_en_ligne/            (chargement de la base de démonstration en ligne, version 2)
+│   ├── demo_en_ligne/            (chargement de la base de démonstration en ligne, mise en ligne)
 │   └── diagramme_er.png
 │
 ├── 03_generateur/                ← phase 2 : jeu de démonstration ; phase 9 : code du générateur (décision D-30)

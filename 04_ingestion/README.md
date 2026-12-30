@@ -66,7 +66,7 @@ Il n'y a pas de table `sessions` : les systèmes sources n'en livrent pas, elle 
 - **`raw.chargements`** : une ligne par fichier et par lancement. Elle contient l'empreinte SHA-256, la taille, les lignes lues, écrites et rejetées, la durée, le statut (`charge`, `recharge`, `deja_charge`, `echec`) et le message d'erreur.
 - **Pas de doublon :** un fichier dont l'empreinte n'a pas changé depuis le dernier chargement réussi est sauté. Un fichier modifié est rechargé : ses anciennes lignes et ses anciens rejets sont supprimés, puis remplacés.
 - **Un fichier, une transaction :** si un fichier échoue, il est annulé et journalisé en `echec`. Les autres fichiers continuent, et le script se termine avec un code d'erreur.
-- **`raw.rejets`** : les lignes illisibles (nombre de colonnes inattendu, JSON invalide), avec le fichier, le numéro de ligne, le motif et le contenu d'origine. Le jeu v1.1 n'en produit aucune.
+- **`raw.rejets`** : les lignes illisibles (nombre de colonnes inattendu, JSON invalide), avec le fichier, le numéro de ligne, le motif et le contenu d'origine. Le jeu publié n'en produit aucune.
 
 ```sql
 -- dernier état de chaque fichier
@@ -96,7 +96,7 @@ Durée mesurée : 6 secondes sur l'environnement de test.
 - Une relance saute les 124 fichiers (aucune ligne écrite).
 - Un fichier modifié est rechargé sans doublon ; une ligne avec une colonne de trop et une ligne JSON tronquée partent dans `raw.rejets` avec leur contenu.
 
-## Tables de l'application (évolutions 2.2, décision D-63)
+## Tables de l'application (nouvelles fonctions, décision D-63)
 
 D-35 gardait les données de l'application hors de l'entrepôt. D-63 la prolonge : les tables de l'application utiles à l'analyse entrent dans `raw`, et dbt seul calcule les indicateurs qui en dépendent (D-57). Le script `ingerer_application.py` en prend un **instantané complet** : chaque table cible est vidée puis remplie, dans une seule transaction, tout en texte.
 

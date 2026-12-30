@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Vue 360 établissement (rôle menuscan, évolutions 2.2 de la version 2, écran E1, migrations 013 et 014).
+"""Vue 360 établissement (rôle menuscan, nouvelles fonctions, écran E1, migrations 013 et 014).
 
 Tout ce que le succès client doit savoir avant d'appeler un gérant, sur une page : score de résiliation et ses facteurs,
 usage du menu, factures, support, historique de la relation, puis le journal des contacts.
@@ -96,7 +96,7 @@ sous_titre = [f"Formule {e(v['formule_actuelle'] or '–')} ({nombre(v['prix_men
               pl(v["nb_tables"] or 0, "table")]
 if v["statut_etablissement"] == "resilie":
     sous_titre.append(f'<b style="color:{ROUGE}">résilié le {date_fr(v["date_resiliation"])}</b>')
-# Évolution depuis le mois précédent (évolutions 2.2, amélioration A2, migration 015)
+# Évolution depuis le mois précédent (nouvelles fonctions, amélioration A2, migration 015)
 evol, bond = ("", False)
 if v["probabilite"] is not None:
     evol, bond = db.evolution_score(v["probabilite"], v["probabilite_precedente"], v["alerte"], v["alerte_precedente"])

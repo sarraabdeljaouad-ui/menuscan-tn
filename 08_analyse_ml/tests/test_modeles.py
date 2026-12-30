@@ -72,7 +72,7 @@ def test_export_json_identique_a_scikit_learn(tmp_path):
 
 
 def test_historique_score_chaque_mois_separement(monkeypatch):
-    """Évolutions 2.2 (A2) : chaque mois a ses propres rangs et ses 10 % d'alertes ; un mois absent est ignoré."""
+    """Nouvelles fonctions (A2) : chaque mois a ses propres rangs et ses 10 % d'alertes ; un mois absent est ignoré."""
     def faux_scorer(params, a_scorer, part_alerte=0.10):
         s = a_scorer[["etablissement_id", "mois"]].copy()
         s["probabilite"] = a_scorer["p"].values
@@ -92,7 +92,7 @@ def test_historique_score_chaque_mois_separement(monkeypatch):
     assert oct_.loc["E19", "rang"] == 1 and nov.loc["E0", "rang"] == 1
 
 
-# --- Suivi de la dérive (évolutions 2.2, tâche 13) ---
+# --- Suivi de la dérive (nouvelles fonctions, tâche 13) ---
 def test_auc_rangs_egale_scikit_learn_avec_ex_aequo():
     from sklearn.metrics import roc_auc_score
     rng = np.random.default_rng(3)
@@ -132,7 +132,7 @@ def test_psi_variable_categorielle():
     assert modeles.psi(ref, pd.Series(["Essentiel"] * 30 + ["Commande"] * 40 + ["Pro"] * 30)) > 0.25
 
 
-# --- Groupe témoin (évolutions 2.2, amélioration A4) ---
+# --- Groupe témoin (nouvelles fonctions, amélioration A4) ---
 def _alertes():
     mois = [pd.Timestamp("2026-01-01")] * 27 + [pd.Timestamp("2026-02-01")] * 13
     return pd.DataFrame({"etablissement_id": [f"ETB{i:04d}" for i in range(40)], "mois": mois})
@@ -164,7 +164,7 @@ def test_mesure_temoin_taux_et_ecart():
     assert ens.bas_95 <= ens.ecart_points <= ens.haut_95
 
 
-# --- Test A/B de « Souvent pris avec » (évolutions 2.2, amélioration B5) ---
+# --- Test A/B de « Souvent pris avec » (nouvelles fonctions, amélioration B5) ---
 def test_groupe_ab_reproductible_et_equilibre():
     tables = [f"TBL{i:05d}" for i in range(2000)]
     g = [modeles.groupe_ab(t) for t in tables]

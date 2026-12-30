@@ -1,4 +1,4 @@
--- Évolutions 2.2 (D-63) : article indisponible pour une journée (rupture), copié de l'application.
+-- Nouvelles fonctions (D-63) : article indisponible pour une journée (rupture), copié de l'application.
 select
     article_id,
     cast(jour as date)                     as jour,

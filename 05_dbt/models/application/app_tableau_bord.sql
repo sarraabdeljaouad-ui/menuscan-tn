@@ -1,4 +1,4 @@
--- Tableau de bord du gérant (évolutions 2.2, tâche 10, D-66, maquette Gérant 2) : indicateurs par établissement et par
+-- Tableau de bord du gérant (nouvelles fonctions, tâche 10, D-66, maquette Gérant 2) : indicateurs par établissement et par
 -- période, calculés ici et copiés dans l'application (D-57). « Aujourd'hui » reste calculé en direct par l'application.
 -- Mêmes définitions que Power BI : K13 taux de commande (sessions des formules avec commande), K14 panier moyen
 -- (chiffre servi / commandes servies), K20 étapes du parcours ; délai de service = délai moyen des commandes servies.

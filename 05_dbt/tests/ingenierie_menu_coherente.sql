@@ -1,4 +1,4 @@
--- Ingénierie de menu (évolutions 2.2) : un article est classé si et seulement s'il a été servi et a un coût ;
+-- Ingénierie de menu (nouvelles fonctions) : un article est classé si et seulement s'il a été servi et a un coût ;
 -- chaque établissement classé a au moins un plat populaire (la moyenne est forcément atteinte par au moins un plat).
 select etablissement_id, 'classe incohérente' as probleme
 from {{ ref('app_ingenierie_menu') }}

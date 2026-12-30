@@ -1,4 +1,4 @@
--- MenuScan TN - migration 018 : tableau de bord du gérant (évolutions 2.2 de la version 2, tâche 10, D-66, PO-12)
+-- MenuScan TN - migration 018 : tableau de bord du gérant (nouvelles fonctions, tâche 10, D-66, PO-12)
 -- Idempotente. Copies des modèles dbt app_tableau_bord_* faites par 02_oltp/copier_resultats_ml.py (D-57).
 -- Ajoute aussi les jours hors saison à l'ingénierie de menu (cartes saisonnières, D-69).
 SET search_path TO menuscan;

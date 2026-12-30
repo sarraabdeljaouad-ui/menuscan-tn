@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS raw.rejets (
     date_rejet TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Évolutions 2.2 (D-63, prolonge D-35) : tables de l'application utiles à l'analyse, copiées par ingerer_application.py.
+-- Nouvelles fonctions (D-63, prolonge D-35) : tables de l'application utiles à l'analyse, copiées par ingerer_application.py.
 -- Instantané complet à chaque copie (la table est vidée puis remplie). Tout en texte, comme le reste de raw.
 -- Créées vides ici pour que dbt fonctionne même sans copie (démonstration mensuelle, intégration continue).
 -- Minimisation : ni identifiant de compte (auteur, serveur, gérant), ni commentaire libre des clients.
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS raw.application_avis (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     commande_id TEXT, etablissement_id TEXT, table_id TEXT, note TEXT, date_heure TEXT);
 
--- Tâche 10 (évolutions 2.2) : cartes saisonnières (migration 017), pour « Hors saison » et « À regarder cette semaine »
+-- Tâche 10 (nouvelles fonctions) : cartes saisonnières (migration 017), pour « Hors saison » et « À regarder cette semaine »
 CREATE TABLE IF NOT EXISTS raw.application_cartes (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     carte_id TEXT, etablissement_id TEXT, nom TEXT, date_debut TEXT, date_fin TEXT);
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS raw.application_articles_carte (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     carte_id TEXT, article_id TEXT);
 
--- Tâche 12 (évolutions 2.2) : règlements partagés et transferts de table (migration 020)
+-- Tâche 12 (nouvelles fonctions) : règlements partagés et transferts de table (migration 020)
 CREATE TABLE IF NOT EXISTS raw.application_reglements (
     _lot_id BIGINT NOT NULL, _extrait_le TIMESTAMPTZ NOT NULL,
     reglement_id TEXT, encaissement_id TEXT, etablissement_id TEXT, table_id TEXT, commande_id TEXT, ligne_id TEXT,

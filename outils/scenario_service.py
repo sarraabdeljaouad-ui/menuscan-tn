@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Scénario de recette du service (évolutions 2.2, tâche 11, maquette Serveur 1) : met une salle dans un état réaliste
+"""Scénario de recette du service (nouvelles fonctions, tâche 11, maquette Serveur 1) : met une salle dans un état réaliste
 pour voir le plan de salle et la file « À faire maintenant » d'un coup.
 
 BASE LOCALE SEULEMENT : le script refuse de tourner sur la démonstration en ligne (connexion chiffrée ou DEMO_EN_LIGNE).

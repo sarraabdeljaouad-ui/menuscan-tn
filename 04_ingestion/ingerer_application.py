@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Copie dans l'entrepôt les tables de l'application utiles à l'analyse (évolutions 2.2 de la version 2, tâche 7, D-63).
+"""Copie dans l'entrepôt les tables de l'application utiles à l'analyse (nouvelles fonctions, tâche 7, D-63).
 
 D-35 gardait les données de l'application hors de l'entrepôt. D-63 la prolonge : les tables utiles à l'analyse entrent
 dans raw, comme les fichiers des systèmes sources, et dbt seul calcule les indicateurs (D-57).

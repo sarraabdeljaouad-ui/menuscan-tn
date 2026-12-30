@@ -1,4 +1,4 @@
--- MenuScan TN - migration 021 : suivi du partage d'une addition (évolutions 2.2 de la version 2, tâche 12 bis)
+-- MenuScan TN - migration 021 : suivi du partage d'une addition (nouvelles fonctions, tâche 12 bis)
 -- Idempotente. Corrige le comptage des parts d'un partage « par personne » : une commande entièrement réglée
 -- sortait du calcul et ses parts n'étaient plus comptées (part 2 sur 3 proposée deux fois).
 -- partage_id : identifiant du partage (encaissement qui l'a commencé), commun à toutes ses parts.

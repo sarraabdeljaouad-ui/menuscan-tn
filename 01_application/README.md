@@ -152,7 +152,7 @@ Après un parcours complet (commande, quatre étapes par le gérant et le serveu
 
 Le menu client choisit les articles par leurs dates d'ajout et de retrait, et non par `statut_article`, qui est une photo à la date d'arrêté du jeu.
 
-## Évolutions 2.2 du modèle de données (migrations 013 à 025, décisions D-55 à D-92)
+## Nouvelles fonctions du modèle de données (migrations 013 à 025, décisions D-55 à D-92)
 
 Toutes idempotentes. Les tables d'indicateurs sont des copies faites chaque nuit par `02_oltp/copier_resultats_ml.py` depuis le schéma `application` de l'entrepôt (D-57) : l'application ne lit jamais l'entrepôt et ne recalcule rien.
 

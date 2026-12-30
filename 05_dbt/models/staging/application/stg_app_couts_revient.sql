@@ -1,4 +1,4 @@
--- Évolutions 2.2 (D-63) : coût de revient saisi par le gérant, copié de l'application. Un coût par article (le dernier).
+-- Nouvelles fonctions (D-63) : coût de revient saisi par le gérant, copié de l'application. Un coût par article (le dernier).
 -- L'ingénierie de menu (tâche 8, D-62 et D-67) l'utilise ; sans coût saisi, l'article est « sans coût ».
 select
     article_id,

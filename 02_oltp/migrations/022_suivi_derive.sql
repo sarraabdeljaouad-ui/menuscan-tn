@@ -1,4 +1,4 @@
--- MenuScan TN - migration 022 : suivi de la dérive du modèle de résiliation (évolutions 2.2 de la version 2, tâche 13, amélioration A5)
+-- MenuScan TN - migration 022 : suivi de la dérive du modèle de résiliation (nouvelles fonctions, tâche 13, amélioration A5)
 -- Idempotente. Copies de ml.suivi_derive et ml.derive_variables (publiées par la chaîne de nuit, scorer_resiliation.py),
 -- faites par 02_oltp/copier_resultats_ml.py. Page Pilotage ML : carte « AUC glissante sur 3 mois » et dérive des variables.
 SET search_path TO menuscan;

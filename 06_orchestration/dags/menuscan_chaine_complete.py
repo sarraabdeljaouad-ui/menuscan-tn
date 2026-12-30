@@ -4,7 +4,7 @@ Ordre des tâches (chacune attend la réussite de la précédente) :
     controle_demarrage -> verifier_sources -> ingerer -> controler_volumes -> ingerer_application -> dbt_build -> controler_entrepot
         -> scorer_resiliation -> copier_application
 
-ingerer_application (évolutions 2.2, D-63) copie dans raw les tables de l'application utiles à l'analyse
+ingerer_application (nouvelles fonctions, D-63) copie dans raw les tables de l'application utiles à l'analyse
 (contacts, ruptures, coûts de revient, appels, avis), pour que dbt calcule aussi les indicateurs qui en dépendent.
 
 Les deux dernières tâches (phase 8) appliquent le modèle de résiliation validé au jalon J8 (sans le réentraîner),
@@ -12,10 +12,10 @@ publient les scores dans le schéma ml de l'entrepôt, puis les copient dans la 
 
 Chaque tâche lance le même script que celui qu'on lance à la main depuis la racine du dépôt :
 le DAG n'ajoute aucune logique de traitement, il enchaîne, journalise et s'arrête à la première erreur.
-Alerte en cas d'échec (évolutions 2.2, ajout AJ-1, PO-A1) : à l'échec définitif d'une tâche (après ses reprises),
+Alerte en cas d'échec (nouvelles fonctions, ajout AJ-1, PO-A1) : à l'échec définitif d'une tâche (après ses reprises),
 alerter_echec lance outils/signaler_echec.py, qui écrit dans 06_orchestration/logs/echecs_chaine.log et dans la table
 journal_chaine de l'application, affichée dans Pilotage ML, puis envoie une notification Telegram ou e-mail si .env la configure
-(vérification 4, D-93). Pour l'essayer sans rien casser : déclencher le DAG avec la
+(contrôles finaux, D-93). Pour l'essayer sans rien casser : déclencher le DAG avec la
 configuration {"simuler_echec": true} ; la première tâche, controle_demarrage, échoue alors exprès.
 Planification : tous les jours à minuit, heure de Tunis (la chaîne TuniShop tourne à 22 h sous SQL Server Agent). Un DAG est en pause à sa création : l'activer dans l'interface.
 Auteure : Sarra Abdeljaouad.
@@ -90,7 +90,7 @@ with DAG(
     ingerer_application = BashOperator(
         task_id="ingerer_application",
         bash_command=commande("04_ingestion/ingerer_application.py"),
-        doc_md="Évolutions 2.2 (D-63) : instantané des tables de l'application utiles à l'analyse dans raw.",
+        doc_md="Nouvelles fonctions (D-63) : instantané des tables de l'application utiles à l'analyse dans raw.",
     )
     dbt_build = BashOperator(
         task_id="dbt_build",

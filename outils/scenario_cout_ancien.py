@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Scénario de recette de l'amélioration B3 (évolutions 2.2) : antidate la saisie d'un coût de revient pour voir l'alerte
+"""Scénario de recette de l'amélioration B3 (nouvelles fonctions) : antidate la saisie d'un coût de revient pour voir l'alerte
 « Coûts à vérifier » de l'ingénierie de menu (coût saisi il y a plus de 6 mois). L'application date toujours une saisie
 du jour : sans ce script, l'alerte ne peut apparaître qu'au bout de 6 mois.
 

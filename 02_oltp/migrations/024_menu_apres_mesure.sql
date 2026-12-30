@@ -1,4 +1,4 @@
--- MenuScan TN - migration 024 : améliorations B2 à B5 de l'ingénierie de menu et des suggestions (évolutions 2.2 de la version 2)
+-- MenuScan TN - migration 024 : améliorations B2 à B5 de l'ingénierie de menu et des suggestions (nouvelles fonctions)
 -- Idempotente. Copies faites par 02_oltp/copier_resultats_ml.py :
 --   ingenierie_historique   : classe K22 de chaque plat mois par mois (B2), modèle dbt app_ingenierie_menu_historique
 --   ml_elasticite_categorie : élasticités prix par catégorie de la phase 7, pour la simulation de prix (B4)

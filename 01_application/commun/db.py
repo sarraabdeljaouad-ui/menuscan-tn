@@ -182,7 +182,7 @@ def table_et_etablissement(table_id):
         WHERE t.table_id = :t""", t=table_id, j=maintenant().date())
 
 
-# Visibilité d'un article (évolutions 2.2, migration 017, D-69) : horaires du jour (une fin plus tôt que le début passe minuit)
+# Visibilité d'un article (nouvelles fonctions, migration 017, D-69) : horaires du jour (une fin plus tôt que le début passe minuit)
 # et cartes saisonnières (un article rattaché à une carte n'est visible que pendant ses dates). Les prix ne changent pas.
 VISIBLE_HEURE = """(a.heure_debut IS NULL
        OR (a.heure_debut < a.heure_fin AND CAST(:h AS TIME) >= a.heure_debut AND CAST(:h AS TIME) < a.heure_fin)
@@ -396,7 +396,7 @@ def indicateurs(etablissement_id):
 
 
 def indicateurs_jour(etablissement_id):
-    """Évolutions 2.2 (tâche 10) : chiffres d'aujourd'hui pour la période « Aujourd'hui » du tableau de bord (état en direct,
+    """Nouvelles fonctions (tâche 10) : chiffres d'aujourd'hui pour la période « Aujourd'hui » du tableau de bord (état en direct,
     calculé par l'application ; les autres périodes viennent de l'entrepôt, D-57)."""
     n = maintenant()
     j0 = datetime.combine(n.date(), datetime.min.time())
@@ -412,7 +412,7 @@ def indicateurs_jour(etablissement_id):
                 nb_avis=a["n"], note=a["note"])
 
 
-# ---------- Tableau de bord du gérant (évolutions 2.2, migration 018, D-66) : copies des modèles dbt app_tableau_bord_* ----------
+# ---------- Tableau de bord du gérant (nouvelles fonctions, migration 018, D-66) : copies des modèles dbt app_tableau_bord_* ----------
 
 def tb_indicateurs(etablissement_id):
     return lire("SELECT * FROM tb_indicateurs WHERE etablissement_id = :e ORDER BY ordre", e=etablissement_id)
@@ -481,7 +481,7 @@ def etat_tables(etablissement_id):
                 e=etablissement_id, n=n, o=n - timedelta(minutes=30))
 
 
-# ---------- Paramètres du service (évolutions 2.2, migration 019, D-59) ----------
+# ---------- Paramètres du service (nouvelles fonctions, migration 019, D-59) ----------
 SEUIL_A_VERIFIER = 20  # minutes, valeur par défaut tant que le gérant n'a rien réglé
 
 
@@ -966,7 +966,7 @@ def carte(etablissement_id):
 
 
 def cartes_saisonnieres(etablissement_id):
-    """Cartes programmées non terminées, avec leurs articles (évolutions 2.2, migration 017)."""
+    """Cartes programmées non terminées, avec leurs articles (nouvelles fonctions, migration 017)."""
     return lire("""SELECT k.carte_id, k.nom, k.date_debut, k.date_fin,
                           CAST(:j AS DATE) BETWEEN k.date_debut AND k.date_fin AS active,
                           array_remove(array_agg(a.nom_article ORDER BY a.nom_article), NULL) AS articles
@@ -1427,7 +1427,7 @@ def historique_copies(limite=30):
                    FROM ml_copie GROUP BY copie_le, publie_le ORDER BY copie_le DESC LIMIT :n""", n=limite)
 
 
-# ---------- Vue 360 établissement (évolutions 2.2 de la version 2, écran E1, migrations 013 et 014) ----------
+# ---------- Vue 360 établissement (nouvelles fonctions, écran E1, migrations 013 et 014) ----------
 # Indicateurs : copies du schéma application de l'entrepôt (règle R1, décision D-57), aucun recalcul ici.
 # Journal des contacts : lu et écrit en direct (procédure MS-DATA-PRC-001, section 6).
 
@@ -1507,7 +1507,7 @@ def derniers_contacts():
            ORDER BY etablissement_id, date_heure DESC, contact_id DESC""")}
 
 
-# Bond de score (évolutions 2.2, amélioration A2) : nouvelle alerte, ou probabilité au moins doublée avec au moins
+# Bond de score (nouvelles fonctions, amélioration A2) : nouvelle alerte, ou probabilité au moins doublée avec au moins
 # 5 points de plus que le mois précédent. Seuils proposés le 13/12/2026, à ajuster à la revue mensuelle.
 BOND_FACTEUR, BOND_POINTS = 2.0, 0.05
 
@@ -1526,7 +1526,7 @@ def evolution_score(p, p_prec, alerte, alerte_prec):
 
 
 def ingenierie_menu(etablissement_id):
-    """Ingénierie de menu (évolutions 2.2, migration 016) : classe K22 de chaque article, calculée par dbt (D-57).
+    """Ingénierie de menu (nouvelles fonctions, migration 016) : classe K22 de chaque article, calculée par dbt (D-57).
     La copie est faite chaque nuit par 02_oltp/copier_resultats_ml.py ; l'application ne recalcule rien.
     date_maj_cout (B3) et prix_actuel (B4) viennent de la base de l'application : état du jour, pas un indicateur."""
     return lire("""SELECT i.*, a.date_maj_cout, a.cout_revient AS cout_actuel,

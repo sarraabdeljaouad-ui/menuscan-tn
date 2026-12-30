@@ -101,7 +101,7 @@ def panel(avec_mois_a_scorer: bool = False):
 # ---------------------------------------------------------------------------------------------------------------
 # Data mining (T7.3)
 # ---------------------------------------------------------------------------------------------------------------
-# Test A/B de « Souvent pris avec » (évolutions 2.2, B5) : commandes servies de 2026 des établissements qui ont des
+# Test A/B de « Souvent pris avec » (nouvelles fonctions, B5) : commandes servies de 2026 des établissements qui ont des
 # suggestions publiées (formule Pro), avec la table, pour comparer les deux groupes de tables
 SQL_LIGNES_TEST_AB = """
 select l.commande_id, l.etablissement_id, l.table_id, a.nom_article

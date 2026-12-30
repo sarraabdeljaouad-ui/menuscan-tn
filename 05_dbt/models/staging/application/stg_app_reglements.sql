@@ -1,4 +1,4 @@
--- Tâche 12 (évolutions 2.2) : règlements partagés d'une addition (migration 020). Une ligne par commande réglée
+-- Tâche 12 (nouvelles fonctions) : règlements partagés d'une addition (migration 020). Une ligne par commande réglée
 -- par un encaissement, et par ligne de commande pour un partage par article. commandes.mode_reglement reste le mode principal.
 select
     cast(reglement_id as integer)                  as reglement_id,

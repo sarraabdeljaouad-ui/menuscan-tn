@@ -18,7 +18,7 @@ create table if not exists ml.score_resiliation (
     publie_le           timestamp not null
 );
 
--- Évolutions 2.2 (amélioration A2) : scores des 3 derniers mois, même modèle, pour repérer les bonds de risque
+-- Nouvelles fonctions (amélioration A2) : scores des 3 derniers mois, même modèle, pour repérer les bonds de risque
 create table if not exists ml.score_historique (
     etablissement_id    text not null,
     mois_observe        date not null,
@@ -29,7 +29,7 @@ create table if not exists ml.score_historique (
     primary key (etablissement_id, mois_observe)
 );
 
--- Évolutions 2.2 (tâche 13, amélioration A5) : suivi de la dérive du modèle de résiliation, publié par la chaîne de nuit
+-- Nouvelles fonctions (tâche 13, amélioration A5) : suivi de la dérive du modèle de résiliation, publié par la chaîne de nuit
 create table if not exists ml.suivi_derive (
     mois_observe            date primary key,
     etablissements          integer not null,
@@ -54,7 +54,7 @@ create table if not exists ml.derive_variables (
     primary key (mois_observe, variable)
 );
 
--- Évolutions 2.2 (amélioration A4, PO-13) : groupe témoin, 20 % des alertes tirées chaque mois, à ne pas appeler
+-- Nouvelles fonctions (amélioration A4, PO-13) : groupe témoin, 20 % des alertes tirées chaque mois, à ne pas appeler
 create table if not exists ml.groupe_temoin (
     etablissement_id    text not null,
     mois_observe        date not null,
@@ -80,7 +80,7 @@ create table if not exists ml.mesure_temoin (
     publie_le               timestamp not null
 );
 
--- Évolutions 2.2 (amélioration B5) : test A/B de « Souvent pris avec », une ligne par groupe de tables (A sans, B avec)
+-- Nouvelles fonctions (amélioration B5) : test A/B de « Souvent pris avec », une ligne par groupe de tables (A sans, B avec)
 create table if not exists ml.mesure_ab (
     groupe          text primary key check (groupe in ('A', 'B')),
     tables          integer not null,

@@ -1,6 +1,6 @@
 version: 2
 
-# Évolutions 2.2 (D-63) : tables de l'application copiées dans raw par 04_ingestion/ingerer_application.py.
+# Nouvelles fonctions (D-63) : tables de l'application copiées dans raw par 04_ingestion/ingerer_application.py.
 # Les données sont déjà contrôlées par l'application (contraintes de la base) : pas de préparation ni de quarantaine,
 # seulement le typage. Les tests vérifient que la copie garde ces contraintes.
 models:

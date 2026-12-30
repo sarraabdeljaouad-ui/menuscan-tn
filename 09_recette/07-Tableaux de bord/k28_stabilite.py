@@ -1,4 +1,4 @@
-"""Stabilité de l'indicateur K28 selon la date du calcul (vérification 4, 30/12/2026).
+"""Stabilité de l'indicateur K28 selon la date du calcul (contrôles finaux, 30/12/2026).
 
 K28 est recalculé chaque nuit sur les 28 jours qui précèdent la veille : le nombre d'établissements pour lesquels la
 prévision bat la règle naïve « comme la semaine dernière » change donc d'un jour à l'autre. Ce script rejoue le modèle

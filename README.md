@@ -70,13 +70,13 @@ Les deux rapports Power BI (9 pages) sont exportés en PDF : [rapport Startup](d
 | Sujet | Résultat |
 |---|---|
 | Entrepôt | 410 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
-| Orchestration | Chaîne Airflow de 9 tâches, des sources jusqu'à l'application ; un échec est signalé dans l'application (version 2.2) |
-| Tableaux de bord | 2 rapports, 9 pages, 230 mesures dont la comparaison à l'année précédente des KPI ; recette de 55 contrôles sur 55 (49 à la clôture, 6 ajoutés à la vérification 4) ; chaque gérant ne voit que son établissement |
+| Orchestration | Chaîne Airflow de 9 tâches, des sources jusqu'à l'application ; un échec est signalé dans l'application (nouvelles fonctions) |
+| Tableaux de bord | 2 rapports, 9 pages, 230 mesures dont la comparaison à l'année précédente des KPI ; recette de 55 contrôles sur 55 (49 à la clôture, 6 ajoutés lors des contrôles finaux) ; chaque gérant ne voit que son établissement |
 | Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
 | Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
 | Plats associés | 749 recommandations pour 45 des 55 établissements en formule Pro |
-| Suivi du modèle (v2.2) | AUC glissante sur 3 mois : 0,780 fin novembre 2026, au-dessus du seuil de 0,75 ; dérive des variables mesurée chaque mois (PSI) |
-| Prévision d'affluence (v2.2) | Erreur moyenne de 1,1 commande par jour pour le café de référence, contre 1,6 pour « comme la semaine dernière » ; meilleure que cette règle pour 68 à 83 % des établissements selon le jour du calcul (médiane 79 %, 59 calculs de novembre et décembre 2026) |
+| Suivi du modèle (nouvelles fonctions) | AUC glissante sur 3 mois : 0,780 fin novembre 2026, au-dessus du seuil de 0,75 ; dérive des variables mesurée chaque mois (PSI) |
+| Prévision d'affluence (nouvelles fonctions) | Erreur moyenne de 1,1 commande par jour pour le café de référence, contre 1,6 pour « comme la semaine dernière » ; meilleure que cette règle pour 68 à 83 % des établissements selon le jour du calcul (médiane 79 %, 59 calculs de novembre et décembre 2026) |
 
 Ces chiffres valent pour des données simulées : ils montrent que la méthode fonctionne, pas ce que donnerait un vrai marché. Le détail et les réserves sont dans les notes de validation (`09_recette/`).
 
@@ -94,7 +94,7 @@ Trois lectures des indicateurs, à vérifier sur de vraies données avant d'agir
 |---|---|---|
 | 0. Cadrage | Dossier de cadrage, pilotage, analyse des sources, gouvernance des données, recette | Terminée (validée sans réserve le 24/11/2026) |
 | 1. Environnement et application | Docker, base applicative, applications client et équipe, QR codes ; extensions (lots 0 à 3 : service en salle, gestion du menu et des tables, avis, clôture de la journée) | Terminée (validée le 24/11/2026 ; extensions validées le 25/11/2026) |
-| 2. Données | Reproductibilité du générateur, jeu public v1.1, jeu de démonstration | Terminée (25/11/2026) |
+| 2. Données | Reproductibilité du générateur, jeu public, jeu de démonstration | Terminée (25/11/2026) |
 | 3. Ingestion | Chargement des 124 fichiers bruts, contrôle des volumes | Terminée (validée le 25/11/2026) |
 | 4. Entrepôt dbt | Nettoyage, sessions, modèle en étoile, tests | Terminée (validée le 25/11/2026 : DQ-01 à DQ-27 à 0 violation, 99,91 % des anomalies retrouvées) |
 | 5. Orchestration | DAG Airflow | Terminée (validée le 26/11/2026 : chaîne quotidienne à minuit, 36 mois rejoués, bases identiques) |
@@ -102,8 +102,8 @@ Trois lectures des indicateurs, à vérifier sur de vraies données avant d'agir
 | 7. Analyse et ML | Résiliation, sensibilité au prix, recommandations | Terminée (jalon J8 validé avec réserve le 28/11/2026 : AUC 2026 = 0,794, recette 49 contrôles sur 49) |
 | 8. Retour dans l'application | Scores et recommandations affichés | Terminée (validée le 28/11/2026 : espaces MenuScan et gérant, chaîne Airflow de 7 tâches jusqu'à l'application) |
 | 9. Recette et mise en valeur | Sécurité par ligne dynamique, générateur publié, site de démonstration et documentation dbt, synthèse, procédure de contact, PV final | Terminée (projet clos le 29/11/2026 au COPIL n° 3 : 11 jalons atteints, de J0 à J10, chaîne nocturne en 3 min 24) |
-| Version 2 | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Release v2.1 du 02/12/2026 ; décisions D-51 à D-54) |
-| Évolutions 2.2 | Vue 360 et suivi des établissements à risque, ingénierie de menu, tableau de bord du gérant, cartes saisonnières, suivi des modèles (dérive, groupe témoin, test A/B), prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI, documentation dbt, protection des données | Release v2.2 du 16/12/2026 (jalons 1 à 6 validés, évolutions 2.2 closes ; décisions D-55 à D-92) |
+| Mise en ligne | Application en ligne (Streamlit Cloud, base Neon remise à zéro chaque nuit), mode de paiement annoncé, suivi de l'addition, page de remerciement, connexion en un clic, arabe de droite à gauche, affluence par heure | En ligne depuis le 30/11/2026 (Publication du 02/12/2026 du 02/12/2026 ; décisions D-51 à D-54) |
+| Nouvelles fonctions | Vue 360 et suivi des établissements à risque, ingénierie de menu, tableau de bord du gérant, cartes saisonnières, suivi des modèles (dérive, groupe témoin, test A/B), prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI, documentation dbt, protection des données | Publication du 16/12/2026 du 16/12/2026 (jalons 1 à 6 validés, nouvelles fonctions closes ; décisions D-55 à D-92) |
 
 ## Données
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ingénierie de menu (gérant, formule Pro ; évolutions 2.2 de la version 2, tâche 8, B1, maquette Gérant 3).
+"""Ingénierie de menu (gérant, formule Pro ; nouvelles fonctions, tâche 8, B1, maquette Gérant 3).
 
 Classe de chaque article selon la règle exacte de K22 (page Power BI TB-6) : popularité (part des quantités servies
 au moins égale à 70 % de la moyenne) et marge unitaire (au moins égale à la marge moyenne pondérée).

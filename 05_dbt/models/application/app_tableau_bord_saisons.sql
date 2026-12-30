@@ -1,4 +1,4 @@
--- Comparaison d'une saison à l'autre (évolutions 2.2, amélioration C3) : chaque Ramadan des données, par établissement,
+-- Comparaison d'une saison à l'autre (nouvelles fonctions, amélioration C3) : chaque Ramadan des données, par établissement,
 -- comparé au Ramadan de l'année précédente. Seuls les jours de Ramadan jusqu'à la veille du calcul comptent
 -- (macro date_fin_analyse). Part du soir : commandes servies à partir de 19 h ou avant 2 h, comme K23 dans Power BI.
 with arrete as (select {{ date_fin_analyse() }} as d),

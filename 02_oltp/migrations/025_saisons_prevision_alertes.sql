@@ -1,4 +1,4 @@
--- MenuScan TN - migration 025 : améliorations C2 à C4 et ajout AJ-1 (évolutions 2.2 de la version 2, jalon 5)
+-- MenuScan TN - migration 025 : améliorations C2 à C4 et ajout AJ-1 (nouvelles fonctions, jalon 5)
 -- Idempotente. Copies des modèles dbt faites par 02_oltp/copier_resultats_ml.py (D-57) :
 --   tb_saisons           : chaque Ramadan comparé au précédent, par établissement (C3, app_tableau_bord_saisons)
 --   suggestion_carte     : plats suggérés pour une carte du soir pendant le Ramadan (C2, app_suggestion_carte)

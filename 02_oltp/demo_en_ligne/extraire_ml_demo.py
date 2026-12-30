@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Extrait les résultats de la phase 7 et les indicateurs de la Vue 360 (évolutions 2.2) pour les établissements du jeu
+"""Extrait les résultats de la phase 7 et les indicateurs de la Vue 360 (nouvelles fonctions) pour les établissements du jeu
 de démonstration (démonstration en ligne).
 
 La base de la démonstration en ligne n'a pas d'entrepôt : les résultats ML y sont chargés depuis les fichiers CSV

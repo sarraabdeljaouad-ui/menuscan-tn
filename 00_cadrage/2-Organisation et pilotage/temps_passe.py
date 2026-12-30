@@ -1,4 +1,4 @@
-"""temps_passe.py : temps de travail visible dans les traces du dépôt (vérification 4, 30/12/2026).
+"""temps_passe.py : temps de travail visible dans les traces du dépôt (contrôles finaux, 30/12/2026).
 
 Aucun temps n'a été noté pendant le projet. Ce script le reconstitue à partir des seules traces horodatées :
 - l'heure de chaque commit Git ;

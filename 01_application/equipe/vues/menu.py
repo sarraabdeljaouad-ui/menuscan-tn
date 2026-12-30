@@ -4,7 +4,7 @@
 Serveur et gérant : mettre un article en rupture pour aujourd'hui (il disparaît du menu client), ou le rendre disponible.
 Gérant seulement : changer un prix, modifier une description, retirer ou remettre un article, ajouter un article.
 Règle des prix (décision D-27) : voir db.changer_prix.
-Évolutions 2.2 (tâche 9, maquette Gérant 1, V5) : liste en colonnes Prix, Coût de revient, Marge, Visible, Disponibilité,
+Nouvelles fonctions (tâche 9, maquette Gérant 1, V5) : liste en colonnes Prix, Coût de revient, Marge, Visible, Disponibilité,
 Action ; cartes saisonnières programmées (C1, D-69) ; horaires de visibilité ; allergènes (liste fermée, PO-10).
 """
 from datetime import time
@@ -87,7 +87,7 @@ if gerant:
                         st.rerun()
                     except ValueError as err:
                         st.error(str(err))
-        # C2 (évolutions 2.2) : suggestion tirée de K23, calculée par l'entrepôt (migration 025). Rien n'est programmé
+        # C2 (nouvelles fonctions) : suggestion tirée de K23, calculée par l'entrepôt (migration 025). Rien n'est programmé
         # sans le gérant : il choisit les dates (D-69) et peut retirer des plats avant de valider.
         sugg = [x for x in db.suggestion_carte(etab) if x["a_la_carte"]]
         if sugg:
@@ -155,7 +155,7 @@ def effacer_recherche():
 
 
 f1, f2 = st.columns([3, 1.3], vertical_alignment="center")
-with f1:  # flèches ‹ › : la rangée de filtres glisse d'une bulle à la fois (évolutions 2.2)
+with f1:  # flèches ‹ › : la rangée de filtres glisse d'une bulle à la fois (nouvelles fonctions)
     choix = pills_defilantes("Filtre", list(options), "filtre_menu", default=list(options)[0]) or list(options)[0]
 with f2.container(key="recherche_gerant_bloc"):
     r1, r2 = st.columns([6, 1], vertical_alignment="center")

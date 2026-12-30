@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Contrôle de la démonstration après sa remise à zéro (évolutions 2.2, ajout AJ-1) : aucune table clé ne doit être vide.
+"""Contrôle de la démonstration après sa remise à zéro (nouvelles fonctions, ajout AJ-1) : aucune table clé ne doit être vide.
 
 Lancé en dernière étape du workflow « Remise à zéro de la démo » (base Neon) et de l'intégration continue (base locale).
 Si une table est vide, le script s'arrête en erreur : le workflow échoue et GitHub prévient le propriétaire du dépôt,

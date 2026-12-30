@@ -1,6 +1,6 @@
 # 06_orchestration : chaîne automatisée avec Airflow (phase 5)
 
-**Auteure :** Sarra Abdeljaouad · **Date :** 26/11/2026, mise à jour le 16/12/2026 (version 2.2) · **Tâches :** T5.1 (chaîne quotidienne), T5.2 (démonstration mois par mois) · **Outil :** Apache Airflow 3.3.2 (décision D-36)
+**Auteure :** Sarra Abdeljaouad · **Date :** 26/11/2026, mise à jour le 16/12/2026 (nouvelles fonctions) · **Tâches :** T5.1 (chaîne quotidienne), T5.2 (démonstration mois par mois) · **Outil :** Apache Airflow 3.3.2 (décision D-36)
 
 ## 1. Ce que fait Airflow ici
 
@@ -11,7 +11,7 @@ controle_demarrage  →  verifier_sources  →  ingerer  →  controler_volumes 
                     →  controler_entrepot  →  scorer_resiliation  →  copier_application
 ```
 
-`scorer_resiliation` et `copier_application` sont arrivées en phase 8 (T8.2), `ingerer_application` avec les évolutions 2.2 (D-63), `controle_demarrage` avec l'ajout AJ-1 (section 7).
+`scorer_resiliation` et `copier_application` sont arrivées en phase 8 (T8.2), `ingerer_application` avec les nouvelles fonctions (D-63), `controle_demarrage` avec l'ajout AJ-1 (section 7).
 
 | Tâche | Commande lancée (depuis la racine du dépôt) | Échoue si |
 |---|---|---|
@@ -25,7 +25,7 @@ controle_demarrage  →  verifier_sources  →  ingerer  →  controler_volumes 
 | `scorer_resiliation` | `python 08_analyse_ml/03_machine_learning/scorer_resiliation.py` | le modèle exporté manque, ou un des 12 contrôles du schéma `ml` est en écart |
 | `copier_application` | `python 02_oltp/copier_resultats_ml.py` | une migration manque, ou un nombre de lignes copiées diffère de la source |
 
-**Phase 8 :** `scorer_resiliation` ne réentraîne pas le modèle. Il applique le modèle validé au jalon J8, exporté en JSON (`08_analyse_ml/06_exports/modeles/resiliation_modele.json`), au dernier mois de données, et recalcule les candidats à la formule Commande. Il publie ces deux tables dans le schéma `ml`, avec, depuis les évolutions 2.2, l'historique des scores sur 3 mois et le suivi de la dérive du modèle (AUC glissante sur 3 mois, PSI des variables ; tâche 13) le groupe témoin des alertes (amélioration A4) et la mesure du test A/B des suggestions (B5) ; les règles d'association et les élasticités, issues d'une analyse, ne changent pas. Le modèle exporté en JSON se lit avec numpy seul : l'environnement Python d'Airflow n'a pas besoin de scikit-learn, et l'image n'est pas à reconstruire. Prérequis : avoir exécuté une fois les notebooks de la phase 7 (`08_analyse_ml/00_ordre_execution.md`), qui créent le schéma `ml` et le fichier du modèle.
+**Phase 8 :** `scorer_resiliation` ne réentraîne pas le modèle. Il applique le modèle validé au jalon J8, exporté en JSON (`08_analyse_ml/06_exports/modeles/resiliation_modele.json`), au dernier mois de données, et recalcule les candidats à la formule Commande. Il publie ces deux tables dans le schéma `ml`, avec, depuis les nouvelles fonctions, l'historique des scores sur 3 mois et le suivi de la dérive du modèle (AUC glissante sur 3 mois, PSI des variables ; tâche 13) le groupe témoin des alertes (amélioration A4) et la mesure du test A/B des suggestions (B5) ; les règles d'association et les élasticités, issues d'une analyse, ne changent pas. Le modèle exporté en JSON se lit avec numpy seul : l'environnement Python d'Airflow n'a pas besoin de scikit-learn, et l'image n'est pas à reconstruire. Prérequis : avoir exécuté une fois les notebooks de la phase 7 (`08_analyse_ml/00_ordre_execution.md`), qui créent le schéma `ml` et le fichier du modèle.
 
 Le DAG (le fichier qui décrit la chaîne) est `dags/menuscan_chaine_complete.py`. Il n'ajoute aucun traitement : il appelle les mêmes scripts que toi. Il tourne **tous les jours à minuit, heure de Tunis**, et peut aussi être lancé à la main. Minuit laisse environ 25 minutes de marge après la chaîne TuniShop (22 h, 1 h 34 au plus sur l'historique de SQL Server Agent).
 
@@ -72,10 +72,10 @@ Depuis la racine du dépôt, Docker Desktop lancé :
    `menuscan_postgres`, `menuscan_airflow_web`, `menuscan_airflow_scheduler` et `menuscan_airflow_dags` doivent être `Up` ou `running`. `menuscan_airflow_init` n'apparaît plus : il a fini son travail.
 4. **Ouvrir** http://localhost:8080 dans le navigateur.
 5. **Activer le DAG** `menuscan_chaine_complete` : un DAG est en pause à sa création. Cliquer sur l'interrupteur à côté de son nom. Airflow lance aussitôt la dernière exécution prévue (minuit) : c'est le comportement normal.
-6. **Suivre** l'exécution : cliquer sur le nom du DAG. Chaque tâche passe au vert quand elle réussit. Cliquer sur une tâche puis sur *Logs* pour lire ce qu'a affiché le script (par exemple `Done. PASS=410` pour `dbt_build` en version 2.2).
+6. **Suivre** l'exécution : cliquer sur le nom du DAG. Chaque tâche passe au vert quand elle réussit. Cliquer sur une tâche puis sur *Logs* pour lire ce qu'a affiché le script (par exemple `Done. PASS=410` pour `dbt_build` avec les nouvelles fonctions).
 7. **Lancer à la main** : bouton *Trigger* en haut à droite de la page du DAG.
 
-**Durée d'une exécution :** environ 1 minute 20 sur l'environnement de test. Sur le poste de travail, `dbt_build`, la tâche la plus longue, a pris 1 min 49. En version 2.2, la chaîne de 9 tâches a duré 6 min 11 lors de la recette du jalon 6 (16/12/2026).
+**Durée d'une exécution :** environ 1 minute 20 sur l'environnement de test. Sur le poste de travail, `dbt_build`, la tâche la plus longue, a pris 1 min 49. Avec les nouvelles fonctions, la chaîne de 9 tâches a duré 6 min 11 lors de la recette du jalon 6 (16/12/2026).
 
 ## 4. Activer, désactiver, changer l'heure
 
@@ -111,7 +111,7 @@ menuscan_demo_36_mois :  preparer_demo → mois_2024_01 → mois_2024_02 → …
 
 **Résultat (environnement de test, 26/11/2026) :** 36 mois sur 36 réussis en 18 minutes, environ 15 secondes par mois. Avertissements : 0 aux mois 1 et 2, puis 2 à 3 règles par mois (de 7 lignes signalées en mars 2024 à 217 en novembre 2026, au rythme de la croissance de l'activité), 0 au dernier mois (285 tests sur 285). **Comparaison finale : les 20 tables sont identiques** à celles de `menuscan_dwh` (voir `rapport_demo.md`). Charger mois par mois donne exactement le même entrepôt que tout charger d'un coup.
 
-**Rejeu en version 2.2 (vérification 4, 30/12/2026, environnement de test, sans Airflow, mêmes scripts) :** 36 mois sur 36 réussis en 58 minutes ; dernier mois `dbt build` PASS=410, WARN=0, ERROR=0 ; **22 tables comparées, toutes identiques** à `menuscan_dwh` (`rapport_demo.md`).
+**Rejeu avec les nouvelles fonctions (contrôles finaux, 30/12/2026, environnement de test, sans Airflow, mêmes scripts) :** 36 mois sur 36 réussis en 58 minutes ; dernier mois `dbt build` PASS=410, WARN=0, ERROR=0 ; **22 tables comparées, toutes identiques** à `menuscan_dwh` (`rapport_demo.md`).
 
 ## 6. Commandes utiles
 
@@ -132,7 +132,7 @@ Une chaîne de nuit qui échoue sans prévenir laisse l'application montrer des 
 1. ajoute une ligne à `06_orchestration/logs/echecs_chaine.log` (date, tâche, exécution, message) ;
 2. écrit la même information dans la table `journal_chaine` de la base de l'application (migration 025), affichée dans **Pilotage ML**, carte « Chaîne de nuit : échecs signalés ».
 
-3. depuis la vérification 4 (D-93), envoie aussi une **notification poussée** par Telegram et/ou par e-mail, si le fichier `.env` la configure.
+3. depuis les contrôles finaux (D-93), envoie aussi une **notification poussée** par Telegram et/ou par e-mail, si le fichier `.env` la configure.
 
 Le script ne lève jamais d'erreur : si la base est injoignable, la ligne du fichier reste ; si un canal de notification ne répond pas, les autres partent quand même. Sans configuration, rien n'est envoyé (c'était le choix D-87, remplacé par D-93).
 

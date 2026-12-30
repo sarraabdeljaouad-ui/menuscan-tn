@@ -191,7 +191,7 @@ def scorer(params: dict, a_scorer: pd.DataFrame, part_alerte: float = 0.10) -> p
 
 
 def historique(params: dict, panel: pd.DataFrame, mois_liste, part_alerte: float = 0.10) -> pd.DataFrame:
-    """Scores de plusieurs mois avec le même modèle, pour suivre les bonds de score (évolutions 2.2, amélioration A2).
+    """Scores de plusieurs mois avec le même modèle, pour suivre les bonds de score (nouvelles fonctions, amélioration A2).
 
     Chaque mois est scoré comme le fait scorer() pour le mois d'arrêté : même préparation, même rang, même seuil d'alerte
     (les part_alerte les plus à risque du mois). panel : features.panel(avec_mois_a_scorer=True).
@@ -221,7 +221,7 @@ def candidats_commande(mois_a_scorer: pd.DataFrame, scores: pd.DataFrame) -> tup
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Suivi de la dérive du modèle (évolutions 2.2, tâche 13, amélioration A5)
+# Suivi de la dérive du modèle (nouvelles fonctions, tâche 13, amélioration A5)
 # ---------------------------------------------------------------------------------------------------------------
 SEUIL_AUC = 0.75        # seuil du sponsor au jalon J8 (registre des modèles)
 FENETRE_AUC = 3         # AUC glissante : 3 mois de test mis en commun (4 à 12 résiliations par mois seulement)
@@ -349,7 +349,7 @@ def derive_variables(params: dict, panel: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Groupe témoin (évolutions 2.2, amélioration A4, PO-13 tranché : 20 % des alertes, tirage mensuel)
+# Groupe témoin (nouvelles fonctions, amélioration A4, PO-13 tranché : 20 % des alertes, tirage mensuel)
 # ---------------------------------------------------------------------------------------------------------------
 PART_TEMOIN = 0.20
 
@@ -420,7 +420,7 @@ def mesure_temoin(groupes: pd.DataFrame, panel: pd.DataFrame, n_bootstrap: int =
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Test A/B de « Souvent pris avec » côté client (évolutions 2.2, amélioration B5)
+# Test A/B de « Souvent pris avec » côté client (nouvelles fonctions, amélioration B5)
 # ---------------------------------------------------------------------------------------------------------------
 def groupe_ab(table_id: str) -> str:
     """Groupe d'une table pour le test A/B : « B » voit « Souvent pris avec » sur la fiche plat, « A » ne le voit pas.

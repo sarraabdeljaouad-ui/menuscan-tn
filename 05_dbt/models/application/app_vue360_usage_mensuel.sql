@@ -1,4 +1,4 @@
--- Vue 360 établissement (évolutions 2.2, écran E1) : usage du menu mois par mois sur la période, un établissement x un mois.
+-- Vue 360 établissement (nouvelles fonctions, écran E1) : usage du menu mois par mois sur la période, un établissement x un mois.
 -- Les mois sans session sont présents avec 0 (graphique sans trou). La somme des sessions est égale aux sessions
 -- de app_vue360_etablissement (test vue360_usage_coherent, règle R1).
 with p as (select * from {{ ref('app_vue360_periode') }}),

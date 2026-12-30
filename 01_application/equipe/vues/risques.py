@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Espace MenuScan (rôle menuscan, migration 010) : établissements à risque de résiliation (K19, EF-10, EF-14)
-et candidats à la formule Commande (EF-13). Depuis les évolutions 2.2 : une ligne ouvre la Vue 360 établissement,
+et candidats à la formule Commande (EF-13). Depuis les nouvelles fonctions : une ligne ouvre la Vue 360 établissement,
 la colonne « Dernier contact » vient du journal des contacts (migration 013), la liste se trie par perte attendue
 et signale les bonds de score d'un mois à l'autre (migration 015, amélioration A2). Résultats de la phase 7, copiés depuis l'entrepôt par 02_oltp/copier_resultats_ml.py."""
 import pandas as pd
@@ -40,7 +40,7 @@ st.caption(f"Scores calculés sur les données jusqu'à fin {mois:%m/%Y} · mod�
 onglets = st.tabs(["À risque de résiliation", "Candidats à la formule Commande"])
 with onglets[0]:
     df = pd.DataFrame(scores)
-    # Évolution du score d'un mois à l'autre (évolutions 2.2, amélioration A2, migration 015)
+    # Évolution du score d'un mois à l'autre (nouvelles fonctions, amélioration A2, migration 015)
     evol = [db.evolution_score(r.probabilite, r.probabilite_precedente, r.alerte, r.alerte_precedente) for r in df.itertuples()]
     df["evolution"], df["bond"] = [e[0] for e in evol], [e[1] for e in evol]
     c1, c2, c3, c4 = st.columns([1.1, 1.1, 1.1, 0.9], vertical_alignment="bottom")
@@ -64,7 +64,7 @@ with onglets[0]:
     cle = {"Perte attendue": ["perte_attendue"], "Risque": ["probabilite"], "Bonds d'abord": ["bond", "perte_attendue"]}[tri]
     vue = vue.assign(perte_attendue=vue.perte_attendue.astype(float)).sort_values(cle, ascending=False).reset_index(drop=True)
     facteurs = vue[["facteur_1", "facteur_2", "facteur_3"]].apply(lambda r: " · ".join(x for x in r if isinstance(x, str)), axis=1)
-    contacts = db.derniers_contacts()  # journal des contacts (évolutions 2.2, migration 013)
+    contacts = db.derniers_contacts()  # journal des contacts (nouvelles fonctions, migration 013)
 
     def contact(eid):
         c = contacts.get(eid)

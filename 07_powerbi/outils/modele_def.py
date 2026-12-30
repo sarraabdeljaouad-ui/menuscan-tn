@@ -834,7 +834,7 @@ RETURN
 "Prix et quantités par article : " & IF ( HASONEVALUE ( dim_article[nom_article] ), SELECTEDVALUE ( dim_article[nom_article] ), "choisir un article" )"""),
 ]
 
-# ------------------------------------------------------------------ comparaison à l'année précédente (vérification 4, 30/12/2026)
+# ------------------------------------------------------------------ comparaison à l'année précédente (contrôles finaux, 30/12/2026)
 # Une mesure « A-1 » par KPI calculé dans Power BI, plus son évolution : relative (%) pour les volumes et montants,
 # en écart pour les taux, les délais et les notes. SAMEPERIODLASTYEAR décale le filtre de dates d'un an ; dim_date est
 # marquée comme table de dates (dataCategory: Time), donc un filtre sur l'année est remplacé, et non croisé.
@@ -954,7 +954,7 @@ RECETTE = [
      'CALCULATE ( COUNTROWS ( ml_recommandation_plat ), dim_etablissement[etablissement_id] = "ETB0003" )'),
     ("R49", "Élasticité-prix toutes catégories", "2024-2026", -0.6978, 0.001,
      'LOOKUPVALUE ( ml_elasticite_categorie[elasticite], ml_elasticite_categorie[categorie], "Toutes catégories" )'),
-    # vérification 4 : comparaison à l'année précédente, filtre 2026, valeurs attendues = année 2025 en SQL (30/12/2026)
+    # contrôles finaux : comparaison à l'année précédente, filtre 2026, valeurs attendues = année 2025 en SQL (30/12/2026)
     ("R50", "K01 Établissements actifs A-1", "31/12/2026", 162, 0, "[K01 Établissements actifs A-1]"),
     ("R51", "K02 MRR A-1 (DT HT)", "31/12/2026", 5125, 0, "[K02 MRR A-1]"),
     ("R52", "Commandes A-1", "2026", 33166, 0, f"CALCULATE ( [Commandes A-1], {_A26} )"),
