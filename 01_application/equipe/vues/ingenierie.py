@@ -113,7 +113,10 @@ if len(non_servis):
     morceaux.append(f"<b>Non servis sur la période :</b> {e(', '.join(non_servis.nom_article))} (non classés).")
 # B3 : un coût saisi il y a plus de 6 mois peut ne plus refléter les prix d'achat, la marge devient douteuse
 limite_cout = db.maintenant().date() - pd.Timedelta(days=183)
-anciens = df[df.cout_actuel.notna() & df.date_maj_cout.notna() & (pd.to_datetime(df.date_maj_cout).dt.date < limite_cout)]
+# Comparaison entre dates pandas : .dt.date sur une colonne toute vide rend un type datetime64 que pandas 3 refuse de
+# comparer à une date Python (écran en erreur tant qu'aucun coût n'est saisi, cas de la démonstration remise à zéro).
+anciens = df[df.cout_actuel.notna() & df.date_maj_cout.notna()
+            & (pd.to_datetime(df.date_maj_cout) < pd.Timestamp(limite_cout))]
 if len(anciens):
     morceaux.append("<b>Coûts à vérifier :</b> " + e(", ".join(f"{a.nom_article} (saisi le {pd.Timestamp(a.date_maj_cout):%d/%m/%Y})"
                                                               for a in anciens.itertuples()))

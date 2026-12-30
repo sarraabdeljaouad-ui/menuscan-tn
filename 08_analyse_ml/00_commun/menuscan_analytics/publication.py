@@ -17,9 +17,9 @@ SCRIPT_DDL = config.RACINE / "00_commun" / "sql" / "01_schema_ml.sql"
 ORDRE = ["score_resiliation", "score_historique", "candidat_commande", "regle_association", "recommandation_plat",
          "elasticite_categorie", "registre_modele", "suivi_derive", "derive_variables",
          "groupe_temoin", "mesure_temoin", "mesure_ab"]
-# Tables publiées seulement par la chaîne de nuit (scorer_resiliation.py, évolutions 2.2 tâche 13) : hors du contrôle P8,
+# Tables publiées seulement par la chaîne de nuit (scorer_resiliation.py, évolutions 2.2 amélioration A2 et tâche 13) : hors du contrôle P8,
 # qui suit aussi la publication complète du notebook 04
-NUIT = ["suivi_derive", "derive_variables", "groupe_temoin", "mesure_temoin", "mesure_ab"]
+NUIT = ["score_historique", "suivi_derive", "derive_variables", "groupe_temoin", "mesure_temoin", "mesure_ab"]
 
 
 def creer_schema() -> None:

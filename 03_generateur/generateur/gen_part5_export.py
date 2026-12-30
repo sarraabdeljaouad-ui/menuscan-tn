@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """MenuScan TN - partie 5 : export de la couche de référence, base SQLite, couche brute avec anomalies, vérité terrain,
 dictionnaire de données, DDL PostgreSQL et rapport de vérification."""
-import gzip, json, sqlite3, shutil
+import gzip, json, sqlite3
 from gen_part4_checks import *
 from meta import META, ORDRE
 

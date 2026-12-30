@@ -649,7 +649,7 @@ RETURN
         & FORMAT ( CALCULATE ( [Commandes de l'article], a ), "#,0" ) & " commandes ("
         & FORMAT ( CALCULATE ( [Conversion de la fiche], a ), "0.0 %" ) & ")\""""),
     # ---- établissement : temps
-    ("9. Saisonnalité", "Couleur heure", None, f"""
+    ("9. Saisonnalité", "Couleur heure", None, """
 VAR v = [Commandes servies]
 VAR maxi =
     CALCULATE (
@@ -931,7 +931,7 @@ RETURN
         HASONEVALUE ( Recette[code] ),
         IF ( ISBLANK ( v ), "ABSENT", IF ( ABS ( v - [Recette attendu] ) <= SELECTEDVALUE ( Recette[tolerance] ) + 1E-9, "OK", "ÉCART" ) )
     )"""),
-    ("10. Recette", "Couleur statut", None, f"""
+    ("10. Recette", "Couleur statut", None, """
 SWITCH ( [Recette statut], "OK", "#DCFCE7", "ÉCART", "#FEE2E2", "ABSENT", "#FEF3C7" )"""),
     ("10. Recette", "Texte recette", None, """
 VAR ok = COUNTROWS ( FILTER ( VALUES ( Recette[code] ), [Recette statut] = "OK" ) )

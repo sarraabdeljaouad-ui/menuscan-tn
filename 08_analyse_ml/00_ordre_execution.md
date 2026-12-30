@@ -26,7 +26,7 @@ Autrice : Sarra Abdeljaouad · Suis les numéros dans l'ordre. Chaque étape a b
 
 | N° | Où | Action | Résultat attendu |
 |---|---|---|---|
-| 11 | Terminal, `08_analyse_ml` | `python -m pytest -q tests` | tous les tests passent (15) |
+| 11 | Terminal, `08_analyse_ml` | `python -m pytest -q tests` | tous les tests passent (26) |
 | 12 | Power BI Desktop | ouvrir `07_powerbi/MenuScan_Startup.pbip`, **Actualiser** | page Recette : 49 contrôles conformes ; TB-4 alimentée |
 | 13 | Power BI Desktop | ouvrir `07_powerbi/MenuScan_Etablissement.pbip`, **Actualiser** | TB-8 : tuile élasticité et plats recommandés |
 

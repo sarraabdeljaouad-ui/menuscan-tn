@@ -31,7 +31,7 @@ with centre:
     if db.demo_en_ligne():
         # Démonstration publique : un clic par rôle, sans rien taper. Les comptes et leur mot de passe sont publics,
         # la base est remise à zéro chaque nuit ; la connexion passe quand même par la vérification normale.
-        st.markdown(f'<div style="font-weight:700;margin:16px 0 6px">Démonstration : entrez en un clic</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-weight:700;margin:16px 0 6px">Démonstration : entrez en un clic</div>', unsafe_allow_html=True)
         for ident, libelle, aide in (
                 ("gerant.etb0005", "Gérant · Café Les Arcades", "formule Commande : commandes, encaissement, clôture, menu, QR codes"),
                 ("gerant.etb0019", "Gérant · formule Pro", "en plus : ingénierie de menu et plats recommandés"),

@@ -198,7 +198,6 @@ def _signatures_par_mois():
     for p in MONTHS:
         i = (p.year - 2024) * 12 + p.month - 1
         base = 6 + 0.42 * i
-        d = pd.Timestamp(p.start_time)
         r = cal[(cal.date.dt.to_period("M") == p)]
         if r.est_ramadan.mean() > 0.5:
             base *= 0.55          # peu de signatures pendant le Ramadan

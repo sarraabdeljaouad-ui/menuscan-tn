@@ -55,7 +55,8 @@ Les documents rédigés à la main (README du jeu, règles métier, parcours, SQ
 
 - `demo_data/` : 20 tables au format Parquet (compression zstd), 75 994 lignes, 1,3 Mo.
 - `demo_data/manifeste.json` : établissements retenus, formule de chacun, nombre de lignes et empreinte SHA-256 de chaque fichier.
-- `creer_demo.py` : le script qui extrait la démonstration du jeu complet. Il est déterministe : relancé, il redonne les mêmes fichiers.
+- `creer_demo.py` : le script qui extrait la démonstration du jeu complet. Il est déterministe : relancé, il redonne les mêmes données, table par table.
+  Les empreintes SHA-256 du manifeste portent sur les fichiers eux-mêmes. Elles ne se retrouvent à l'identique qu'avec la même version de pandas, car chaque fichier Parquet enregistre la version de pandas qui l'a écrit (3.0.5 pour les fichiers publiés). Avec une autre version, le contenu reste identique mais l'empreinte change : contrôlé le 20/12/2026 avec pandas 3.1.2, 20 tables sur 20 au contenu identique.
 
 | Table | Lignes |
 |---|---|

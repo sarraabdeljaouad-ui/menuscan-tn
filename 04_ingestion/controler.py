@@ -167,7 +167,7 @@ def ecrire_rapport(chemin, source, volumes, rapprochement, lots, duree):
     tot = {k: sum(t[k] for t in tables.values()) for k in ("fichiers", "n_fichier", "lues", "ecrites", "n_base", "rejets", "ecarts")}
     verdict = "CONFORME" if not ko else f"ÉCART ({len(ko)} fichier(s))"
 
-    r = [f"# Rapport d'ingestion de la couche brute",
+    r = ["# Rapport d'ingestion de la couche brute",
          "",
          f"**Généré le :** {datetime.now():%d/%m/%Y à %H:%M} par `04_ingestion/controler.py` · **Durée :** {duree:.0f} s",
          "",
@@ -224,6 +224,9 @@ def ecrire_rapport(chemin, source, volumes, rapprochement, lots, duree):
         r.append("Dossier `donnees_reference/` absent : rapprochement non fait.")
 
     r += ["", "## 5. Historique des lancements de l'ingestion", "",
+          "Les numéros de lot viennent de la séquence `raw.seq_lot`, partagée avec l'extraction des données de "
+          "l'application (`ingerer_application.py`, journal `raw.extractions_application`). Un numéro absent de ce "
+          "tableau correspond donc à une extraction de l'application, pas à un lancement perdu.", "",
           "| Lot | Début | Chargés | Rechargés | Inchangés | En échec | Lignes écrites | Durée cumulée (s) |",
           "|---:|---|---:|---:|---:|---:|---:|---:|"]
     for lot, debut, c, rc, dc, e, lw, d in lots:

@@ -1,6 +1,6 @@
 # 06_orchestration : chaîne automatisée avec Airflow (phase 5)
 
-**Auteure :** Sarra Abdeljaouad · **Date :** 26/11/2026 · **Tâches :** T5.1 (chaîne quotidienne), T5.2 (démonstration mois par mois) · **Outil :** Apache Airflow 3.3.2 (décision D-36)
+**Auteure :** Sarra Abdeljaouad · **Date :** 26/11/2026, mise à jour le 16/12/2026 (version 2.2) · **Tâches :** T5.1 (chaîne quotidienne), T5.2 (démonstration mois par mois) · **Outil :** Apache Airflow 3.3.2 (décision D-36)
 
 ## 1. Ce que fait Airflow ici
 
@@ -72,10 +72,10 @@ Depuis la racine du dépôt, Docker Desktop lancé :
    `menuscan_postgres`, `menuscan_airflow_web`, `menuscan_airflow_scheduler` et `menuscan_airflow_dags` doivent être `Up` ou `running`. `menuscan_airflow_init` n'apparaît plus : il a fini son travail.
 4. **Ouvrir** http://localhost:8080 dans le navigateur.
 5. **Activer le DAG** `menuscan_chaine_complete` : un DAG est en pause à sa création. Cliquer sur l'interrupteur à côté de son nom. Airflow lance aussitôt la dernière exécution prévue (minuit) : c'est le comportement normal.
-6. **Suivre** l'exécution : cliquer sur le nom du DAG. Chaque tâche passe au vert quand elle réussit. Cliquer sur une tâche puis sur *Logs* pour lire ce qu'a affiché le script (par exemple `Done. PASS=285` pour `dbt_build`).
+6. **Suivre** l'exécution : cliquer sur le nom du DAG. Chaque tâche passe au vert quand elle réussit. Cliquer sur une tâche puis sur *Logs* pour lire ce qu'a affiché le script (par exemple `Done. PASS=410` pour `dbt_build` en version 2.2).
 7. **Lancer à la main** : bouton *Trigger* en haut à droite de la page du DAG.
 
-**Durée d'une exécution :** environ 1 minute 20 sur l'environnement de test. Sur le poste de travail, `dbt_build`, la tâche la plus longue, a pris 1 min 49.
+**Durée d'une exécution :** environ 1 minute 20 sur l'environnement de test. Sur le poste de travail, `dbt_build`, la tâche la plus longue, a pris 1 min 49. En version 2.2, la chaîne de 9 tâches a duré 6 min 11 lors de la recette du jalon 6 (16/12/2026).
 
 ## 4. Activer, désactiver, changer l'heure
 

@@ -109,7 +109,7 @@ if v["probabilite"] is not None and v["alerte"]:
              f'<div style="font-size:12px;font-weight:700;color:#92400E;letter-spacing:.03em">ALERTE · 10 % LES PLUS À RISQUE</div>'
              f'<div class="titre" style="font-size:30px;color:#422006">{pct(v["probabilite"])} de risque</div>'
              f'<div style="font-size:13px;color:#92400E">de résiliation le mois prochain (K19)</div>{ligne_evol}'
-             + (f'<div style="margin-top:6px;font-size:13px;font-weight:700;color:#6D28D9">Groupe témoin ce mois-ci : ne pas appeler</div>'
+             + ('<div style="margin-top:6px;font-size:13px;font-weight:700;color:#6D28D9">Groupe témoin ce mois-ci : ne pas appeler</div>'
                 if v["groupe"] == "temoin" else '') + '</div>')
 elif v["probabilite"] is not None:
     carte = (f'<div style="background:#FFFFFF;border:1px solid #E2E8F5;border-radius:18px;padding:14px 18px">'
@@ -255,7 +255,7 @@ with st.container(key="carte_quefaire"):
 if st.session_state.pop("contact_note", False):
     st.toast("Contact enregistré.", icon=":material/check_circle:")
 
-st.markdown(f'<div class="titre" style="font-size:20px;margin-top:18px">Journal des contacts</div>', unsafe_allow_html=True)
+st.markdown('<div class="titre" style="font-size:20px;margin-top:18px">Journal des contacts</div>', unsafe_allow_html=True)
 if not journal:
     st.caption("Aucun contact noté pour cet établissement.")
 else:

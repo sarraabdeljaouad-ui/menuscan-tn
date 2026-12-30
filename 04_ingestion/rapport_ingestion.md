@@ -81,6 +81,8 @@ Contrôle informatif : la couche brute contient volontairement des anomalies. Ce
 
 ## 5. Historique des lancements de l'ingestion
 
+Les numéros de lot viennent de la séquence `raw.seq_lot`, partagée avec l'extraction des données de l'application (`ingerer_application.py`, journal `raw.extractions_application`). Un numéro absent de ce tableau correspond donc à une extraction de l'application, pas à un lancement perdu.
+
 | Lot | Début | Chargés | Rechargés | Inchangés | En échec | Lignes écrites | Durée cumulée (s) |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 1 | 25/11/2026 14:32 | 124 | 0 | 0 | 0 | 2 015 451 | 47.4 |
