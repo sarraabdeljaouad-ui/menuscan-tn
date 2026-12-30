@@ -77,7 +77,7 @@ Les pages suivent les maquettes (`Maquettes des tableaux de bord`) : bandeau ble
 
 ## 5. Valeurs attendues (recette)
 
-La page **Recette T6.4** du rapport Startup compare automatiquement 55 valeurs attendues (table calculée `Recette`, définie dans `outils/modele_def.py`) aux valeurs calculées par le modèle, avec un statut OK, ÉCART ou ABSENT. Les valeurs attendues ont été calculées en SQL sur `menuscan_dwh` : R01 à R41 le 26/11/2026, R42 à R49 (schéma `ml`, phase 7) le 27/11/2026, R50 à R55 (année précédente, vérification 4) le 30/12/2026. Les six derniers contrôles sont à confirmer dans Power BI Desktop après actualisation : la page doit afficher 55 / 55. Le tableau ci-dessous en reprend les principales.
+La page **Recette T6.4** du rapport Startup compare automatiquement 55 valeurs attendues (table calculée `Recette`, définie dans `outils/modele_def.py`) aux valeurs calculées par le modèle, avec un statut OK, ÉCART ou ABSENT. Les valeurs attendues ont été calculées en SQL sur `menuscan_dwh` : R01 à R41 le 26/11/2026, R42 à R49 (schéma `ml`, phase 7) le 27/11/2026, R50 à R55 (année précédente, vérification 4) le 30/12/2026. Les six derniers contrôles ont été confirmés dans Power BI Desktop le 30/12/2026 : 55 / 55. Le tableau ci-dessous en reprend les principales.
 
 | Mesure | Filtre | Valeur attendue |
 |---|---|---|

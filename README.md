@@ -71,7 +71,7 @@ Les deux rapports Power BI (9 pages) sont exportés en PDF : [rapport Startup](d
 |---|---|
 | Entrepôt | 410 étapes dbt au vert (modèles, snapshot, tests) ; contrôles de qualité DQ-01 à DQ-27 à 0 violation ; 99,91 % des anomalies injectées retrouvées |
 | Orchestration | Chaîne Airflow de 9 tâches, des sources jusqu'à l'application ; un échec est signalé dans l'application (version 2.2) |
-| Tableaux de bord | 2 rapports, 9 pages, 230 mesures dont la comparaison à l'année précédente des KPI ; recette de 49 contrôles sur 49 à la clôture, 55 depuis la vérification 4 ; chaque gérant ne voit que son établissement |
+| Tableaux de bord | 2 rapports, 9 pages, 230 mesures dont la comparaison à l'année précédente des KPI ; recette de 55 contrôles sur 55 (49 à la clôture, 6 ajoutés à la vérification 4) ; chaque gérant ne voit que son établissement |
 | Risque de résiliation | AUC 0,794 sur 2026 (intervalle 0,738 à 0,850), contre 0,668 pour une règle simple ; les 10 % d'alertes repèrent 48,7 % des résiliations |
 | Sensibilité au prix | Élasticité −0,70 (intervalle −0,89 à −0,48), test placebo à 0,00 |
 | Plats associés | 749 recommandations pour 45 des 55 établissements en formule Pro |

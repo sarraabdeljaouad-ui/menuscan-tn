@@ -15,13 +15,14 @@ Revérification complète du projet après la clôture de la version 2.2, puis c
 | Analyse | la panne du 12/09/2025 analysée | `08_analyse_ml/01_eda/02_eda_panne_12_09_2025.ipynb` |
 | Vérité du générateur | élasticités et associations comparées à ce que le générateur a simulé (demande du jury blanc) | `08_analyse_ml/02_data_mining/03_comparaison_verite_terrain.ipynb` |
 | Accessibilité | audit WCAG 2.1 AA de 15 écrans : 29 défauts du projet corrigés, 0 restant | `Audit accessibilite.md` |
+| Langues | D-94 : français et arabe pour toutes les formules, Pro comprise ; l'anglais de la règle RG-10 est reporté (registre 1.45) | registre et classeur de pilotage |
 | Rejouabilité | les 36 mois rejoués un par un en version 2.2 | `06_orchestration/rapport_demo.md` |
 
 ## Ce qui reste à faire par la cheffe de projet
 
 Ces étapes demandent ses comptes, son téléphone ou de vraies personnes. Chacune fait gagner un point de la grille ou ferme une case du plan d'exécution.
 
-1. **Power BI Desktop** : ouvrir `07_powerbi/MenuScan_Startup.pbip`, *Actualiser*, vérifier que la page Recette affiche **55 / 55**, faire une capture. Puis publier le rapport Établissement dans le service Power BI (essai gratuit de la licence Pro) et tester le rôle Gérant avec *Tester en tant que rôle* : capture.
+1. **Power BI** : page Recette à **55 / 55** dans Power BI Desktop, confirmée le 30/12/2026. Reste à publier le rapport Établissement dans le service Power BI (essai gratuit de la licence Pro) et tester le rôle Gérant avec *Tester en tant que rôle* : capture.
 2. **Alerte** : créer le bot Telegram (5 minutes, `06_orchestration/README.md` §7), remplir `.env`, déclencher le DAG avec `{"simuler_echec": true}`, faire une capture de la notification reçue.
 3. **DBeaver** : se connecter à `menuscan_app` et `menuscan_dwh` (port 5440), faire une capture.
 4. **Téléphone** : scanner un QR code de la démonstration en ligne, commander, retrouver la commande dans l'écran Activité des tables : capture ou courte vidéo.
