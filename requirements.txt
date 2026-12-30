@@ -16,3 +16,4 @@ jupyter
 black
 pytest
 openpyxl
+truststore            # certificats de Windows pour l'alerte Telegram ou e-mail (D-93)

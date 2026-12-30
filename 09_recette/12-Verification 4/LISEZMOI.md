@@ -10,7 +10,7 @@ Revérification complète du projet après la clôture de la version 2.2, puis c
 | Notebooks ML | contrôle P8 en échec sur une installation neuve (`publication.py`) ; ordre stable des plats recommandés à égalité de ventes | 7 notebooks rejoués : AUC 0,794, 749 recommandations, 27 alertes, 850 DT de MRR menacé, identiques |
 | Application | écran Ingénierie de menu en erreur avec pandas 3 quand aucun coût n'est saisi | écran revérifié |
 | K28 | le nombre d'établissements où la prévision bat la règle naïve change chaque jour : il est maintenant cité en fourchette, **68 à 83 %** (médiane 79 %) | `k28_stabilite.py`, `k28_stabilite.csv` (59 calculs, du 01/11 au 29/12/2026) |
-| Alerte | notification Telegram ou e-mail en cas d'échec de la chaîne de nuit (D-93, registre 1.44) | `outils/signaler_echec.py`, `06_orchestration/README.md` §7 ; envoi par e-mail vérifié sur un serveur de test |
+| Alerte | notification Telegram ou e-mail en cas d'échec de la chaîne de nuit (D-93, registre 1.44) | `outils/signaler_echec.py`, `06_orchestration/README.md` §7 ; essai réel le 30/12/2026 : échec volontaire de la chaîne, message Telegram reçu à 18 h 31 (`captures/`) |
 | Power BI | 45 mesures de comparaison à l'année précédente (dossier « 11. Comparaison A-1 ») ; 6 contrôles de recette en plus (R50 à R55) | `07_powerbi/outils/modele_def.py`, dictionnaire des indicateurs de restitution (230 mesures) |
 | Analyse | la panne du 12/09/2025 analysée | `08_analyse_ml/01_eda/02_eda_panne_12_09_2025.ipynb` |
 | Vérité du générateur | élasticités et associations comparées à ce que le générateur a simulé (demande du jury blanc) | `08_analyse_ml/02_data_mining/03_comparaison_verite_terrain.ipynb` |
@@ -23,7 +23,7 @@ Revérification complète du projet après la clôture de la version 2.2, puis c
 Ces étapes demandent ses comptes, son téléphone ou de vraies personnes. Chacune fait gagner un point de la grille ou ferme une case du plan d'exécution.
 
 1. **Power BI** : page Recette à **55 / 55** dans Power BI Desktop, confirmée le 30/12/2026. Reste à publier le rapport Établissement dans le service Power BI (essai gratuit de la licence Pro) et tester le rôle Gérant avec *Tester en tant que rôle* : capture.
-2. **Alerte** : créer le bot Telegram (5 minutes, `06_orchestration/README.md` §7), remplir `.env`, déclencher le DAG avec `{"simuler_echec": true}`, faire une capture de la notification reçue.
+2. **Alerte** : fait le 30/12/2026. Bot Telegram « MenuScan alertes » configuré ; échec volontaire de la chaîne (`simuler_echec`) à 18 h 31, notification reçue dans la minute (`captures/alerte_telegram.jpg`, `captures/alerte_airflow.png`).
 3. **DBeaver** : se connecter à `menuscan_app` et `menuscan_dwh` (port 5440), faire une capture.
 4. **Téléphone** : scanner un QR code de la démonstration en ligne, commander, retrouver la commande dans l'écran Activité des tables : capture ou courte vidéo.
 5. **Test utilisateur** : faire essayer l'application à 3 à 5 personnes (gérant, serveur, client), avec le protocole ci-dessous, et écrire un compte rendu d'une page.
