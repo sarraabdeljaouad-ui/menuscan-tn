@@ -101,7 +101,7 @@ Le planning prévoyait 20 semaines : la semaine S1 commençait le 23/11/2026 et 
 | 8. Retour dans l'application | S19 | 5 jours | Terminée, validée le 28/11/2026 |
 | 9. Recette et mise en valeur | S20 | 5 jours | Terminée, projet clos le 29/11/2026 |
 
-Après la clôture, une **mise en ligne** a mis l'application en ligne (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (Publication du 02/12/2026 du 02/12/2026).
+Après la clôture, l'application a été **mise en ligne** (Streamlit Community Cloud, base Neon remise à zéro chaque nuit). Elle est en ligne depuis le 30/11/2026 (publication du 02/12/2026).
 
 Du 13 au 16/12/2026, les **nouvelles fonctions** ont amélioré cette mise en ligne en six jalons, chacun validé par une note, un cahier de recette et des preuves (`09_recette/12-Nouvelles fonctions/`) :
 
@@ -111,7 +111,7 @@ Du 13 au 16/12/2026, les **nouvelles fonctions** ont amélioré cette mise en li
 | 3 | Tableau de bord du gérant, écran du serveur, addition partagée, transfert de table, passe visuelle | 15/12/2026 (D-78) |
 | 4 | Suivi des modèles (AUC glissante 0,780, dérive), groupe témoin, historique de l'ingénierie de menu, simulation de prix, test A/B | 15/12/2026 (D-84) |
 | 5 | Comparaison des saisons, suggestion de carte, prévision d'affluence, alerte en cas d'échec, dictionnaire des KPI | 15/12/2026 (D-89) |
-| 6 | Documentation dbt, protection des données, README et site, recette complète, Publication du 16/12/2026 | 16/12/2026 (D-92) |
+| 6 | Documentation dbt, protection des données, README et site, recette complète, publication du 16/12/2026 | 16/12/2026 (D-92) |
 
 Au total : migrations 013 à 025, 410 étapes dbt, chaîne Airflow de 9 tâches, 28 indicateurs au référentiel, décisions D-55 à D-92.
 

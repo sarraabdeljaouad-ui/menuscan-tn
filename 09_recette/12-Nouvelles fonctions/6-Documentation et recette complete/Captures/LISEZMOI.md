@@ -35,7 +35,7 @@ Chaque fichier porte le numéro de sa preuve dans « Preuves du jalon 6 » (MS-D
 | P29 | R11 | P29_J6-T14-08c.png | Site du projet : 6 captures des nouvelles fonctions |
 | P30 | R11 | P30_J6-T14-09.png | Documentation dbt en ligne |
 | P31 | R12 | P31_J6-T14-10.png | Publication du 16/12/2026 faite |
-| P32 | R12 | P32_J6-T14-branche.png | Branche nouvelles fonctions supprimée après fusion |
+| P32 | R12 | P32_J6-T14-branche.png | Branche de travail supprimée après fusion |
 | P33 | R12 | P33_J6-T14-git-branch.png | Poste : branche de travail supprimée, main seule |
 
 ## Annexes
